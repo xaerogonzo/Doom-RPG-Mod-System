@@ -112,6 +112,8 @@ OptionMenu "GunBonsaiOptions"
   TFLV_AnimatedSubmenu "XP Pacing & Leveling",              "GunBonsaiXPPacing"
   TFLV_Tooltip "All XP and leveling settings: base cost, curve, source factors, upgrade choices, melee/wimpy multipliers, and the hybrid curve configurator. All settings are profile-aware."
   TFLV_AnimatedSubmenu "Level & upgrade limits",           "GunBonsaiLimits"
+  TFLV_AnimatedSubmenu "Hyper-V unlock levels",            "GunBonsaiHyperVUnlocks"
+  TFLV_Tooltip "At which upgrade level each Hyper-V feature (dash, double jump, melee combo, parry and so on) turns on. Defaults are the original levels. Scaling bonuses start above the highest unlock level of each upgrade."
   TFLV_Tooltip "Caps on how high a weapon can level and how many points a weapon can put into one upgrade or one element family. Off (0) by default. Existing upgrades are never removed."
 
   StaticText ""
@@ -3014,6 +3016,47 @@ OptionMenu "GunBonsaiLimits"
   TFLV_Tooltip "Overrides the limit above for Fire, Acid, Poison, Lightning and Blood upgrades. A limit below 2 stops the basic-to-intermediate step of an element, so the intermediate upgrades could not be reached."
   ScaleSlider "Points per element family", "bonsai_elemental_total_cap", 0, 30, 1, "No limit"
   TFLV_Tooltip "The most points a weapon can hold across one element's whole tree (for example all Poison upgrades together). Finishing one element takes at least 5 points, so values below 5 stop a family before its mastery."
+}
+
+OptionMenu "GunBonsaiHyperVUnlocks"
+{
+  class TFLV_TooltipOptionMenu
+  Title "Hyper-V unlock levels"
+  TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
+  TFLV_TooltipAppearance "", "", "tfttbg"
+
+  StaticText "The upgrade level at which each feature turns on. 1 is the first level. Only used when the matching Gun Bonsai gate is on.", DARKGRAY
+  StaticText ""
+  Slider "Mobility: dash", "bonsai_hyperv_unlock_mobility_dash", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Mobility unlocks the dash. Jump and crouch unlock at level 1. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Mobility: double dash", "bonsai_hyperv_unlock_mobility_doubledash", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Mobility unlocks the double dash. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Mobility: ledge climb", "bonsai_hyperv_unlock_mobility_ledge", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Mobility unlocks the ledge climb. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Mobility: double jump", "bonsai_hyperv_unlock_mobility_doublejump", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Mobility unlocks the double jump. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Melee: auto-melee", "bonsai_hyperv_unlock_melee_auto", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Combat Training unlocks automatic melee attacks. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Melee: combo", "bonsai_hyperv_unlock_melee_combo", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Combat Training unlocks the melee combo. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Melee: parry", "bonsai_hyperv_unlock_melee_parry", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Combat Training unlocks parrying. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Health regeneration", "bonsai_hyperv_unlock_hregen", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Health Regeneration upgrade turns on. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Armor regeneration", "bonsai_hyperv_unlock_aregen", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Armor Regeneration upgrade turns on. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Ammo regeneration", "bonsai_hyperv_unlock_ammoregen", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Ammo Regeneration upgrade turns on. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Grappling hook", "bonsai_hyperv_unlock_hook", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Hook upgrade unlocks the grappling hook. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Grappling hook: pull and stun", "bonsai_hyperv_unlock_hook_pull", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Hook upgrade unlocks pulling and stunning enemies. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Teleporter", "bonsai_hyperv_unlock_teleporter", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Teleporter upgrade turns on. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Bullet Time", "bonsai_hyperv_unlock_slomo", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which the Bullet Time upgrade turns on. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
+  Slider "Bullet Time: berserk and invulnerability", "bonsai_hyperv_unlock_slomo_extended", 1, 8, 1, 0
+  TFLV_Tooltip "Level at which Bullet Time also works during berserk and invulnerability. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
 }
 
 OptionMenu "GunBonsaiRareFinds"

@@ -64,10 +64,10 @@ class vmm_Settings
   bool permWeaponLevel2()             { return permWeaponLevel2Cvar.getBool();     }
   // Mobility Lv1 also unlocks base jump and crouch (see VPlayerPropModifier / CustomPlayerProperties)
   bool jumpCrouchEnabled()				{ return gbMobility.openBaseMoves();					}
-  bool dashEnabled()					{ return dashCvar.getBool() && gbMobility.open(1);					}
+  bool dashEnabled()					{ return dashCvar.getBool() && gbMobility.openAt(unlDash, 1);					}
   double dashMultiplier()   			{ return dashMultiplierCvar.getDouble();   		}
   double dashCooldown()   				{ return dashCooldownCvar.getDouble();   		}
-  bool doubleDashEnabled()   			{ return doubleDashCvar.getBool() && gbMobility.open(2);   			}
+  bool doubleDashEnabled()   			{ return doubleDashCvar.getBool() && gbMobility.openAt(unlDoubleDash, 2);   			}
   bool dashFwdLeap()					{ return dashFwdLeapCvar.getBool();				}
   bool dashSideEnabled()				{ return dashSideCvar.getBool();				}
   double dashSideMult()					{ return dashSideMultCvar.getDouble();			}
@@ -77,15 +77,15 @@ class vmm_Settings
   int dashFwdCost()						{ return dashFwdCostCvar.getInt();				}
   int dashSideCost()					{ return dashSideCostCvar.getInt();				}
   int dashBackCost()					{ return dashBackCostCvar.getInt();				}
-  bool doubleJumpEnabled()   			{ return doubleJumpCvar.getBool() && gbMobility.open(3);   			}
-  bool ledgeClimbEnabled()   			{ return ledgeClimbCvar.getBool() && gbMobility.open(2);   			}
+  bool doubleJumpEnabled()   			{ return doubleJumpCvar.getBool() && gbMobility.openAt(unlDoubleJump, 3);   			}
+  bool ledgeClimbEnabled()   			{ return ledgeClimbCvar.getBool() && gbMobility.openAt(unlLedge, 2);   			}
   // Movement sound cues (read when settings are refreshed, not per tic)
   bool sfxJump()						{ return sfxJumpCvar.getBool();				}
   bool sfxDash()						{ return sfxDashCvar.getBool();				}
   bool sfxDoubleJump()					{ return sfxDoubleJumpCvar.getBool();		}
   bool sfxLedgeClimb()					{ return sfxLedgeClimbCvar.getBool();		}
   // Health regen
-  bool   healthRegenEnabled()         { return helthRegenCvar.getBool() && gbHealthRegen.open(1);              }
+  bool   healthRegenEnabled()         { return helthRegenCvar.getBool() && gbHealthRegen.openAt(unlHregen, 1);              }
   int    healthRegenAmount()          { return healthRegenAmountCvar.getInt();        }
   int    healthRegenType()            { return healthRegenTypeCvar.getInt();          }
   double healthRegenTime()            { return healthRegenTimeCvar.getDouble();       }
@@ -95,7 +95,7 @@ class vmm_Settings
   double healthRegenVisual()          { return healthRegenVisualCvar.getDouble();     }
   int    healthRegenColor()           { return healthRegenColorCvar.getInt();         }
   // Armor regen
-  bool   armorRegenEnabled()          { return armorRegenCvar.getBool() && gbArmorRegen.open(1);              }
+  bool   armorRegenEnabled()          { return armorRegenCvar.getBool() && gbArmorRegen.openAt(unlAregen, 1);              }
   int    armorRegenAmount()           { return armorRegenAmountCvar.getInt();         }
   int    armorRegenType()             { return armorRegenTypeCvar.getInt();           }
   double armorRegenTime()             { return armorRegenTimeCvar.getDouble();        }
@@ -105,13 +105,13 @@ class vmm_Settings
   double armorRegenVisual()           { return armorRegenVisualCvar.getDouble();      }
   int    armorRegenColor()            { return armorRegenColorCvar.getInt();          }
   // Ammo regen
-  bool   ammoRegenEnabled()           { return ammoRegenCvar.getBool() && gbAmmoRegen.open(1);               }
+  bool   ammoRegenEnabled()           { return ammoRegenCvar.getBool() && gbAmmoRegen.openAt(unlAmmoregen, 1);               }
   double ammoRegenTime()              { return ammoRegenTimeCvar.getDouble();         }
   bool   ammoRegenBackpack()          { return ammoRegenBackpackCvar.getBool();       }
   double ammoRegenSoundVol()          { return ammoRegenSoundVolCvar.getDouble();     }
   double ammoRegenVisual()            { return ammoRegenVisualCvar.getDouble();       }
   int    ammoRegenColor()             { return ammoRegenColorCvar.getInt();           }
-  bool meleeEnabled()   				{ return meleeCvar.getBool() && gbMelee.open(1);   				}
+  bool meleeEnabled()   				{ return meleeCvar.getBool() && gbMelee.openAt(unlMeleeAuto, 1);   				}
   bool meleeVRMode()					{ return meleeVRModeCvar.getBool();				}
   bool meleeKeyMode()					{ return meleeKeyCvar.getBool();				}
   bool meleeSoundEnabled()				{ return meleeSoundCvar.getBool();				}
@@ -127,13 +127,13 @@ class vmm_Settings
   int meleeIndicator()					{ return meleeIndicatorCvar.getInt();			}
   bool meleeIndicatorOn()				{ return meleeIndicatorOnCvar.getBool();		}
   double meleeIndicatorRange()			{ return meleeIndicatorRangeCvar.getDouble();	}
-  bool meleeCombo()   					{ return meleeComboCvar.getBool() && gbMelee.open(2);   			}
+  bool meleeCombo()   					{ return meleeComboCvar.getBool() && gbMelee.openAt(unlMeleeCombo, 2);   			}
   int meleeComboHit()   				{ return meleeComboHitCvar.getInt();   			}
   int meleeComboCrit()   				{ return meleeComboCritCvar.getInt();   		}
   double meleeKnockback()   			{ return meleeKnockbackCvar.getDouble();   		}
   int meleeKnockbackMass()   			{ return meleeKnockbackMassCvar.getInt();   	}
   int meleeComboStun()   				{ return meleeComboStunCvar.getInt();   		}
-  bool parryEnabled()					{ return parryCvar.getBool() && gbMelee.open(3);				}
+  bool parryEnabled()					{ return parryCvar.getBool() && gbMelee.openAt(unlMeleeParry, 3);				}
   int parryResist()						{ return parryResistCvar.getInt();			}
   int parryCritResist()					{ return parryCritResistCvar.getInt();		}
   bool parryAlways()					{ return parryAlwaysCvar.getBool();			}
@@ -160,12 +160,12 @@ class vmm_Settings
   int  slot1RapidCrit()					{ return slot1RapidCritCvar.getInt();			}
   double ghookCooldown()   				{ return ghookCooldownCvar.getDouble();   		}
   double ghookMaxDist()					{ return ghookMaxDistCvar.getDouble();			}
-  bool ghookEnabled()					{ return ghookCvar.getBool() && gbHook.open(1);					}
-  bool ghookPullEnabled()				{ return ghookPullCvar.getBool() && gbHook.open(2);				}
-  bool ghookStunEnabled()				{ return ghookStunCvar.getBool() && gbHook.open(2);				}
+  bool ghookEnabled()					{ return ghookCvar.getBool() && gbHook.openAt(unlHook, 1);					}
+  bool ghookPullEnabled()				{ return ghookPullCvar.getBool() && gbHook.openAt(unlHookPull, 2);				}
+  bool ghookStunEnabled()				{ return ghookStunCvar.getBool() && gbHook.openAt(unlHookPull, 2);				}
   double ghookStunMin()				{ return ghookStunMinCvar.getDouble();			}
   double ghookStunMax()				{ return ghookStunMaxCvar.getDouble();			}
-  bool teleportEnabled()				{ return teleportCvar.getBool() && gbTeleporter.open(1);				}
+  bool teleportEnabled()				{ return teleportCvar.getBool() && gbTeleporter.openAt(unlTeleporter, 1);				}
   bool teleportRestricted()				{ return teleportRestrictCvar.getBool();			}
   double teleportBeamSpeed()			{ return teleportBeamSpeedCvar.getDouble();		}
   double teleportMaxRange()				{ return teleportMaxRangeCvar.getDouble();		}
@@ -248,6 +248,19 @@ class vmm_Settings
     result.gbAmmoRegen    = vmm_GbGate.of("ammo_regen");
     result.gbHook         = vmm_GbGate.of("hook");
     result.gbTeleporter   = vmm_GbGate.of("teleporter");
+    result.unlDash = vmm_Cvar.of("bonsai_hyperv_unlock_mobility_dash");
+    result.unlDoubleDash = vmm_Cvar.of("bonsai_hyperv_unlock_mobility_doubledash");
+    result.unlLedge = vmm_Cvar.of("bonsai_hyperv_unlock_mobility_ledge");
+    result.unlDoubleJump = vmm_Cvar.of("bonsai_hyperv_unlock_mobility_doublejump");
+    result.unlMeleeAuto = vmm_Cvar.of("bonsai_hyperv_unlock_melee_auto");
+    result.unlMeleeCombo = vmm_Cvar.of("bonsai_hyperv_unlock_melee_combo");
+    result.unlMeleeParry = vmm_Cvar.of("bonsai_hyperv_unlock_melee_parry");
+    result.unlHregen = vmm_Cvar.of("bonsai_hyperv_unlock_hregen");
+    result.unlAregen = vmm_Cvar.of("bonsai_hyperv_unlock_aregen");
+    result.unlAmmoregen = vmm_Cvar.of("bonsai_hyperv_unlock_ammoregen");
+    result.unlHook = vmm_Cvar.of("bonsai_hyperv_unlock_hook");
+    result.unlHookPull = vmm_Cvar.of("bonsai_hyperv_unlock_hook_pull");
+    result.unlTeleporter = vmm_Cvar.of("bonsai_hyperv_unlock_teleporter");
     // Health regen
     result.helthRegenCvar           = vmm_Cvar.of("vmm_health_regen");
     result.healthRegenAmountCvar    = vmm_Cvar.of("vmm_regen_amount");
@@ -409,6 +422,20 @@ class vmm_Settings
   private vmm_GbGate gbAmmoRegen;
   private vmm_GbGate gbHook;
   private vmm_GbGate gbTeleporter;
+  // Gun Bonsai unlock levels (settings, read through the cached vmm_Cvar)
+  private vmm_Cvar unlDash;
+  private vmm_Cvar unlDoubleDash;
+  private vmm_Cvar unlLedge;
+  private vmm_Cvar unlDoubleJump;
+  private vmm_Cvar unlMeleeAuto;
+  private vmm_Cvar unlMeleeCombo;
+  private vmm_Cvar unlMeleeParry;
+  private vmm_Cvar unlHregen;
+  private vmm_Cvar unlAregen;
+  private vmm_Cvar unlAmmoregen;
+  private vmm_Cvar unlHook;
+  private vmm_Cvar unlHookPull;
+  private vmm_Cvar unlTeleporter;
   // Health regen
   private vmm_Cvar helthRegenCvar;
   private vmm_Cvar healthRegenAmountCvar;
@@ -566,6 +593,13 @@ class vmm_GbGate
   bool open(int minLevel)
   {
     return !_mode.getBool() || _level.getInt() >= minLevel;
+  }
+
+  // Same, with the unlock level read from a Gun Bonsai setting (fallback = the original level when the cvar
+  // is missing). Never below 1: level 0 means "no upgrade yet".
+  bool openAt(vmm_Cvar unlock, int fallback)
+  {
+    return open(max(1, unlock.isDefined() ? unlock.getInt() : fallback));
   }
 
   // Base jump / crouch: not Hyper-V features, so with Hyper-V switched off nothing may lock them
