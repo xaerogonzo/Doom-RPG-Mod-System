@@ -82,7 +82,7 @@ class TFLV_HyperV_IntegrationHandler : EventHandler
             uint lv = lvMobility;
             if (lv >= 1)
             {
-                int scaleLvs  = max(0, int(lv) - 3);
+                int scaleLvs  = max(0, int(lv) - TFLV_HyperV_UpgradeHelper.MobilityFinal());
                 double baseCD = CVf("bonsai_hyperv_mobility_base_cooldown");
                 double minCD  = CVf("bonsai_hyperv_mobility_min_cooldown");
                 double cdMult = max(minCD / baseCD, 1.0 - scaleLvs * CVf("bonsai_hyperv_mobility_cd_per_level"));
@@ -95,7 +95,7 @@ class TFLV_HyperV_IntegrationHandler : EventHandler
             uint lv = lvMelee;
             if (lv >= 1)
             {
-                int scaleLvs  = max(0, int(lv) - 3);
+                int scaleLvs  = max(0, int(lv) - TFLV_HyperV_UpgradeHelper.MeleeFinal());
                 int baseDmgMin = CVI("bonsai_hyperv_melee_base_dmg_min");
                 int baseDmgMax = CVI("bonsai_hyperv_melee_base_dmg_max");
                 int dmgBonus  = scaleLvs * CVI("bonsai_hyperv_melee_dmg_per_level");
@@ -103,12 +103,12 @@ class TFLV_HyperV_IntegrationHandler : EventHandler
                 SetI("vmm_melee_dmg_max", baseDmgMax + dmgBonus * 2);
                 double cdMult = max(0.3, 1.0 - scaleLvs * CVf("bonsai_hyperv_melee_cd_per_level"));
                 SetI("vmm_melee_base_cooldown", int(CVI("bonsai_hyperv_melee_base_tics") * cdMult));
-                if (lv >= 2)
+                if (int(lv) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_combo", 2))
                 {
                     int critBonus = scaleLvs * CVI("bonsai_hyperv_melee_crit_per_level");
                     SetI("vmm_melee_combo_crit", min(10, CVI("bonsai_hyperv_melee_base_crit") + critBonus));
                 }
-                if (lv >= 3)
+                if (int(lv) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_parry", 3))
                 {
                     int parryBonus = scaleLvs * CVI("bonsai_hyperv_melee_parry_per_level");
                     SetI("vmm_melee_parry_prob", min(80, CVI("bonsai_hyperv_melee_base_parry") + parryBonus));
@@ -192,6 +192,39 @@ class TFLV_HyperV_UpgradeHelper : Object
         int v = c ? c.GetInt() : hardMin;
         return max(hardMin, v);
     }
+
+    // Configured unlock level of one feature (Gun Bonsai setting); never below 1.
+    static int Unlock(String cvarName, int fallback)
+    {
+        CVar c = CVar.FindCVar(cvarName);
+        return max(1, c ? c.GetInt() : fallback);
+    }
+    // Highest unlock level of an upgrade. Scaling starts above it, and the upgrade can always reach it
+    // (MaxLevel is never lower), so compressing the unlocks never grants free scaling levels.
+    static int MobilityFinal()
+    {
+        return max(max(Unlock("bonsai_hyperv_unlock_mobility_dash", 1), Unlock("bonsai_hyperv_unlock_mobility_doubledash", 2)),
+                   max(Unlock("bonsai_hyperv_unlock_mobility_ledge", 2), Unlock("bonsai_hyperv_unlock_mobility_doublejump", 3)));
+    }
+    static int MeleeFinal()
+    {
+        return max(Unlock("bonsai_hyperv_unlock_melee_auto", 1),
+                   max(Unlock("bonsai_hyperv_unlock_melee_combo", 2), Unlock("bonsai_hyperv_unlock_melee_parry", 3)));
+    }
+    static int HookFinal()
+    {
+        return max(Unlock("bonsai_hyperv_unlock_hook", 1), Unlock("bonsai_hyperv_unlock_hook_pull", 2));
+    }
+    static int SlomoFinal()
+    {
+        return max(Unlock("bonsai_hyperv_unlock_slomo", 1), Unlock("bonsai_hyperv_unlock_slomo_extended", 2));
+    }
+    // "A, B, C" of the features whose unlock level has been reached; empty when none.
+    static String Join(String a, String b)
+    {
+        if (a == "") return b;
+        return a .. ", " .. b;
+    }
 }
 
 // =============================================================================
@@ -206,7 +239,7 @@ class TFLV_Upgrade_HyperV_Mobility : TFLV_Upgrade_BaseUpgrade
         if (!CVar.FindCVar("hyperv_enabled").GetBool()) return false;
         if (!CVar.FindCVar("hyperv_gb_mobility").GetBool()) return false;
         return int(stats.upgrades.Level("TFLV_Upgrade_HyperV_Mobility"))
-            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_mobility_max_level", 3);
+            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_mobility_max_level", TFLV_HyperV_UpgradeHelper.MobilityFinal());
     }
     override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
     {
@@ -214,12 +247,14 @@ class TFLV_Upgrade_HyperV_Mobility : TFLV_Upgrade_BaseUpgrade
     }
     override void GetTooltipFields(Dictionary fields, uint level) const
     {
-        String unlocked;
-        if      (level == 0) unlocked = "Nothing yet.";
-        else if (level == 1) unlocked = "Jump, Crouch, Dash.";
-        else if (level == 2) unlocked = "Jump, Crouch, Dash, Double Dash, Ledge Climb.";
-        else                 unlocked = "Jump, Crouch, Dash, Double Dash, Ledge Climb, Double Jump.";
-        int scaleLvs = max(0, int(level) - 3);
+        String unlocked = "";
+        if (level >= 1) unlocked = TFLV_HyperV_UpgradeHelper.Join(unlocked, "Jump, Crouch");
+        if (int(level) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_mobility_dash", 1)) unlocked = TFLV_HyperV_UpgradeHelper.Join(unlocked, "Dash");
+        if (int(level) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_mobility_doubledash", 2)) unlocked = TFLV_HyperV_UpgradeHelper.Join(unlocked, "Double Dash");
+        if (int(level) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_mobility_ledge", 2)) unlocked = TFLV_HyperV_UpgradeHelper.Join(unlocked, "Ledge Climb");
+        if (int(level) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_mobility_doublejump", 3)) unlocked = TFLV_HyperV_UpgradeHelper.Join(unlocked, "Double Jump");
+        unlocked = (unlocked == "") ? "Nothing yet." : unlocked .. ".";
+        int scaleLvs = max(0, int(level) - TFLV_HyperV_UpgradeHelper.MobilityFinal());
         double cdReduction = scaleLvs * CVar.FindCVar("bonsai_hyperv_mobility_cd_per_level").GetFloat();
         fields.insert("unlocked", unlocked);
         fields.insert("cd", scaleLvs > 0 ? String.Format("Dash cooldown -%.0f%%", cdReduction * 100) : "");
@@ -238,7 +273,7 @@ class TFLV_Upgrade_HyperV_Melee : TFLV_Upgrade_BaseUpgrade
         if (!CVar.FindCVar("hyperv_enabled").GetBool()) return false;
         if (!CVar.FindCVar("hyperv_gb_melee").GetBool()) return false;
         return int(stats.upgrades.Level("TFLV_Upgrade_HyperV_Melee"))
-            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_melee_max_level", 3);
+            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_melee_max_level", TFLV_HyperV_UpgradeHelper.MeleeFinal());
     }
     override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
     {
@@ -247,13 +282,24 @@ class TFLV_Upgrade_HyperV_Melee : TFLV_Upgrade_BaseUpgrade
     override void GetTooltipFields(Dictionary fields, uint level) const
     {
         String feat;
-        if      (level == 0) feat = "Next: Auto-melee.";
-        else if (level == 1) feat = "Next: Combo system.";
-        else if (level == 2) feat = "Next: Parry.";
+        int uAuto  = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_auto", 1);
+        int uCombo = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_combo", 2);
+        int uParry = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_parry", 3);
+        int lvl = int(level);
+        // The next feature is the one with the lowest unlock level above the current level.
+        int nextAt = 1000;
+        String nextName = "";
+        if (uAuto > lvl && uAuto < nextAt)  { nextAt = uAuto;  nextName = "Auto-melee"; }
+        if (uCombo > lvl && uCombo < nextAt) { nextAt = uCombo; nextName = "Combo system"; }
+        if (uParry > lvl && uParry < nextAt) { nextAt = uParry; nextName = "Parry"; }
+        if (nextName != "")
+        {
+            feat = String.Format("Next: %s (level %d).", nextName, nextAt);
+        }
         else
         {
-            int s = int(level) - 3;
-            int dmg = 1 + s * CVar.FindCVar("bonsai_hyperv_melee_dmg_per_level").GetInt();
+            int s = lvl - TFLV_HyperV_UpgradeHelper.MeleeFinal();
+            int dmg = 1 + max(0, s) * CVar.FindCVar("bonsai_hyperv_melee_dmg_per_level").GetInt();
             feat = String.Format("Dmg bonus: +%d. Scaling active.", dmg);
         }
         fields.insert("feat", feat);
@@ -274,7 +320,7 @@ class TFLV_Upgrade_HyperV_BulletTime : TFLV_Upgrade_BaseUpgrade
         if (!CVar.FindCVar("bonsai_hyperv_slomo_any_weapon").GetBool()
             && !info.IsMelee() && !info.IsWimpy()) return false;
         return int(info.upgrades.Level("TFLV_Upgrade_HyperV_BulletTime"))
-            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_slomo_max_level", 2);
+            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_slomo_max_level", TFLV_HyperV_UpgradeHelper.SlomoFinal());
     }
     override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
     {
@@ -434,15 +480,16 @@ class TFLV_Upgrade_HyperV_Hook : TFLV_Upgrade_BaseUpgrade
         if (!CVar.FindCVar("hyperv_enabled").GetBool()) return false;
         if (!CVar.FindCVar("hyperv_gb_hook").GetBool()) return false;
         return int(info.upgrades.Level("TFLV_Upgrade_HyperV_Hook"))
-            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_hook_max_level", 2);
+            < TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_hook_max_level", TFLV_HyperV_UpgradeHelper.HookFinal());
     }
     override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
     {
         uint lv = info.upgrades.Level("TFLV_Upgrade_HyperV_Hook");
         TFLV_HyperV_IntegrationHandler.SetI("hyperv_gb_lvl_hook", int(lv));
-        if (lv >= 2)
+        int pullAt = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_hook_pull", 2);
+        if (int(lv) >= pullAt)
         {
-            int scaleLvs = max(0, int(lv) - 2);
+            int scaleLvs = max(0, int(lv) - pullAt);
             TFLV_HyperV_IntegrationHandler.SetF("vmm_hook_stun_dur_min",
                 TFLV_HyperV_IntegrationHandler.CVf("bonsai_hyperv_hook_stun_min_base")
                 + scaleLvs * TFLV_HyperV_IntegrationHandler.CVf("bonsai_hyperv_hook_stun_min_per_level"));
@@ -459,18 +506,21 @@ class TFLV_Upgrade_HyperV_Hook : TFLV_Upgrade_BaseUpgrade
     {
         double sMinBase = CVar.FindCVar("bonsai_hyperv_hook_stun_min_base").GetFloat();
         double sMaxBase = CVar.FindCVar("bonsai_hyperv_hook_stun_max_base").GetFloat();
-        if (level == 0)
+        int hookAt = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_hook", 1);
+        int pullAt = TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_hook_pull", 2);
+        if (int(level) < min(hookAt, pullAt))
         {
-            fields.insert("next", "Hook unlocked (surface pull).");
+            fields.insert("next", hookAt <= pullAt ? String.Format("Level %d: hook (surface pull).", hookAt)
+                                                   : String.Format("Level %d: enemy pull + stun (%.1f-%.1fs).", pullAt, sMinBase, sMaxBase));
         }
-        else if (level == 1)
+        else if (int(level) < max(hookAt, pullAt))
         {
-            fields.insert("next", String.Format("Enemy pull + stun (%.1f-%.1fs).",
-                sMinBase, sMaxBase));
+            fields.insert("next", hookAt > pullAt ? String.Format("Level %d: hook (surface pull).", hookAt)
+                                                  : String.Format("Level %d: enemy pull + stun (%.1f-%.1fs).", pullAt, sMinBase, sMaxBase));
         }
         else
         {
-            int scaleLvs = max(0, int(level) - 2);
+            int scaleLvs = max(0, int(level) - pullAt);
             double sMin = sMinBase + scaleLvs * CVar.FindCVar("bonsai_hyperv_hook_stun_min_per_level").GetFloat();
             double sMax = sMaxBase + scaleLvs * CVar.FindCVar("bonsai_hyperv_hook_stun_max_per_level").GetFloat();
             fields.insert("next", String.Format("Maxed. Stun: %.1f-%.1fs.", sMin, sMax));

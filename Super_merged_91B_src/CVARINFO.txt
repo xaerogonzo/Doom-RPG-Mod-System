@@ -875,6 +875,25 @@ server int bonsai_hyperv_tp_max_level          = 2;   // Max level for Teleporte
 // These control how much each level above the feature-unlock threshold improves stats.
 // =============================================================================
 
+// Hyper-V x Gun Bonsai: unlock levels (the upgrade level at which each feature turns on). Never below 1.
+// Scaling starts above the highest unlock level of each upgrade, and an upgrade's max level is never lower than its
+// highest unlock level. Defaults are the original levels.
+server int bonsai_hyperv_unlock_mobility_dash = 1;
+server int bonsai_hyperv_unlock_mobility_doubledash = 2;
+server int bonsai_hyperv_unlock_mobility_ledge = 2;
+server int bonsai_hyperv_unlock_mobility_doublejump = 3;
+server int bonsai_hyperv_unlock_melee_auto = 1;
+server int bonsai_hyperv_unlock_melee_combo = 2;
+server int bonsai_hyperv_unlock_melee_parry = 3;
+server int bonsai_hyperv_unlock_hregen = 1;
+server int bonsai_hyperv_unlock_aregen = 1;
+server int bonsai_hyperv_unlock_ammoregen = 1;
+server int bonsai_hyperv_unlock_hook = 1;
+server int bonsai_hyperv_unlock_hook_pull = 2;
+server int bonsai_hyperv_unlock_teleporter = 1;
+server int bonsai_hyperv_unlock_slomo = 1;
+server int bonsai_hyperv_unlock_slomo_extended = 2;
+
 // Mobility scaling (above Lv3)
 server float bonsai_hyperv_mobility_cd_per_level = 0.1;  // Dash cooldown reduction per level (multiplier subtracted from 1.0)
 

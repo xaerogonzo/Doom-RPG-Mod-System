@@ -132,6 +132,31 @@ class TFLV_Debug : Object play {
       // Test helper: set a string cvar (argv[2] = name, argv[3] = value; "/" separates them in a scenario).
       let cv = CVar.FindCVar(argv[2]);
       if (cv) cv.SetString(argv[3]); else console.printf("BONSAI cvar-str: unknown cvar %s", argv[2]);
+    } else if (argv[1] == "hv-gate") {
+      // Test helper: which Hyper-V features the settings let through right now (the user toggles are on by default).
+      let s = vmm_Settings.of();
+      console.printf("BONSAI hv-gate dash=%d dd=%d ledge=%d dj=%d melee=%d combo=%d parry=%d hregen=%d aregen=%d ammo=%d hook=%d pull=%d stun=%d tp=%d",
+        s.dashEnabled() ? 1 : 0, s.doubleDashEnabled() ? 1 : 0, s.ledgeClimbEnabled() ? 1 : 0, s.doubleJumpEnabled() ? 1 : 0,
+        s.meleeEnabled() ? 1 : 0, s.meleeCombo() ? 1 : 0, s.parryEnabled() ? 1 : 0,
+        s.healthRegenEnabled() ? 1 : 0, s.armorRegenEnabled() ? 1 : 0, s.ammoRegenEnabled() ? 1 : 0,
+        s.ghookEnabled() ? 1 : 0, s.ghookPullEnabled() ? 1 : 0, s.ghookStunEnabled() ? 1 : 0, s.teleportEnabled() ? 1 : 0);
+    } else if (argv[1] == "hv-enforce") {
+      // Test helper: re-apply the Hyper-V upgrade scaling for the player (what upgrade activation does).
+      TFLV_HyperV_IntegrationHandler.EnforceForPlayer(player);
+    } else if (argv[1] == "hv-cdratio") {
+      // Test helper: current dash cooldown as a fraction of the base cooldown.
+      double base = TFLV_HyperV_IntegrationHandler.CVf("bonsai_hyperv_mobility_base_cooldown");
+      double now = TFLV_HyperV_IntegrationHandler.CVf("vmm_dash_cooldown");
+      console.printf("BONSAI hv-cdratio %.3f", base > 0 ? now / base : -1.0);
+    } else if (argv[1] == "hv-tip" && argv.size() >= 3) {
+      // Test helper: tooltip fields of an upgrade at level 'arg'.
+      let reg = TFLV_Upgrade_Registry.GetRegistry();
+      let proto = reg ? reg.FindUpgrade(argv[2]) : null;
+      if (proto) {
+        Dictionary f = Dictionary.Create();
+        proto.GetTooltipFields(f, arg);
+        console.printf("BONSAI hv-tip cls=%s level=%d unlocked=[%s] feat=[%s] next=[%s]", argv[2], arg, f.At("unlocked"), f.At("feat"), f.At("next"));
+      } else console.printf("BONSAI hv-tip: unknown %s", argv[2]);
     } else if (argv[1] == "art-reject") {
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
       if (stats && stats.currentEffectGiver) stats.currentEffectGiver.Choose(-1);
