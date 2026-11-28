@@ -18,6 +18,9 @@ class TFLV_WeaponUpgradeGiver : TFLV_UpgradeGiver {
       Destroy(); return;
     } else if (candidates.size() == 0) {
       wielded.FinishLevelUp(null);
+    } else if (wielded.UpgradeLimitReached(candidates[index].GetClassName())) {
+      // A limit changed while the menu was open: finish the level without installing the stale choice.
+      wielded.FinishLevelUp(null);
     } else {
       wielded.FinishLevelUp(TFLV_Upgrade_BaseUpgrade(new(candidates[index].GetClassName())));
     }

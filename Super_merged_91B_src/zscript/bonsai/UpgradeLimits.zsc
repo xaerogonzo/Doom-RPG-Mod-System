@@ -1,0 +1,53 @@
+// Weapon level cap and weapon upgrade depth limits (all settings default to 0 = no limit).
+// Player upgrades (Hyper-V, Companions, Save Gate, ...) are never limited: these helpers only run for weapons.
+// #namespace TFLV;
+
+extend class TFLV_WeaponInfo {
+  // Highest ordinary (XP-earned) weapon level; 0 = no cap.
+  static uint LevelCap() {
+    return bonsai_weapon_level_cap > 0 ? uint(bonsai_weapon_level_cap) : 0;
+  }
+
+  // True when the weapon has completed as many ordinary levels as the cap allows.
+  bool AtLevelCap() {
+    uint cap = LevelCap();
+    return cap > 0 && level >= cap;
+  }
+
+  // Points this weapon holds in an upgrade. max_level is the invested total (UpgradeBag.AddUpgrade raises it
+  // for every point); level is only the part currently switched on, so disabling an upgrade must not free room.
+  uint InvestedLevels(string cls) {
+    for (uint i = 0; i < upgrades.upgrades.size(); ++i) {
+      if (upgrades.upgrades[i].GetClassName() == cls) return upgrades.upgrades[i].max_level;
+    }
+    return 0;
+  }
+
+  // Points this weapon holds across one element family (Elemental Synthesis has no element and is not counted).
+  uint InvestedInFamily(TFLV_Upgrade_UpgradeElement elem) {
+    uint n = 0;
+    for (uint i = 0; i < upgrades.upgrades.size(); ++i) {
+      let eu = TFLV_Upgrade_ElementalUpgrade(upgrades.upgrades[i]);
+      if (eu && eu.Element() == elem) n += eu.max_level;
+    }
+    return n;
+  }
+
+  // True when taking one more point of this upgrade would exceed a configured limit.
+  // Order: an elemental upgrade uses the elemental per-upgrade cap if set, otherwise the general cap;
+  // the family total is checked in addition. Never removes points already held.
+  bool UpgradeLimitReached(string cls) {
+    let reg = TFLV_Upgrade_Registry.GetRegistry();
+    if (!reg) return false;
+    let proto = reg.FindUpgrade(cls);
+    if (!proto) return false;
+    int cap = bonsai_upgrade_level_cap;
+    let eu = TFLV_Upgrade_ElementalUpgrade(proto);
+    bool elemental = eu && eu.Element() != TFLV_Upgrade_ELEM_NULL;
+    if (elemental && bonsai_elemental_level_cap > 0) cap = bonsai_elemental_level_cap;
+    if (cap > 0 && InvestedLevels(cls) >= uint(cap)) return true;
+    if (elemental && bonsai_elemental_total_cap > 0
+        && InvestedInFamily(eu.Element()) >= uint(bonsai_elemental_total_cap)) return true;
+    return false;
+  }
+}

@@ -173,6 +173,8 @@ class TFLV_Upgrade_Registry : Object play {
       if (exclude && exclude.Find(upgrade) < exclude.Size()) continue;
       if (stats && !upgrade.IsSuitableForPlayer(stats)) continue;
       if (info && !(upgrade.IsSuitableForWeapon(info) && info.CanAcceptUpgrade(names[i]))) continue;
+      // Weapon upgrade depth limits (never applied to the player pool, where info is null).
+      if (info && info.UpgradeLimitReached(names[i])) continue;
       upgrades.Push(upgrade);
       upgrade_weights.Push(w);
     }

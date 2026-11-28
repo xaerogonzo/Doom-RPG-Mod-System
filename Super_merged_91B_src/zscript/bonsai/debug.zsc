@@ -87,6 +87,51 @@ class TFLV_Debug : Object play {
       if (info) console.printf("BONSAI w-type wpn=%s melee=%d hitscans=%.0f projectiles=%.0f total=%.0f hit=%d proj=%d flags=%d",
         info.wpn ? info.wpn.GetClassName() : 'none', info.IsMelee(), info.hitscans, info.projectiles, info.total, info.IsHitscan(), info.IsProjectile(), info.typeflags);
       else console.printf("BONSAI w-type none");
+    } else if (argv[1] == "lim-info") {
+      // Test helper: progression of the current weapon as one line.
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      let info = stats ? stats.GetInfoForCurrentWeapon() : null;
+      if (info) console.printf("BONSAI lim-info level=%d xp=%.1f maxxp=%.1f pending=%d cap=%d bonus=%d",
+        info.level, info.XP, info.maxXP, info.CountPendingLevels(), info.LevelCap(), info.bonus_levels);
+      else console.printf("BONSAI lim-info none");
+    } else if (argv[1] == "lim-offered" && argv.size() >= 3) {
+      // Test helper: is upgrade argv[2] in the weapon pool right now (all eligible upgrades, no random pick)?
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      let info = stats ? stats.GetInfoForCurrentWeapon() : null;
+      let reg = TFLV_Upgrade_Registry.GetRegistry();
+      if (info && reg) {
+        Array<TFLV_Upgrade_BaseUpgrade> pool;
+        Array<int> poolw;
+        reg.AddEligibleUpgrades(null, info, reg.upgrade_names, pool, poolw, null);
+        int offered = 0;
+        for (int i = 0; i < pool.Size(); ++i) if (pool[i].GetClassName() == argv[2]) offered = 1;
+        console.printf("BONSAI lim-offered cls=%s offered=%d reached=%d invested=%d",
+          argv[2], offered, info.UpgradeLimitReached(argv[2]) ? 1 : 0, info.InvestedLevels(argv[2]));
+      }
+    } else if (argv[1] == "lim-offered-p" && argv.size() >= 3) {
+      // Test helper: is upgrade argv[2] in the PLAYER pool right now?
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      let reg = TFLV_Upgrade_Registry.GetRegistry();
+      if (stats && reg) {
+        Array<TFLV_Upgrade_BaseUpgrade> pool;
+        Array<int> poolw;
+        reg.AddEligibleUpgrades(stats, null, reg.upgrade_names, pool, poolw, null);
+        int offered = 0;
+        for (int i = 0; i < pool.Size(); ++i) if (pool[i].GetClassName() == argv[2]) offered = 1;
+        console.printf("BONSAI lim-offered-p cls=%s offered=%d", argv[2], offered);
+      }
+    } else if (argv[1] == "lim-setlevel" && argv.size() >= 3) {
+      // Test helper: switch part of an upgrade off (level = arg) without touching its invested total (max_level).
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      let info = stats ? stats.GetInfoForCurrentWeapon() : null;
+      if (info) {
+        for (uint i = 0; i < info.upgrades.upgrades.Size(); ++i)
+          if (info.upgrades.upgrades[i].GetClassName() == argv[2]) info.upgrades.upgrades[i].level = arg;
+      }
+    } else if (argv[1] == "cvar-str" && argv.size() >= 4) {
+      // Test helper: set a string cvar (argv[2] = name, argv[3] = value; "/" separates them in a scenario).
+      let cv = CVar.FindCVar(argv[2]);
+      if (cv) cv.SetString(argv[3]); else console.printf("BONSAI cvar-str: unknown cvar %s", argv[2]);
     } else if (argv[1] == "art-reject") {
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
       if (stats && stats.currentEffectGiver) stats.currentEffectGiver.Choose(-1);
