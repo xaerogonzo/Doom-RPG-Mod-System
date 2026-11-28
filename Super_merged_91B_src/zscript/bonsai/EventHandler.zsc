@@ -405,7 +405,11 @@ class TFLV_EventHandler : StaticEventHandler {
     if (DoomPointsEnabled())
       scoring.WorldThingDied(died);
     if (killStats) {
+      killStats.xpTag = "kill";
+      killStats.xpTarget = died.GetClassName();
+      killStats.xpTargetHP = died.GetSpawnHealth();
       killStats.CreditScoreDelta(killScoreBefore);
+      killStats.xpTag = "";
       killStats.pendingCredit = null;
       killStats.killCredit = null;
       killStats.killCreditTarget = null;

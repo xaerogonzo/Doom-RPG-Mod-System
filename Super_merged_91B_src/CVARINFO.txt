@@ -1008,3 +1008,4 @@ server int bonsai_savegate_cap_per_level = 1;     // extra items you can hold pe
 server int bonsai_upg_savegate = 5;
 // Automated tests only: do not open the level-up menu (an open menu pauses the game); tests answer with bonsai_dbg.
 nosave server bool bonsai_test_no_menu = false;
+nosave server bool bonsai_test_xplog = false; // test only: log every XP award with its source (damage, hit score, kill score, tick)

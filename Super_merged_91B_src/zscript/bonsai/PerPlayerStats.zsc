@@ -428,10 +428,20 @@ class TFLV_PerPlayerStats : Object play {
 
   // Add XP to a specific weapon's progression record (used to credit the weapon that
   // caused the damage rather than the one in hand).
+  // Test-only logging: where the XP came from (dmg, hit, kill, tick) and what it was spent on.
+  string xpTag;
+  string xpTarget;
+  int xpTargetHP;
+
   void AddXPTo(TFLV_WeaponInfo info, double xp) {
     // If progression is frozen, don't add any XP.
     if (bonsai_freeze_progression) return;
     if (!info) return;
+    if (bonsai_test_xplog) {
+      console.printf("BONSAI xp-add tag=%s xp=%.2f tgt=%s hp=%d level=%d cost=%.1f score=%d",
+        xpTag, xp, xpTarget, xpTargetHP, info.level,
+        info.TotalXPForLevel(info.level + 1) - info.TotalXPForLevel(info.level), owner.score);
+    }
     info.AddXP(xp);
   }
 
@@ -468,7 +478,9 @@ class TFLV_PerPlayerStats : Object play {
     if (!credit) return;
     int delta = owner.score - scoreBefore;
     if (delta <= 0 || bonsai_score_to_xp_factor <= 0 || prevScore < 0) return;
+    if (xpTag == "") xpTag = "hit";
     AddXPTo(credit, delta * bonsai_score_to_xp_factor);
+    xpTag = "";
     prevScore += delta;
   }
 
@@ -519,7 +531,12 @@ class TFLV_PerPlayerStats : Object play {
     // If score-to-XP is also active, both paths run at their respective factors.
     // The user controls the split by setting each factor (e.g. 0.5 + 0.5).
     // Setting damage_to_xp_factor = 0 disables direct damage XP entirely.
+    xpTag = "dmg";
+    xpTarget = "none";
+    if (target) xpTarget = target.GetClassName();
+    xpTargetHP = target ? target.GetSpawnHealth() : 0;
     AddXPTo(credit, GetXPForDamage(target, damage));
+    xpTag = "";
     if (!info) return;
 
     if (!shot || shot.weaponspecial == TFLV_Upgrade_PRI_MISSING)
@@ -690,7 +707,9 @@ class TFLV_PerPlayerStats : Object play {
     } else if (owner.score > prevScore) {
 //      DEBUG("Score changed, adding %d points -> %.1f xp",
 //        owner.score - prevScore, (owner.score - prevScore) * bonsai_score_to_xp_factor);
+      xpTag = "tick";
       AddXP((owner.score - prevScore) * bonsai_score_to_xp_factor);
+      xpTag = "";
       prevScore = owner.score;
     }
   }

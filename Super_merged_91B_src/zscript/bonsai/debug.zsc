@@ -80,6 +80,52 @@ class TFLV_Debug : Object play {
           pawn.LineAttack(pawn.angle, 512, pt, 1, 'Hitscan', 'BulletPuff', LAF_ISMELEEATTACK == 0 ? 0 : 0);
         }
       }
+    } else if (argv[1] == "xp-spawn" && argv.size() >= 3) {
+      // Test helper: remove any test target and spawn monster argv[2] (tid 9999) in front of the player.
+      let pawn = players[player].mo;
+      class<Actor> mc = (class<Actor>)(argv[2]);
+      let it = ThinkerIterator.Create("Actor");
+      Actor a;
+      while (a = Actor(it.Next())) if (a.tid == 9999) a.Destroy();
+      if (pawn && mc) {
+        let mon = Actor.Spawn(mc, pawn.Vec3Angle(160, pawn.angle, 0));
+        if (mon) {
+          mon.A_Stop();
+          mon.bNOPAIN = true;
+          mon.ChangeTid(9999);
+          console.printf("BONSAI xp-spawn tgt=%s hp=%d", argv[2], mon.health);
+        }
+      }
+    } else if (argv[1] == "xp-shoot") {
+      // Test helper: fire the weapon in hand through its own attack state at the test target (tid 9999), aimed at the
+      // body (arg 0), the head (arg 1) or the legs (arg 2).
+      let pawn = players[player].mo;
+      let it = ThinkerIterator.Create("Actor");
+      Actor mon = null;
+      Actor a;
+      while (a = Actor(it.Next())) if (a.tid == 9999 && a.health > 0) mon = a;
+      if (pawn && mon && players[player].ReadyWeapon) {
+        pawn.A_Face(mon, 0, 0);
+        double frac = (arg == 1) ? 0.92 : ((arg == 2) ? 0.15 : 0.55);
+        double dz = (mon.pos.z + mon.height * frac) - (pawn.pos.z + players[player].viewheight);
+        pawn.pitch = -atan2(dz, pawn.Distance2D(mon));
+        let w = players[player].ReadyWeapon;
+        let st = w.GetAtkState(false);
+        if (st) players[player].SetPsprite(PSP_WEAPON, st);
+        console.printf("BONSAI xp-shoot tgt=%s hp=%d part=%d wpn=%s", mon.GetClassName(), mon.health, arg, w.GetClassName());
+      }
+    } else if (argv[1] == "xp-clear") {
+      // Test helper: remove every hostile monster from the level.
+      let it = ThinkerIterator.Create("Actor");
+      Actor a;
+      while (a = Actor(it.Next())) if (a.bISMONSTER && !a.bFRIENDLY) a.Destroy();
+    } else if (argv[1] == "xp-pl") {
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      let info = stats ? stats.GetInfoForCurrentWeapon() : null;
+      string wn = "none";
+      if (players[player].ReadyWeapon) wn = players[player].ReadyWeapon.GetClassName();
+      console.printf("BONSAI xp-pl score=%d level=%d xp=%.1f cost=%.1f wpn=%s", players[player].mo.score, info ? info.level : -1, info ? info.XP : -1.0,
+        info ? info.TotalXPForLevel(info.level + 1) - info.TotalXPForLevel(info.level) : -1.0, wn);
     } else if (argv[1] == "w-type") {
       // Test helper: what weapon type the inference has settled on for the weapon in hand.
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
