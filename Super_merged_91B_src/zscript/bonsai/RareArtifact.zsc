@@ -15,6 +15,28 @@ class TFLV_ArtifactUpgradeGiver : TFLV_WeaponUpgradeGiver {
   // The artifact starts this giver itself (candidates are created up front, so an empty list can refuse the pickup).
   override void PostBeginPlay() {}
 
+  // The ordinary choices, plus Elemental Synthesis when the weapon has any elemental upgrade (see
+  // bonsai_artifact_synthesis). Ordinary level-ups never get this exception.
+  override void CreateUpgradeCandidates() {
+    super.CreateUpgradeCandidates();
+    AddSynthesisCandidates(wielded, candidates);
+  }
+
+  static void AddSynthesisCandidates(TFLV_WeaponInfo wielded, Array<TFLV_Upgrade_BaseUpgrade> candidates) {
+    if (!bonsai_artifact_synthesis || !wielded) return;
+    static const string SYN[] = { "TFLV_Upgrade_ElementalBeam", "TFLV_Upgrade_ElementalBlast", "TFLV_Upgrade_ElementalWave" };
+    let reg = TFLV_Upgrade_Registry.GetRegistry();
+    for (int i = 0; i < SYN.size(); ++i) {
+      let u = TFLV_Upgrade_ElementalSynthesis(reg.FindUpgrade(SYN[i]));
+      if (!u || !u.ArtifactSuitable(wielded)) continue;
+      if (!wielded.CanAcceptUpgrade(SYN[i]) || wielded.UpgradeLimitReached(SYN[i])) continue;
+      if (reg.GetUpgradeWeight(SYN[i]) <= 0) continue;
+      bool have = false;
+      for (int j = 0; j < candidates.size(); ++j) if (candidates[j] == u) have = true;
+      if (!have) candidates.Push(u);
+    }
+  }
+
   override void InstallUpgrade(int index) {
     if (!wielded || !wielded.wpn || !wielded.wpn.owner) { Destroy(); return; }
     let owner_pawn = wielded.wpn.owner;

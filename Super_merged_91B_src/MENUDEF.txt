@@ -3016,6 +3016,12 @@ OptionMenu "GunBonsaiLimits"
   TFLV_Tooltip "Overrides the limit above for Fire, Acid, Poison, Lightning and Blood upgrades. A limit below 2 stops the basic-to-intermediate step of an element, so the intermediate upgrades could not be reached."
   ScaleSlider "Points per element family", "bonsai_elemental_total_cap", 0, 30, 1, "No limit"
   TFLV_Tooltip "The most points a weapon can hold across one element's whole tree (for example all Poison upgrades together). Finishing one element takes at least 5 points, so values below 5 stop a family before its mastery."
+  StaticText ""
+  StaticText "Elemental Synthesis", DARKGRAY
+  Option "Synthesis needs only one element", "bonsai_synthesis_one_element", "OnOff"
+  TFLV_Tooltip "Off: Elemental Synthesis (Beam, Blast, Wave) is offered once two elements are taken to a mastery on a weapon (Blood counts as an element for this rule). On: one element taken to a mastery is enough (one mastery: basic 2 + intermediate 2 + mastery 1 = 5 points); it then spreads just the elements the weapon has. Blood does not count."
+  Option "Rare artifact can offer Synthesis", "bonsai_artifact_synthesis", "OnOff"
+  TFLV_Tooltip "On: a rare artifact can offer Elemental Synthesis on a weapon that has at least one point in any Fire, Acid, Poison or Lightning upgrade, even before an element is finished. Regular level-ups still follow the rule above."
 }
 
 OptionMenu "GunBonsaiHyperVUnlocks"

@@ -985,6 +985,8 @@ server float bonsai_hyperv_hook_stun_max_per_level  = 1.0; // Bonus to max stun 
 
 // Rare artifact (one free upgrade choice): rare spawns beside vanilla power-ups and a drop from +BOSS monsters.
 // Each spawn value is the % chance (0-100) rolled once per item; 0 = off. Same idea as the Flashlight mod's sliders.
+server bool bonsai_synthesis_one_element = false; // Elemental Synthesis needs one finished element instead of two
+server bool bonsai_artifact_synthesis = true;   // the rare artifact may offer Elemental Synthesis with any one elemental upgrade
 server bool bonsai_artifact_enabled = true;
 server float bonsai_artifact_spawn_mega = 1.5;    // Megasphere (% chance, 0 = off)
 server float bonsai_artifact_spawn_soul = 1.0;    // Soulsphere

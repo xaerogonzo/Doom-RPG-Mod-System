@@ -68,11 +68,13 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
       if (master > 0 && li < max(2, master)) ++bad;
       if (li > 0 && lb < max(2, li)) ++bad;
     }
-    // Elemental Synthesis: two completed elements, none left in progress.
+    // Elemental Synthesis: the requirement of the current settings. The rare artifact may grant it with a single
+    // elemental upgrade, so while that route is on only that loosest requirement counts (never strip a valid grant).
     if (bag.Level("TFLV_Upgrade_ElementalBeam") + bag.Level("TFLV_Upgrade_ElementalBlast")
         + bag.Level("TFLV_Upgrade_ElementalWave") > 0) {
-      if (GetElementCount(bag) < 2) ++bad;
-      if (GetElementInProgress(bag) != TFLV_Upgrade_ELEM_NULL) ++bad;
+      if (bonsai_artifact_synthesis) {
+        if (CountDottedElements(bag) < 1) ++bad;
+      } else if (!SynthesisRequirementMet(bag)) ++bad;
     }
     return bad;
   }
@@ -84,6 +86,44 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
       if (eu && eu.Element() == elem) n += eu.level;
     }
     return n;
+  }
+
+  // Elements with a dot (Fire, Acid, Poison, Lightning; not Blood) that hold at least one point.
+  static uint CountDottedElements(TFLV_Upgrade_UpgradeBag upgrades) {
+    uint count = 0;
+    for (TFLV_Upgrade_UpgradeElement elem = TFLV_Upgrade_ELEM_NULL+1; elem < TFLV_Upgrade_ELEM_LAST; ++elem) {
+      if (elem == TFLV_Upgrade_ELEM_BLOOD) continue;
+      if (CountElementLevels(upgrades, elem) > 0) ++count;
+    }
+    return count;
+  }
+
+  // True while this element has its basic upgrade but no intermediate or mastery yet.
+  static bool IsElementInProgress(TFLV_Upgrade_UpgradeBag u, TFLV_Upgrade_UpgradeElement elem) {
+    switch (elem) {
+      case TFLV_Upgrade_ELEM_FIRE: return u.Level("TFLV_Upgrade_IncendiaryShots") > 0 && (u.Level("TFLV_Upgrade_Conflagration") + u.Level("TFLV_Upgrade_InfernalKiln")) == 0;
+      case TFLV_Upgrade_ELEM_POISON: return u.Level("TFLV_Upgrade_PoisonShots") > 0 && (u.Level("TFLV_Upgrade_Putrefaction") + u.Level("TFLV_Upgrade_Hallucinogens")) == 0;
+      case TFLV_Upgrade_ELEM_ACID: return u.Level("TFLV_Upgrade_CorrosiveShots") > 0 && (u.Level("TFLV_Upgrade_Embrittlement") + u.Level("TFLV_Upgrade_AcidSpray")) == 0;
+      case TFLV_Upgrade_ELEM_LIGHTNING: return u.Level("TFLV_Upgrade_ShockingInscription") > 0 && (u.Level("TFLV_Upgrade_ChainLightning") + u.Level("TFLV_Upgrade_Revivification")) == 0;
+    }
+    return false;
+  }
+
+  // Elements with a dot that are no longer in progress (a mastery is taken).
+  static uint CountFinishedDottedElements(TFLV_Upgrade_UpgradeBag u) {
+    uint count = 0;
+    for (TFLV_Upgrade_UpgradeElement elem = TFLV_Upgrade_ELEM_NULL+1; elem < TFLV_Upgrade_ELEM_LAST; ++elem) {
+      if (elem == TFLV_Upgrade_ELEM_BLOOD) continue;
+      if (CountElementLevels(u, elem) > 0 && !IsElementInProgress(u, elem)) ++count;
+    }
+    return count;
+  }
+
+  // The ordinary Elemental Synthesis requirement. Default: two elements, none left unfinished. With
+  // bonsai_synthesis_one_element: one finished element (a half-built second element does not matter).
+  static bool SynthesisRequirementMet(TFLV_Upgrade_UpgradeBag u) {
+    if (bonsai_synthesis_one_element) return CountFinishedDottedElements(u) >= 1;
+    return GetElementCount(u) >= 2 && GetElementInProgress(u) == TFLV_Upgrade_ELEM_NULL;
   }
 
   static uint GetElementCount(TFLV_Upgrade_UpgradeBag upgrades) {

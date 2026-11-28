@@ -11,10 +11,21 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
   Array<TFLV_Upgrade_UpgradeElement> elements; // Primary and secondary elements
   override TFLV_Upgrade_UpgradePriority Priority() { return TFLV_Upgrade_PRI_NULL; }
 
+  // Does the weapon's type suit this synthesis (beam: hitscan, blast: projectile, wave: melee)?
+  virtual bool TypeFits(TFLV_WeaponInfo info) const { return false; }
+
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
-    return GetElementCount(info.upgrades) >= 2
-      && GetElementInProgress(info.upgrades) == TFLV_Upgrade_ELEM_NULL
-      && info.upgrades.Level(GetClassName()) == 0;
+    return SynthesisRequirementMet(info.upgrades)
+      && info.upgrades.Level(GetClassName()) == 0
+      && TypeFits(info);
+  }
+
+  // The rare artifact route: any one elemental upgrade with a dot is enough (not Blood), weapon type permitting.
+  bool ArtifactSuitable(TFLV_WeaponInfo info) const {
+    return bonsai_artifact_synthesis
+      && CountDottedElements(info.upgrades) >= 1
+      && info.upgrades.Level(GetClassName()) == 0
+      && TypeFits(info);
   }
 
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
@@ -130,10 +141,8 @@ class TFLV_Upgrade_ElementalBeam : TFLV_Upgrade_ElementalSynthesis {
     first_hit = null;
   }
 
-  override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
-    return super.IsSuitableForWeapon(info)
-      && info.IsHitscan()
-      && !info.IsMelee();
+  override bool TypeFits(TFLV_WeaponInfo info) const {
+    return info.IsHitscan() && !info.IsMelee();
   }
 }
 
@@ -162,9 +171,8 @@ class TFLV_Upgrade_ElementalBlast : TFLV_Upgrade_ElementalSynthesis {
     SpreadCue(pawn, target);
   }
 
-  override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
-    return super.IsSuitableForWeapon(info)
-      && info.IsProjectile();
+  override bool TypeFits(TFLV_WeaponInfo info) const {
+    return info.IsProjectile();
   }
 }
 
@@ -181,9 +189,8 @@ class TFLV_Upgrade_ElementalWave : TFLV_Upgrade_ElementalSynthesis {
     SpreadCue(pawn, pawn);
   }
 
-  override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
-    return super.IsSuitableForWeapon(info)
-      && info.IsMelee();
+  override bool TypeFits(TFLV_WeaponInfo info) const {
+    return info.IsMelee();
   }
 }
 
