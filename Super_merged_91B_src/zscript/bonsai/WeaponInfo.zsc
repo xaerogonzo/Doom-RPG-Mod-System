@@ -305,7 +305,15 @@ class TFLV_WeaponInfo : Object play {
   void AddXP(double newXP) {
     if (IsIgnored()) return;
 //    DEBUG("Adding XP: %.3f + %.3f", XP, newXP);
+    double oldXP = XP;
     XP += newXP;
+    // Weapon level cap: XP never carries the weapon past the cap, and XP already earned is never reduced
+    // (so raising or removing the cap later does not release a burst of levels).
+    uint lvcap = LevelCap();
+    if (lvcap > 0) {
+      double room = TotalXPForLevel(lvcap + 1) - 0.01;
+      if (XP > room) XP = max(oldXP, room);
+    }
 //    DEBUG("XP is now %.3f", XP);
     let xp_since = XP - GetXPForLevel(level);
     if (XP >= maxXP && XP - newXP < maxXP) {
@@ -314,6 +322,7 @@ class TFLV_WeaponInfo : Object play {
   }
 
   void Fanfare() {
+    if (!CountPendingLevels()) return; // nothing to take (weapon is at its level cap)
     EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
     // VUAS achievement netevents for weapon level milestones
     if (self.level == 1) EventHandler.SendNetworkEvent("vuas_event:wpn_first_level");
@@ -344,7 +353,8 @@ class TFLV_WeaponInfo : Object play {
 
   uint CountPendingLevels() {
     uint pending = bonus_levels;
-    for (uint lv = level+1; TotalXPForLevel(lv) <= xp; ++lv) { ++pending; }
+    uint lvcap = LevelCap();
+    for (uint lv = level+1; (lvcap == 0 || lv <= lvcap) && TotalXPForLevel(lv) <= xp; ++lv) { ++pending; }
     return pending;
   }
 
@@ -419,6 +429,9 @@ class TFLV_WeaponInfo : Object play {
   void FinishLevelUp(TFLV_Upgrade_BaseUpgrade upgrade) {
     if (bonus_levels) {
       --bonus_levels;
+    } else if (AtLevelCap()) {
+      // The cap was lowered while this level-up menu was open: the earned level is not granted.
+      upgrade = null;
     } else {
       ++level;
       TFLV_PerPlayerStats.GetStatsFor(wpn.owner).AddPlayerXP(1);

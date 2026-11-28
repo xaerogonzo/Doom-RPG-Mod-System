@@ -58,6 +58,10 @@ server int bonsai_upgrade_choices_per_gun_level = 4;
 server int bonsai_upgrade_choices_per_player_level = 4;
 server int bonsai_gun_levels_per_player_level = 7;
 server string bonsai_forced_upgrades = "";
+server int bonsai_weapon_level_cap = 0;       // highest ordinary weapon level (0 = no cap); never removes upgrades
+server int bonsai_upgrade_level_cap = 0;      // most points in any one weapon upgrade (0 = no limit)
+server int bonsai_elemental_level_cap = 0;    // most points in any one elemental upgrade (0 = use the general limit)
+server int bonsai_elemental_total_cap = 0;    // most points across one element family on a weapon (0 = no limit)
 server int bonsai_base_level_cost = 1200;
 server int bonsai_xp_curve = 0;  // 0=Custom Power, 1=Custom Exp, 2=Hybrid
 server float bonsai_level_cost_mul_for_melee = 0.5;

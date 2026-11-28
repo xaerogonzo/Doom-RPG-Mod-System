@@ -111,6 +111,8 @@ OptionMenu "GunBonsaiOptions"
   StaticText ""
   TFLV_AnimatedSubmenu "XP Pacing & Leveling",              "GunBonsaiXPPacing"
   TFLV_Tooltip "All XP and leveling settings: base cost, curve, source factors, upgrade choices, melee/wimpy multipliers, and the hybrid curve configurator. All settings are profile-aware."
+  TFLV_AnimatedSubmenu "Level & upgrade limits",           "GunBonsaiLimits"
+  TFLV_Tooltip "Caps on how high a weapon can level and how many points a weapon can put into one upgrade or one element family. Off (0) by default. Existing upgrades are never removed."
 
   StaticText ""
   StaticText "$TFLV_OPT_HEADER_LEVELING_MODES", GOLD
@@ -2992,6 +2994,26 @@ OptionMenu "VMM_Hud" {
 	StaticText " "
 	Command "Reset HUD to Defaults",			"vmm_reset_hud"
 	TFLV_Tooltip "$VMM_TT_RESET_HUD"
+}
+
+OptionMenu "GunBonsaiLimits"
+{
+  class TFLV_TooltipOptionMenu
+  Title "Level & upgrade limits"
+  TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
+  TFLV_TooltipAppearance "", "", "tfttbg"
+
+  StaticText "0 means no limit. Lowering a limit never removes points or levels you already have; it only stops new ones.", DARKGRAY
+  StaticText ""
+  ScaleSlider "Weapon level cap", "bonsai_weapon_level_cap", 0, 100, 1, "No cap"
+  TFLV_Tooltip "The highest level a weapon can reach by earning XP. At the cap the weapon stops earning XP and levels. Player levels still come from weapon levels, so this also slows player progress. Free artifact upgrades still work."
+  StaticText ""
+  ScaleSlider "Points per upgrade", "bonsai_upgrade_level_cap", 0, 20, 1, "No limit"
+  TFLV_Tooltip "The most points a weapon can put into any single upgrade. Does not apply to player upgrades (Mobility, Melee, Companions and so on)."
+  ScaleSlider "Points per elemental upgrade", "bonsai_elemental_level_cap", 0, 20, 1, "Use general"
+  TFLV_Tooltip "Overrides the limit above for Fire, Acid, Poison, Lightning and Blood upgrades. A limit below 2 stops the basic-to-intermediate step of an element, so the intermediate upgrades could not be reached."
+  ScaleSlider "Points per element family", "bonsai_elemental_total_cap", 0, 30, 1, "No limit"
+  TFLV_Tooltip "The most points a weapon can hold across one element's whole tree (for example all Poison upgrades together). Finishing one element takes at least 5 points, so values below 5 stop a family before its mastery."
 }
 
 OptionMenu "GunBonsaiRareFinds"

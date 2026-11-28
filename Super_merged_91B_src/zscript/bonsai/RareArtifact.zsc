@@ -24,6 +24,11 @@ class TFLV_ArtifactUpgradeGiver : TFLV_WeaponUpgradeGiver {
       Destroy();
       return;
     }
+    if (wielded.UpgradeLimitReached(candidates[index].GetClassName())) {
+      // A limit changed while the menu was open: keep the artifact instead of wasting it.
+      Actor.Spawn("TFLV_RareArtifact", owner_pawn.pos);
+      Destroy(); return;
+    }
     wielded.FinishFreeUpgrade(TFLV_Upgrade_BaseUpgrade(new(candidates[index].GetClassName())));
     if (bonsai_autosave_after_level && wielded.stats) wielded.stats.Autosave();
     Destroy();

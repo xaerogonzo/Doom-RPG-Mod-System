@@ -35,6 +35,7 @@ version "2.5"
 #include "zscript/bonsai/RareArtifact.zsc"
 #include "zscript/bonsai/WeaponInfo.zsc"
 #include "zscript/bonsai/WeaponTypeInference.zsc"
+#include "zscript/bonsai/UpgradeLimits.zsc"
 
 // --- Gun Bonsai menus ---
 #include "zscript/bonsai/menu/GenericMenu.zsc"
