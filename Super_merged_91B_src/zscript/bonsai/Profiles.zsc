@@ -297,6 +297,26 @@ class TFLV_Profiles play
     n.Push("bonsai_savegate_max_level");
     n.Push("bonsai_savegate_cap_base");
     n.Push("bonsai_savegate_cap_per_level");
+    // Level caps, upgrade depth limits and Hyper-V unlock levels (appended last; 0 = no limit)
+    n.Push("bonsai_weapon_level_cap");
+    n.Push("bonsai_upgrade_level_cap");
+    n.Push("bonsai_elemental_level_cap");
+    n.Push("bonsai_elemental_total_cap");
+    n.Push("bonsai_hyperv_unlock_mobility_dash");
+    n.Push("bonsai_hyperv_unlock_mobility_doubledash");
+    n.Push("bonsai_hyperv_unlock_mobility_ledge");
+    n.Push("bonsai_hyperv_unlock_mobility_doublejump");
+    n.Push("bonsai_hyperv_unlock_melee_auto");
+    n.Push("bonsai_hyperv_unlock_melee_combo");
+    n.Push("bonsai_hyperv_unlock_melee_parry");
+    n.Push("bonsai_hyperv_unlock_hregen");
+    n.Push("bonsai_hyperv_unlock_aregen");
+    n.Push("bonsai_hyperv_unlock_ammoregen");
+    n.Push("bonsai_hyperv_unlock_hook");
+    n.Push("bonsai_hyperv_unlock_hook_pull");
+    n.Push("bonsai_hyperv_unlock_teleporter");
+    n.Push("bonsai_hyperv_unlock_slomo");
+    n.Push("bonsai_hyperv_unlock_slomo_extended");
     // NOTE: bonsai_upg_hyperv_* rarity CVars are also excluded here,
     // same reason as the bonsai_upg_* block above.
   }
@@ -565,6 +585,9 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1); v.Push(1);
     // Save Gate (Default): enabled, max_level, cap_base, cap_per_level
     v.Push(0); v.Push(4); v.Push(2); v.Push(1);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(0); v.Push(0);
+    v.Push(1); v.Push(2); v.Push(2); v.Push(3); v.Push(1); v.Push(2); v.Push(3); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
   }
 
   static void BalancedInts(out Array<int> v)
@@ -586,6 +609,9 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1); v.Push(1);
     // Save Gate (Balanced): enabled, max_level, cap_base, cap_per_level
     v.Push(1); v.Push(4); v.Push(3); v.Push(1);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(4); v.Push(9);
+    v.Push(1); v.Push(2); v.Push(2); v.Push(2); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
   }
 
   static void ChallengingInts(out Array<int> v)
@@ -607,6 +633,9 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1); v.Push(1);
     // Save Gate (Challenging): enabled, max_level, cap_base, cap_per_level
     v.Push(1); v.Push(4); v.Push(2); v.Push(1);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(3); v.Push(8);
+    v.Push(1); v.Push(2); v.Push(2); v.Push(2); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
   }
 
   static void PunishingInts(out Array<int> v)
@@ -628,6 +657,9 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1); v.Push(1);
     // Save Gate (Punishing): enabled, max_level, cap_base, cap_per_level
     v.Push(1); v.Push(3); v.Push(1); v.Push(1);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(3); v.Push(6);
+    v.Push(1); v.Push(2); v.Push(2); v.Push(2); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
   }
 
   static void BrutalInts(out Array<int> v)
@@ -649,6 +681,9 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1); v.Push(1);
     // Save Gate (Brutal): enabled, max_level, cap_base, cap_per_level
     v.Push(1); v.Push(3); v.Push(1); v.Push(0);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(0); v.Push(0);
+    v.Push(1); v.Push(2); v.Push(2); v.Push(3); v.Push(1); v.Push(2); v.Push(3); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
   }
 
 // =============================================================================
