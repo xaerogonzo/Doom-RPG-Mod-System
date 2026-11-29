@@ -1129,7 +1129,7 @@ class TFLV_Profiles play
   }
 
   // Built-in presets: sparse overrides only. Brutal Doom Easy/Hard switch off the movement
-  // options Brutal Pack already provides. Other presets change no Hyper-V setting.
+  // options Brutal Pack already provides, plus Hyper-V melee and grappling hook (Brutal Pack has Quick Melee, Kick and the Meat Hook). Other presets change no Hyper-V setting.
   private static void ApplyHyperVOverrides(int profile, int pnum)
   {
     if (pnum < 0) return;
@@ -1138,6 +1138,8 @@ class TFLV_Profiles play
     WriteHyperV("vmm_double_dash", 0, "0", pnum);
     WriteHyperV("vmm_double_jump", 0, "0", pnum);
     WriteHyperV("vmm_ledge_climb", 0, "0", pnum);
+    WriteHyperV("vmm_melee", 0, "0", pnum);
+    WriteHyperV("vmm_hook", 0, "0", pnum);
   }
 
   private static String GetStoredString(int profile)
