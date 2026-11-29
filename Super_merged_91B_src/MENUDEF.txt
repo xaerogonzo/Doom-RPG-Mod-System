@@ -32,6 +32,7 @@ OptionMenu "GunBonsaiSuiteMenu"
   StaticText ""
   StaticText "Configuration", GOLD
   StaticText ""
+  TFLV_AnimatedSubmenu "Profiles (Balance + Hyper-V)", "GunBonsaiProfileSlots"
   TFLV_AnimatedSubmenu "Gun Bonsai Options",      "GunBonsaiOptions"
   TFLV_AnimatedSubmenu "Indestructible Options",  "IndestructibleOptions"
   TFLV_AnimatedSubmenu "Doom Points Options",     "dp_MainMenu"
@@ -142,8 +143,8 @@ OptionMenu "GunBonsaiOptions"
 
   StaticText ""
   StaticText "Upgrade Manager", LIGHTBLUE
-  TFLV_AnimatedSubmenu "Balance & Upgrade Profiles",     "GunBonsaiBalanceProfiles"
-  TFLV_Tooltip "Profiles, balance tuning sliders, and upgrade pool rarity settings. Each profile stores all settings in one slot."
+  TFLV_AnimatedSubmenu "Balance Tuning & Upgrade Pool",     "GunBonsaiBalanceProfiles"
+  TFLV_Tooltip "Balance tuning sliders and upgrade pool rarity settings. The profiles that save them now live in Gun Bonsai Suite > Profiles."
   TFLV_AnimatedSubmenu "Manual Level Setting",           "GunBonsaiManualLevels"
   TFLV_Tooltip "Set upgrade levels directly on your player or current weapon. Requires an active game. Shows [OFF] for pool-disabled upgrades and [N/A] for weapon-type mismatches."
   StaticText ""
@@ -161,13 +162,12 @@ OptionValue "GunBonsaiHudMirrorMode" { 0, "$TFLV_OPT_MIRRORMODE_0"  1, "$TFLV_OP
 OptionMenu "GunBonsaiBalanceProfiles"
 {
   class TFLV_TooltipOptionMenu
-  Title "Balance & Upgrade Profiles"
+  Title "Balance Tuning & Upgrade Pool"
   TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
   TFLV_TooltipAppearance "", "", "tfttbg"
 
+  StaticText "Profiles moved: Gun Bonsai Suite > Profiles.", ORANGE
   StaticText ""
-  TFLV_AnimatedSubmenu "Profiles",              "GunBonsaiProfileSlots"
-  TFLV_Tooltip "Apply, save, and reset the 6 profiles. Each slot stores all balance tuning and upgrade pool settings."
   TFLV_AnimatedSubmenu "Balance Tuning",        "GunBonsaiStatAdjust"
   TFLV_Tooltip "Fine-tune upgrade power levels with sliders. Changes apply immediately to existing upgrades."
   TFLV_AnimatedSubmenu "Upgrade Pool / Rarity", "GunBonsaiUpgradeToggles"
@@ -188,6 +188,8 @@ OptionMenu "GunBonsaiProfileSlots"
   Option "Last Applied Profile", "bonsai_active_profile", "GunBonsaiProfiles"
   TFLV_Tooltip "Shows the last profile applied. Informational only — use the buttons below."
   StaticText "Apply loads saved data, or preset defaults if nothing saved yet.", DARKGRAY
+  StaticText "Slots hold Gun Bonsai balance settings and your Hyper-V settings.", DARKGRAY
+  StaticText "They never change the master switches above. Works with any of them off.", DARKGRAY
   StaticText "All operations require an active game.", DARKGRAY
 
   StaticText ""
@@ -253,7 +255,7 @@ OptionMenu "GunBonsaiProfileSlots"
 
   StaticText ""
   TFLV_AnimatedSubmenu "Export Profiles", "GunBonsaiProfileExport"
-  TFLV_Tooltip "Export individual profile slots to the console as paste-ready commands. Share settings with other players."
+  TFLV_Tooltip "Export individual profile slots to the console as paste-ready commands. Share settings with other players. Slots saved now include Hyper-V settings."
 }
 
 // =============================================================================
@@ -270,6 +272,7 @@ OptionMenu "GunBonsaiProfileExport"
   StaticText "Prints the selected profile to the console.", DARKGRAY
   StaticText "Paste the output into another player\'s console,", DARKGRAY
   StaticText "then have them Apply it from the Profiles menu.", DARKGRAY
+  StaticText "A saved slot also carries the saver\'s Hyper-V settings.", DARKGRAY
 
   StaticText ""
   Command "  Export Default",     "netevent bonsai-profile-export-0"
@@ -1894,7 +1897,7 @@ OptionMenu "CompanionsGBSettings"
   TFLV_TooltipAppearance "", "", "tfttbg"
 
   StaticText "Balance settings have moved.", ORANGE
-  StaticText "Go to: Gun Bonsai Suite > Gun Bonsai Options > Balance & Upgrade Profiles", DARKGRAY
+  StaticText "Go to: Gun Bonsai Suite > Gun Bonsai Options > Balance Tuning & Upgrade Pool", DARKGRAY
   StaticText "  > Balance Tuning > Player Upgrades > Companions Integration", DARKGRAY
   StaticText ""
   StaticText "Settings there are saved to your active balance profile.", DARKGRAY
