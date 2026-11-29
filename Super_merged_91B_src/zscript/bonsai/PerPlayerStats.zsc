@@ -433,10 +433,22 @@ class TFLV_PerPlayerStats : Object play {
   string xpTarget;
   int xpTargetHP;
 
+  // Optional (bonsai_xp_hp_normalize): XP awarded for hitting or killing an enemy whose spawn health is above the
+  // reference value is multiplied by (reference / spawnHP) ^ exponent, so XP per kill grows roughly like
+  // HP ^ (1 - exponent) instead of HP. Meant for packs with very tough monsters (Brutal Doom).
+  double HPNormalized(double xp, int spawnHP) {
+    if (!bonsai_xp_hp_normalize || spawnHP <= 0) return xp;
+    double ref = max(1.0, bonsai_xp_hp_reference);
+    if (spawnHP <= ref) return xp;
+    return xp * (ref / spawnHP) ** clamp(bonsai_xp_hp_exponent, 0.0, 1.0);
+  }
+
   void AddXPTo(TFLV_WeaponInfo info, double xp) {
     // If progression is frozen, don't add any XP.
     if (bonsai_freeze_progression) return;
     if (!info) return;
+    // Only awards tied to a target are scaled (damage, hit score, kill score); the tick fallback has no target.
+    if (xpTag != "") xp = HPNormalized(xp, xpTargetHP);
     if (bonsai_test_xplog) {
       console.printf("BONSAI xp-add tag=%s xp=%.2f tgt=%s hp=%d level=%d cost=%.1f score=%d",
         xpTag, xp, xpTarget, xpTargetHP, info.level,

@@ -691,6 +691,14 @@ OptionMenu "GunBonsaiXPPacing"
   TFLV_Tooltip "$TFLV_OPT_TT_DAMAGE_TO_XP_FACTOR"
   Slider "$TFLV_OPT_NAME_SCORE_TO_XP_FACTOR",  "bonsai_score_to_xp_factor",  0.0, 2.0, 0.05, 2
   TFLV_Tooltip "$TFLV_OPT_TT_SCORE_TO_XP_FACTOR"
+  StaticText ""
+  StaticText "Tough-monster packs (Brutal Doom)", GOLD
+  Option "Scale XP down for high-HP enemies", "bonsai_xp_hp_normalize", "OnOff"
+  TFLV_Tooltip "Off by default. For mods whose monsters have far more health than vanilla (Brutal Doom): XP from an enemy above the reference health below is reduced, so killing a 2500 HP monster is worth more than a 60 HP one but not 40 times more. Affects damage XP and score XP of every hit and kill."
+  Slider "Reference enemy health", "bonsai_xp_hp_reference", 20, 1000, 10, 0
+  TFLV_Tooltip "Enemies with this much spawn health or less are not scaled. Vanilla Doom monsters stay at or below 100 HP, apart from the big ones."
+  Slider "Scaling strength", "bonsai_xp_hp_exponent", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "0 = no scaling. 0.5 = XP per kill grows like the square root of the enemy's health above the reference. 1 = XP per kill stops growing above the reference."
 
   StaticText ""
   StaticText "Leveling Cost", GOLD
@@ -718,7 +726,7 @@ OptionMenu "GunBonsaiXPPacing"
   TFLV_Tooltip "$TFLV_OPT_TT_UPGRADE_CHOICES_PER_LEVEL"
 
   StaticText ""
-  Command ">> Reset all XP pacing to defaults", "resetcvar bonsai_base_level_cost; resetcvar bonsai_xp_curve; resetcvar bonsai_damage_to_xp_factor; resetcvar bonsai_score_to_xp_factor; resetcvar bonsai_gun_levels_per_player_level; resetcvar bonsai_upgrade_choices_per_gun_level; resetcvar bonsai_upgrade_choices_per_player_level; resetcvar bonsai_level_cost_mul_for_melee; resetcvar bonsai_level_cost_mul_for_wimpy; resetcvar bonsai_power_curve_exponent; resetcvar bonsai_exp_curve_base; resetcvar bonsai_hybrid_component_a; resetcvar bonsai_hybrid_component_b; resetcvar bonsai_hybrid_exp_base_a; resetcvar bonsai_hybrid_exp_base_b; resetcvar bonsai_hybrid_power_a; resetcvar bonsai_hybrid_power_b; resetcvar bonsai_hybrid_transition_start; resetcvar bonsai_hybrid_transition_end; resetcvar bonsai_hybrid_bias; resetcvar bonsai_hybrid_smooth"
+  Command ">> Reset all XP pacing to defaults", "resetcvar bonsai_base_level_cost; resetcvar bonsai_xp_curve; resetcvar bonsai_damage_to_xp_factor; resetcvar bonsai_score_to_xp_factor; resetcvar bonsai_xp_hp_normalize; resetcvar bonsai_xp_hp_reference; resetcvar bonsai_xp_hp_exponent; resetcvar bonsai_gun_levels_per_player_level; resetcvar bonsai_upgrade_choices_per_gun_level; resetcvar bonsai_upgrade_choices_per_player_level; resetcvar bonsai_level_cost_mul_for_melee; resetcvar bonsai_level_cost_mul_for_wimpy; resetcvar bonsai_power_curve_exponent; resetcvar bonsai_exp_curve_base; resetcvar bonsai_hybrid_component_a; resetcvar bonsai_hybrid_component_b; resetcvar bonsai_hybrid_exp_base_a; resetcvar bonsai_hybrid_exp_base_b; resetcvar bonsai_hybrid_power_a; resetcvar bonsai_hybrid_power_b; resetcvar bonsai_hybrid_transition_start; resetcvar bonsai_hybrid_transition_end; resetcvar bonsai_hybrid_bias; resetcvar bonsai_hybrid_smooth"
   TFLV_Tooltip "Resets all XP pacing CVars to engine defaults, including hybrid curve settings."
 }
 
