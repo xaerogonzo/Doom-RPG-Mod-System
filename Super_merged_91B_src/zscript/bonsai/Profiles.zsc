@@ -7,7 +7,8 @@
 //   2 = Challenging
 //   3 = Punishing
 //   4 = Custom
-//   5 = Brutal Mode
+//   5 = Brutal Doom Easy (was Brutal Mode)
+//   6 = Brutal Doom Hard
 //
 // Storage: one Dictionary-string CVar per slot (bonsai_profile_0 .. _5).
 //   Format: ZScript Dictionary.toString() — self-describing key=value pairs.
@@ -582,6 +583,47 @@ class TFLV_Profiles play
     v.Push(100.0); v.Push(0.5);
   }
 
+  static void BrutalHardFloats(out Array<double> v)
+  {
+    // Upgrade power: identical to Default; pacing differs
+    v.Push(0.10); v.Push(0.20); v.Push(0.90); v.Push(0.50); v.Push(1.00);
+    v.Push(0.50); v.Push(0.60); v.Push(0.10); v.Push(0.20); v.Push(1.00);
+    v.Push(0.80); v.Push(1.00); v.Push(0.80); v.Push(1.00); v.Push(0.875);
+    v.Push(0.70); v.Push(0.90); v.Push(0.80); v.Push(0.60); v.Push(0.25); v.Push(0.50);
+    v.Push(28.0); v.Push(7.00); v.Push(5.00); v.Push(0.20); v.Push(0.50);
+    v.Push(7.00); v.Push(10.0);
+    v.Push(1.00); v.Push(0.20); v.Push(0.50); v.Push(0.90); v.Push(4.00); v.Push(0.70); v.Push(1.00);
+    v.Push(1.00); v.Push(1.00); v.Push(10.0); v.Push(0.20); v.Push(0.990);
+    v.Push(0.010); v.Push(0.95); v.Push(0.50); v.Push(0.50);
+    v.Push(1.00); v.Push(0.50); v.Push(0.10); v.Push(0.50); v.Push(1.00);
+    v.Push(6.00); v.Push(0.80); v.Push(0.90); v.Push(0.010);
+    v.Push(1.00); v.Push(0.20); v.Push(5.00); v.Push(5.00); v.Push(5.00);
+    v.Push(0.90); v.Push(3.00); v.Push(0.20); v.Push(0.80);
+    v.Push(0.00); v.Push(1.00); // damage_to_xp=0, score_to_xp=1
+    v.Push(0.50); v.Push(0.50); // melee_mul, wimpy_mul
+    v.Push(2.00); v.Push(1.50); // power_curve_exponent, exp_curve_base
+    v.Push(1.50); v.Push(2.00); v.Push(1.50); v.Push(2.00); v.Push(0.00); v.Push(0.00); // hybrid: exp_base_a, exp_base_b, power_a, power_b, bias, smooth
+    v.Push(0.08); v.Push(3.0); // overdrive: damage_per_stack, window_secs
+    // Hyper-V float scaling CVars
+    v.Push(0.10); v.Push(0.10); v.Push(0.5); v.Push(1.0); v.Push(0.05); v.Push(0.05);
+    // Hyper-V float base value CVars
+    v.Push(1.0);  v.Push(0.2);
+    v.Push(5.0);  v.Push(1.0);
+    v.Push(6.0);
+    v.Push(10.0); v.Push(2.0);
+    v.Push(1.25); v.Push(1.35);
+    v.Push(1.5);
+    // Hook stun scaling CVars
+    v.Push(2.0);  v.Push(4.0);  v.Push(0.5); v.Push(1.0);
+    // Blood — matches Default (Brutal keeps full upgrade power, only pacing differs)
+    v.Push(1.00); v.Push(0.50); v.Push(20.0); v.Push(0.015); v.Push(0.20);
+    v.Push(0.40); v.Push(0.50); v.Push(0.020);
+    // Rare artifact chances: mega, soul, invuln, bluearmor, other, boss (percent)
+    v.Push(1.5); v.Push(1.0); v.Push(1.5); v.Push(1.0); v.Push(0.5); v.Push(10.0);
+    // XP scaling for tough monsters: reference HP, exponent
+    v.Push(100.0); v.Push(0.5);
+  }
+
   static void DefaultInts(out Array<int> v)
   {
     v.Push(64);  v.Push(16);
@@ -722,6 +764,34 @@ class TFLV_Profiles play
     v.Push(1);
   }
 
+  static void BrutalHardInts(out Array<int> v)
+  {
+    v.Push(64);  v.Push(16);
+    v.Push(6);   v.Push(2);
+    v.Push(3);   v.Push(4);
+    v.Push(64);  v.Push(512); v.Push(768);
+    v.Push(64);  v.Push(32);  v.Push(192); v.Push(64);  v.Push(128); v.Push(32);
+    v.Push(192); v.Push(1024); v.Push(10);  v.Push(10);
+    v.Push(100); v.Push(64);  v.Push(32);  v.Push(64);  v.Push(64);
+    v.Push(3000); v.Push(1); v.Push(7); // Hard: base_level_cost=3000 (about 30 imps per level with HP-scaled XP), xp_curve=Custom Exp (base 1.5)
+    v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
+    v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
+    v.Push(5); // bonsai_stat_overdrive_max_stacks
+    DefaultPoolInts(v);
+    v.Push(2); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
+    // Rare artifact: enabled, boss_enabled, map_cap
+    v.Push(1); v.Push(1); v.Push(1);
+    // Save Gate (Brutal): enabled, max_level, cap_base, cap_per_level
+    v.Push(1); v.Push(3); v.Push(1); v.Push(0);
+    // Weapon level cap, upgrade limits (general, elemental, family), then Hyper-V unlock levels
+    v.Push(0); v.Push(0); v.Push(3); v.Push(8); // Hard: elemental limit 3, family limit 8 (as Challenging)
+    v.Push(1); v.Push(2); v.Push(2); v.Push(3); v.Push(1); v.Push(2); v.Push(3); v.Push(1); v.Push(1); v.Push(1); v.Push(1); v.Push(2); v.Push(1); v.Push(1); v.Push(2);
+    // Synthesis: one element is enough, artifact may offer it
+    v.Push(0); v.Push(1);
+    // XP scaling for tough monsters: on for the Brutal Doom profile
+    v.Push(1);
+  }
+
 // =============================================================================
 // Public API
 // =============================================================================
@@ -753,9 +823,9 @@ class TFLV_Profiles play
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
 
     static const String NAMES[] = {
-      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Mode"
+      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
-    String pname = (profile >= 0 && profile <= 5) ? NAMES[profile] : "Unknown";
+    String pname = (profile >= 0 && profile <= 6) ? NAMES[profile] : "Unknown";
     bool wasSaved = (stored.Length() > 0);
     Console.PrintF("\c[CYAN]Gun Bonsai:\c- Applied \c[GOLD]%s\c- profile (%s).",
       pname, wasSaved ? "from saved data" : "hardcoded defaults");
@@ -763,7 +833,7 @@ class TFLV_Profiles play
 
   static void Save(int profile)
   {
-    if (profile < 0 || profile > 5)
+    if (profile < 0 || profile > 6)
     {
       Console.PrintF("\c[CYAN]Gun Bonsai:\c- Invalid profile index.");
       return;
@@ -771,7 +841,7 @@ class TFLV_Profiles play
 
     static const String STORECVARS[] = {
       "bonsai_profile_0", "bonsai_profile_1", "bonsai_profile_2",
-      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5"
+      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5", "bonsai_profile_6"
     };
     CVar storeCv = CVar.FindCVar(STORECVARS[profile]);
     if (!storeCv)
@@ -805,14 +875,14 @@ class TFLV_Profiles play
     storeCv.SetString(serial);
 
     static const String NAMES[] = {
-      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Mode"
+      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
     Console.PrintF("\c[CYAN]Gun Bonsai:\c- Saved to \c[GOLD]%s\c- profile.", NAMES[profile]);
   }
 
   static void Reset(int profile)
   {
-    if (profile >= 0 && profile <= 5)
+    if (profile >= 0 && profile <= 6)
       SetStoredString(profile, "");
 
     Array<String> floatNames, intNames;
@@ -825,10 +895,10 @@ class TFLV_Profiles play
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
 
     static const String NAMES[] = {
-      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Mode"
+      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
     Console.PrintF("\c[CYAN]Gun Bonsai:\c- \c[GOLD]%s\c- profile reset to built-in defaults.",
-      (profile >= 0 && profile <= 5) ? NAMES[profile] : "Unknown");
+      (profile >= 0 && profile <= 6) ? NAMES[profile] : "Unknown");
   }
 
 // =============================================================================
@@ -839,9 +909,9 @@ class TFLV_Profiles play
   {
     static const String CVARS[] = {
       "bonsai_profile_0", "bonsai_profile_1", "bonsai_profile_2",
-      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5"
+      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5", "bonsai_profile_6"
     };
-    if (profile < 0 || profile > 5) return "";
+    if (profile < 0 || profile > 6) return "";
     CVar cv = CVar.FindCVar(CVARS[profile]);
     return cv ? cv.GetString() : "";
   }
@@ -850,9 +920,9 @@ class TFLV_Profiles play
   {
     static const String CVARS[] = {
       "bonsai_profile_0", "bonsai_profile_1", "bonsai_profile_2",
-      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5"
+      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5", "bonsai_profile_6"
     };
-    if (profile < 0 || profile > 5) return;
+    if (profile < 0 || profile > 6) return;
     CVar cv = CVar.FindCVar(CVARS[profile]);
     if (cv) cv.SetString(value);
   }
@@ -865,6 +935,7 @@ class TFLV_Profiles play
       case 2:  ChallengingFloats(v); return;
       case 3:  PunishingFloats(v);   return;
       case 5:  BrutalFloats(v);      return;
+      case 6:  BrutalHardFloats(v);  return;
       default: DefaultFloats(v);     return;
     }
   }
@@ -877,6 +948,7 @@ class TFLV_Profiles play
       case 2:  ChallengingInts(v); return;
       case 3:  PunishingInts(v);   return;
       case 5:  BrutalInts(v);      return;
+      case 6:  BrutalHardInts(v);  return;
       default: DefaultInts(v);     return;
     }
   }
@@ -947,14 +1019,14 @@ class TFLV_Profiles play
   // =========================================================================
   static void ExportSlot(int slot)
   {
-    if (slot < 0 || slot > 5) return;
+    if (slot < 0 || slot > 6) return;
 
     static const String NAMES[] = {
-      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Mode"
+      "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
     static const String CVARS[] = {
       "bonsai_profile_0", "bonsai_profile_1", "bonsai_profile_2",
-      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5"
+      "bonsai_profile_3", "bonsai_profile_4", "bonsai_profile_5", "bonsai_profile_6"
     };
 
     CVar cv = CVar.FindCVar(CVARS[slot]);

@@ -236,14 +236,20 @@ OptionMenu "GunBonsaiProfileSlots"
   TFLV_Tooltip "Clears saved Custom data and restores vanilla values. Requires an active game."
 
   StaticText ""
-  StaticText "Brutal Mode", GOLD
-  StaticText "Vanilla upgrade power + Brutal Doom pacing.", DARKGRAY
-  Command "  Apply Brutal Mode",  "set bonsai_active_profile 5; netevent bonsai-profile-apply-5"
-  TFLV_Tooltip "Loads saved Brutal Mode data, or built-in preset (base cost 4000, gentle curve, score-XP only). Requires an active game."
-  Command "  Save to Brutal Mode","netevent bonsai-profile-save-5"
-  TFLV_Tooltip "Saves ALL current balance and pool settings into the Brutal Mode slot. Requires an active game."
-  Command "  Reset Brutal Mode",  "netevent bonsai-profile-reset-5"
-  TFLV_Tooltip "Clears saved Brutal Mode data and restores the built-in Brutal Mode preset. Requires an active game."
+  StaticText "Brutal Doom", GOLD
+  StaticText "Vanilla upgrade power + Brutal Doom pacing and HP-scaled XP. Easy or Hard.", DARKGRAY
+  Command "  Apply Brutal Doom Easy",  "set bonsai_active_profile 5; netevent bonsai-profile-apply-5"
+  TFLV_Tooltip "Loads saved Brutal Doom Easy data, or the built-in preset: score-based XP scaled down for tough enemies, base cost 1500 (about 15 imps per level). Requires an active game."
+  Command "  Save to Brutal Doom Easy","netevent bonsai-profile-save-5"
+  TFLV_Tooltip "Saves ALL current balance and pool settings into the Brutal Doom Easy slot. Requires an active game."
+  Command "  Reset Brutal Doom Easy",  "netevent bonsai-profile-reset-5"
+  TFLV_Tooltip "Clears saved Brutal Doom Easy data and restores the built-in preset. Requires an active game."
+  Command "  Apply Brutal Doom Hard",  "set bonsai_active_profile 6; netevent bonsai-profile-apply-6"
+  TFLV_Tooltip "Loads saved Brutal Doom Hard data, or the built-in preset: base cost 3000 (about 30 imps per level) and elemental limits 3 per upgrade, 8 per element family. Requires an active game."
+  Command "  Save to Brutal Doom Hard","netevent bonsai-profile-save-6"
+  TFLV_Tooltip "Saves ALL current balance and pool settings into the Brutal Doom Hard slot. Requires an active game."
+  Command "  Reset Brutal Doom Hard",  "netevent bonsai-profile-reset-6"
+  TFLV_Tooltip "Clears saved Brutal Doom Hard data and restores the built-in preset. Requires an active game."
 
   StaticText ""
   TFLV_AnimatedSubmenu "Export Profiles", "GunBonsaiProfileExport"
@@ -276,8 +282,10 @@ OptionMenu "GunBonsaiProfileExport"
   TFLV_Tooltip "Prints the Punishing profile string to the console. Only useful if you have saved custom data to this slot."
   Command "  Export Custom",      "netevent bonsai-profile-export-4"
   TFLV_Tooltip "Prints the Custom profile string to the console. Only useful if you have saved custom data to this slot."
-  Command "  Export Brutal Mode", "netevent bonsai-profile-export-5"
-  TFLV_Tooltip "Prints the Brutal Mode profile string to the console. Only useful if you have saved custom data to this slot."
+  Command "  Export Brutal Doom Easy", "netevent bonsai-profile-export-5"
+  TFLV_Tooltip "Prints the Brutal Doom Easy profile string to the console. Only useful if you have saved custom data to this slot."
+  Command "  Export Brutal Doom Hard", "netevent bonsai-profile-export-6"
+  TFLV_Tooltip "Prints the Brutal Doom Hard profile string to the console. Only useful if you have saved custom data to this slot."
 }
 
 // =============================================================================
@@ -591,7 +599,7 @@ OptionValue "GunBonsaiRejectionMode" { 0, "Lock (can't dismiss)"  1, "Reject (de
 OptionValue "GunBonsaiGraphMode" { 0, "Relative (shape only)"  1, "Absolute (raw XP, capped)" }
 OptionValue "GunBonsaiHybridComponent" { 0, "Power (base x level^x)"  1, "Exponential (base x b^level)" }
 OptionValue "GunBonsaiXPCurve" { 0, "Custom Power (base x level^x)"  1, "Custom Exponential (base x b^level)"  2, "Hybrid (exp to power curve)" }
-OptionValue "GunBonsaiProfiles" { 0, "Default (Gun Bonsai vanilla)"  1, "Balanced"  2, "Challenging"  3, "Punishing"  4, "Custom (saved)"  5, "Brutal Mode" }
+OptionValue "GunBonsaiProfiles" { 0, "Default (Gun Bonsai vanilla)"  1, "Balanced"  2, "Challenging"  3, "Punishing"  4, "Custom (saved)"  5, "Brutal Doom Easy"  6, "Brutal Doom Hard" }
 OptionValue "GunBonsaiWhatKindOfGunSelector" { 0, "$TFLV_OPT_LDMODE_0"  1, "$TFLV_OPT_LDMODE_1"  2, "$TFLV_OPT_LDMODE_2"  3, "$TFLV_OPT_LDMODE_3" }
 
 // =============================================================================

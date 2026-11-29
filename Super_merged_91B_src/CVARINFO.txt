@@ -366,14 +366,15 @@ server int   F_ReviveLimit     = 0;   // used in standalone mode only (upgrade m
 // Gun Bonsai - Balance Profiles
 // Profile selector and custom profile storage.
 // =============================================================================
-user int bonsai_active_profile = 0;              // display-only: tracks last applied profile (0=Default..5=Brutal)
+user int bonsai_active_profile = 0;              // display-only: tracks last applied profile (0=Default..5=Brutal Doom Easy, 6=Brutal Doom Hard)
 // saveable profile storage (nosave = config file only, never in saves)
 server string bonsai_profile_0 = "";      // saved Default profile values (comma-delimited)
 server string bonsai_profile_1 = "";      // saved Balanced profile values (comma-delimited)
 server string bonsai_profile_2 = "";      // saved Challenging profile values
 server string bonsai_profile_3 = "";      // saved Punishing profile values
 server string bonsai_profile_4 = "";      // saved Custom profile values
-server string bonsai_profile_5 = "";      // saved Brutal Mode profile values
+server string bonsai_profile_5 = "";      // saved Brutal Doom Easy profile values (was Brutal Mode)
+server string bonsai_profile_6 = "";      // saved Brutal Doom Hard profile values
 
 // =============================================================================
 // =============================================================================

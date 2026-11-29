@@ -639,24 +639,28 @@ class TFLV_EventHandler : StaticEventHandler {
       else if (evt.name == "bonsai-profile-apply-3")      { TFLV_Profiles.Apply(3);  return; }
       else if (evt.name == "bonsai-profile-apply-4")      { TFLV_Profiles.Apply(4);  return; }
       else if (evt.name == "bonsai-profile-apply-5")      { TFLV_Profiles.Apply(5);  return; }
+      else if (evt.name == "bonsai-profile-apply-6")      { TFLV_Profiles.Apply(6);  return; }
       else if (evt.name == "bonsai-profile-save-0")       { TFLV_Profiles.Save(0);   return; }
       else if (evt.name == "bonsai-profile-save-1")       { TFLV_Profiles.Save(1);   return; }
       else if (evt.name == "bonsai-profile-save-2")       { TFLV_Profiles.Save(2);   return; }
       else if (evt.name == "bonsai-profile-save-3")       { TFLV_Profiles.Save(3);   return; }
       else if (evt.name == "bonsai-profile-save-4")       { TFLV_Profiles.Save(4);   return; }
       else if (evt.name == "bonsai-profile-save-5")       { TFLV_Profiles.Save(5);   return; }
+      else if (evt.name == "bonsai-profile-save-6")       { TFLV_Profiles.Save(6);   return; }
       else if (evt.name == "bonsai-profile-reset-0")      { TFLV_Profiles.Reset(0);  return; }
       else if (evt.name == "bonsai-profile-reset-1")      { TFLV_Profiles.Reset(1);  return; }
       else if (evt.name == "bonsai-profile-reset-2")      { TFLV_Profiles.Reset(2);  return; }
       else if (evt.name == "bonsai-profile-reset-3")      { TFLV_Profiles.Reset(3);  return; }
       else if (evt.name == "bonsai-profile-reset-4")      { TFLV_Profiles.Reset(4);  return; }
       else if (evt.name == "bonsai-profile-reset-5")      { TFLV_Profiles.Reset(5);       return; }
+      else if (evt.name == "bonsai-profile-reset-6")      { TFLV_Profiles.Reset(6);       return; }
       else if (evt.name == "bonsai-profile-export-0")     { TFLV_Profiles.ExportSlot(0);  return; }
       else if (evt.name == "bonsai-profile-export-1")     { TFLV_Profiles.ExportSlot(1);  return; }
       else if (evt.name == "bonsai-profile-export-2")     { TFLV_Profiles.ExportSlot(2);  return; }
       else if (evt.name == "bonsai-profile-export-3")     { TFLV_Profiles.ExportSlot(3);  return; }
       else if (evt.name == "bonsai-profile-export-4")     { TFLV_Profiles.ExportSlot(4);  return; }
       else if (evt.name == "bonsai-profile-export-5")     { TFLV_Profiles.ExportSlot(5);  return; }
+      else if (evt.name == "bonsai-profile-export-6")     { TFLV_Profiles.ExportSlot(6);  return; }
     }
     if (IndestructibleEnabled()) {
       if (evt.name == "indestructible-adjust-lives" || evt.name == "indestructible-clamp-lives") {
