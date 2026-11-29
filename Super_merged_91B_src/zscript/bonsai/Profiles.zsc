@@ -703,7 +703,7 @@ class TFLV_Profiles play
     v.Push(64);  v.Push(32);  v.Push(192); v.Push(64);  v.Push(128); v.Push(32);
     v.Push(192); v.Push(1024); v.Push(10);  v.Push(10);
     v.Push(100); v.Push(64);  v.Push(32);  v.Push(64);  v.Push(64);
-    v.Push(4000); v.Push(1); v.Push(7); // base_level_cost=4000, xp_curve=Custom Exp (base 1.5)
+    v.Push(1500); v.Push(1); v.Push(7); // base_level_cost=1500 (about 15 imps per level with HP-scaled XP), xp_curve=Custom Exp (base 1.5)
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
     v.Push(5); // bonsai_stat_overdrive_max_stacks

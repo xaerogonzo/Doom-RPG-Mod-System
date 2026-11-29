@@ -68,7 +68,7 @@ server float bonsai_level_cost_mul_for_melee = 0.5;
 server float bonsai_level_cost_mul_for_wimpy = 0.5;
 server float bonsai_damage_to_xp_factor = 1.0;
 server float bonsai_score_to_xp_factor = 0.0;
-server bool bonsai_xp_hp_normalize = false;   // for mods with very tough monsters (Brutal Doom): scale down the XP of high-HP enemies
+server bool bonsai_xp_hp_normalize = false;   // scale down the XP of enemies above the reference health (made for tough-monster packs like Brutal Doom)
 server float bonsai_xp_hp_reference = 100.0;  // enemies with at most this much spawn health are not scaled
 server float bonsai_xp_hp_exponent = 0.5;     // 0 = no scaling, 1 = XP per kill no longer grows with enemy health above the reference
 
