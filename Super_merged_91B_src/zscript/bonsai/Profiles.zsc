@@ -937,7 +937,8 @@ class TFLV_Profiles play
 // Public API
 // =============================================================================
 
-  static void Apply(int profile)
+  // pnum: player whose Hyper-V (vmm_*) settings are read/written; -1 = the console player.
+  static void Apply(int profile, int pnum = -1)
   {
     Array<String> floatNames, intNames;
     Array<double> floatVals;
@@ -963,6 +964,12 @@ class TFLV_Profiles play
 
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
 
+    // Hyper-V settings: a saved string restores the vmm_ keys it holds (none for strings saved
+    // before this existed); built-in presets only override what they list (Brutal: four toggles).
+    int hp = ResolvePlayer(pnum);
+    if (validStored) ApplyHyperVStored(stored, hp);
+    else ApplyHyperVOverrides(profile, hp);
+
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
@@ -972,7 +979,7 @@ class TFLV_Profiles play
       pname, wasSaved ? "from saved data" : "hardcoded defaults");
   }
 
-  static void Save(int profile)
+  static void Save(int profile, int pnum = -1)
   {
     if (profile < 0 || profile > 6)
     {
@@ -1013,6 +1020,21 @@ class TFLV_Profiles play
       serial = serial .. intNames[i] .. "=" .. String.Format("%d", cv.GetInt());
     }
 
+    // Hyper-V settings of the saving player (shared string; the last save wins).
+    int hp = ResolvePlayer(pnum);
+    if (hp >= 0)
+    {
+      Array<String> hn; Array<int> ht;
+      GetHyperVCVars(hn, ht);
+      for (int i = 0; i < hn.Size(); ++i)
+      {
+        String hv = ReadHyperV(hn[i], ht[i], hp);
+        if (hv == "<missing>") continue;
+        if (serial.Length() > 0) serial = serial .. ",";
+        serial = serial .. hn[i] .. "=" .. hv;
+      }
+    }
+
     storeCv.SetString(serial);
 
     static const String NAMES[] = {
@@ -1021,7 +1043,7 @@ class TFLV_Profiles play
     Console.PrintF("\c[CYAN]Gun Bonsai:\c- Saved to \c[GOLD]%s\c- profile.", NAMES[profile]);
   }
 
-  static void Reset(int profile)
+  static void Reset(int profile, int pnum = -1)
   {
     if (profile >= 0 && profile <= 6)
       SetStoredString(profile, "");
@@ -1034,6 +1056,7 @@ class TFLV_Profiles play
     GetHardcodedFloats(profile, floatVals);
     GetHardcodedInts(profile, intVals);
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
+    ApplyHyperVOverrides(profile, ResolvePlayer(pnum));
 
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
@@ -1045,6 +1068,77 @@ class TFLV_Profiles play
 // =============================================================================
 // Internal helpers
 // =============================================================================
+
+  // ---- Hyper-V (vmm_*) per-player settings -------------------------------------------------
+
+  // Valid player index or -1. -1 argument = the console player.
+  private static int ResolvePlayer(int pnum)
+  {
+    if (pnum < 0) pnum = consolePlayer;
+    if (pnum < 0 || pnum >= MAXPLAYERS || !playeringame[pnum]) return -1;
+    return pnum;
+  }
+
+  // Value text of one Hyper-V setting for a player, or "<missing>" if it does not exist.
+  private static String ReadHyperV(String name, int type, int pnum)
+  {
+    CVar cv = CVar.GetCVar(name, players[pnum]);
+    if (!cv) return "<missing>";
+    switch (type)
+    {
+      case 0:  return cv.GetInt() != 0 ? "1" : "0";
+      case 1:  return String.Format("%d", cv.GetInt());
+      case 2:  return String.Format("%.6f", cv.GetFloat());
+      default: return cv.GetString();
+    }
+  }
+
+  private static void WriteHyperV(String name, int type, String val, int pnum)
+  {
+    CVar cv = CVar.GetCVar(name, players[pnum]);
+    if (!cv) return;
+    switch (type)
+    {
+      case 0:  cv.SetInt(val.ToInt() != 0 ? 1 : 0); break;
+      case 1:  cv.SetInt(val.ToInt()); break;
+      case 2:  cv.SetFloat(val.ToDouble()); break;
+      default: cv.SetString(val); break;
+    }
+  }
+
+  // Restore the vmm_ keys present in a saved string; keys it lacks are left alone.
+  private static void ApplyHyperVStored(String stored, int pnum)
+  {
+    if (pnum < 0) return;
+    Dictionary lookup = Dictionary.Create();
+    Array<String> pairs;
+    stored.Split(pairs, ",");
+    for (int p = 0; p < pairs.Size(); ++p)
+    {
+      int eq = pairs[p].IndexOf("=");
+      if (eq < 1) continue;
+      lookup.Insert(pairs[p].Left(eq), pairs[p].Mid(eq + 1));
+    }
+    Array<String> hn; Array<int> ht;
+    GetHyperVCVars(hn, ht);
+    for (int i = 0; i < hn.Size(); ++i)
+    {
+      String val = lookup.at(hn[i]);
+      if (val.Length() > 0) WriteHyperV(hn[i], ht[i], val, pnum);
+    }
+  }
+
+  // Built-in presets: sparse overrides only. Brutal Doom Easy/Hard switch off the movement
+  // options Brutal Pack already provides. Other presets change no Hyper-V setting.
+  private static void ApplyHyperVOverrides(int profile, int pnum)
+  {
+    if (pnum < 0) return;
+    if (profile != 5 && profile != 6) return;
+    WriteHyperV("vmm_dash", 0, "0", pnum);
+    WriteHyperV("vmm_double_dash", 0, "0", pnum);
+    WriteHyperV("vmm_double_jump", 0, "0", pnum);
+    WriteHyperV("vmm_ledge_climb", 0, "0", pnum);
+  }
 
   private static String GetStoredString(int profile)
   {

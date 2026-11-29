@@ -52,6 +52,17 @@ class TFLV_Debug : Object play {
       TFLV_Profiles.Apply(arg);
     } else if (argv[1] == "profile-save") {
       TFLV_Profiles.Save(arg);
+    } else if (argv[1] == "profile-reset") {
+      TFLV_Profiles.Reset(arg);
+    } else if (argv[1] == "profile-legacy") {
+      // Test helper: store a profile string from before Hyper-V settings were saved (no vmm_ keys) in slot arg.
+      let lcv = CVar.FindCVar(String.Format("bonsai_profile_%d", arg));
+      if (lcv) lcv.SetString("bonsai_base_level_cost=2222.000,bonsai_xp_hp_normalize=0");
+    } else if (argv[1] == "profile-info") {
+      // Test helper: length of the stored string of slot arg, and whether it holds a vmm_ setting / a derived output.
+      let pcv = CVar.FindCVar(String.Format("bonsai_profile_%d", arg));
+      string ps = pcv ? pcv.GetString() : "";
+      console.printf("BONSAI profile-info slot=%d len=%d vmm=%d derived=%d", arg, ps.Length(), ps.IndexOf("vmm_dash_mult=") >= 0 ? 1 : 0, ps.IndexOf("vmm_dash_cooldown") >= 0 ? 1 : 0);
     } else if (argv[1] == "cvar-get" && argv.size() >= 3) {
       let cv = CVar.FindCVar(argv[2]);
       if (cv) console.printf("BONSAI cvar %s=%.3f", argv[2], cv.GetFloat());
