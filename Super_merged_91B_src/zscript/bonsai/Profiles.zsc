@@ -1085,7 +1085,9 @@ class TFLV_Profiles play
     // Hyper-V settings: a saved string restores the vmm_ keys it holds (none for strings saved
     // before this existed); built-in presets only override what they list (Brutal: four toggles).
     int hp = ResolvePlayer(pnum);
-    if (validStored) ApplyHyperVStored(stored, hp);
+    // A string saved before Hyper-V settings were stored (no vmm_ keys) applies the built-in overrides instead,
+    // so an old Brutal Doom slot gets the same six-off default as a fresh one.
+    if (validStored && stored.IndexOf("vmm_") >= 0) ApplyHyperVStored(stored, hp);
     else ApplyHyperVOverrides(profile, hp);
 
     static const String NAMES[] = {
