@@ -1095,7 +1095,14 @@ class TFLV_Profiles play
 
   private static void WriteHyperV(String name, int type, String val, int pnum)
   {
-    CVar cv = CVar.GetCVar(name, players[pnum]);
+    SetHyperV(CVar.GetCVar(name, players[pnum]), type, val);
+    // The player's own settings are also the global ones the Hyper-V menu shows and the config file saves.
+    // Every machine runs this event, so each one updates only its own console player's.
+    if (pnum == consoleplayer) SetHyperV(CVar.FindCVar(name), type, val);
+  }
+
+  private static void SetHyperV(CVar cv, int type, String val)
+  {
     if (!cv) return;
     switch (type)
     {

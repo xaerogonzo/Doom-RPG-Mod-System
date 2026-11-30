@@ -130,7 +130,7 @@ class TFLV_Debug : Object play {
     } else if (argv[1] == "uc-get" && argv.size() >= 3) {
       // Test helper: read user cvar argv[2] through the player-specific lookup the profile code would use.
       let cv = CVar.GetCVar(argv[2], players[player]);
-      if (cv) console.printf("BONSAI uc-get %s type=%d str=%s int=%d float=%.3f", argv[2], cv.GetRealType(), cv.GetString(), cv.GetInt(), cv.GetFloat());
+      if (cv) console.printf("BONSAI uc-get p=%d %s type=%d str=%s int=%d float=%.3f", player, argv[2], cv.GetRealType(), cv.GetString(), cv.GetInt(), cv.GetFloat());
       else console.printf("BONSAI uc-get %s missing", argv[2]);
     } else if (argv[1] == "uc-set" && argv.size() >= 4) {
       // Test helper: write user cvar argv[2] = argv[3] ("_" stands for a space in colors) through the player lookup.
