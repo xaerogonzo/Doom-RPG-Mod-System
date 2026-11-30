@@ -63,6 +63,17 @@ class TFLV_Debug : Object play {
       let pcv = CVar.FindCVar(String.Format("bonsai_profile_%d", arg));
       string ps = pcv ? pcv.GetString() : "";
       console.printf("BONSAI profile-info slot=%d len=%d vmm=%d derived=%d", arg, ps.Length(), ps.IndexOf("vmm_dash_mult=") >= 0 ? 1 : 0, ps.IndexOf("vmm_dash_cooldown") >= 0 ? 1 : 0);
+      console.printf("BONSAI profile-info comp=%d master=%d compat=%d", ps.IndexOf("F_HPMult=") >= 0 ? 1 : 0, ps.IndexOf("companions_enabled") >= 0 ? 1 : 0, ps.IndexOf("companions_compat") >= 0 ? 1 : 0);
+    } else if (argv[1] == "cvar-gets" && argv.size() >= 3) {
+      // Test helper: text value of any cvar (colors, bools, ints, floats).
+      let cvs = CVar.FindCVar(argv[2]);
+      if (cvs) console.printf("BONSAI cvars %s=%s", argv[2], cvs.GetString());
+      else console.printf("BONSAI cvars %s=missing", argv[2]);
+    } else if (argv[1] == "cvar-sets" && argv.size() >= 4) {
+      // Test helper: set any cvar from text ("_" stands for a space), through the cvar's own type.
+      let cvt = CVar.FindCVar(argv[2]);
+      if (cvt) { string vt = argv[3]; vt.Replace("_", " "); cvt.SetString(vt); }
+      else console.printf("BONSAI cvar-sets: unknown cvar %s", argv[2]);
     } else if (argv[1] == "cvar-get" && argv.size() >= 3) {
       let cv = CVar.FindCVar(argv[2]);
       if (cv) console.printf("BONSAI cvar %s=%.3f", argv[2], cv.GetFloat());

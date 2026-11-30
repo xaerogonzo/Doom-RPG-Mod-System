@@ -315,6 +315,55 @@ class TFLV_Profiles play
   }
   // END GENERATED HYPERV LIST
 
+  // BEGIN GENERATED COMPANION LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
+  // 41 Companions server settings (bool/int/float/color). Left out: companions_enabled (master switch), companions_compat (game setup).
+  // types: 0 bool, 1 int, 2 float, 3 color
+  static void GetCompanionCVars(out Array<String> n, out Array<int> t)
+  {
+    n.Push("companions_gun_bonsai_mode"); t.Push(0);
+    n.Push("companions_strife_rebels"); t.Push(0);
+    n.Push("companions_strife_order"); t.Push(0);
+    n.Push("companions_ally_count"); t.Push(1);
+    n.Push("companions_bosses"); t.Push(0);
+    n.Push("companions_archviles"); t.Push(0);
+    n.Push("companions_boss_chance"); t.Push(1);
+    n.Push("F_Targetting"); t.Push(0);
+    n.Push("F_AttackAlert"); t.Push(0);
+    n.Push("F_Colored"); t.Push(0);
+    n.Push("F_Color"); t.Push(3);
+    n.Push("F_Pointer"); t.Push(0);
+    n.Push("F_PointerScale"); t.Push(2);
+    n.Push("F_Fasters"); t.Push(1);
+    n.Push("F_HPMult"); t.Push(2);
+    n.Push("F_DamageFactor"); t.Push(2);
+    n.Push("F_DamageMult"); t.Push(2);
+    n.Push("F_Resize"); t.Push(0);
+    n.Push("F_Walkable"); t.Push(0);
+    n.Push("F_WalkableRange"); t.Push(1);
+    n.Push("F_TranslucentProx"); t.Push(0);
+    n.Push("F_Teleport"); t.Push(0);
+    n.Push("F_WarpPush"); t.Push(0);
+    n.Push("F_FogTel"); t.Push(0);
+    n.Push("F_TeleportNoSight"); t.Push(0);
+    n.Push("F_TeleportRange"); t.Push(1);
+    n.Push("F_TeleportDelay"); t.Push(1);
+    n.Push("F_Healing"); t.Push(1);
+    n.Push("F_HealRange"); t.Push(1);
+    n.Push("F_HealRate"); t.Push(1);
+    n.Push("F_Follow"); t.Push(0);
+    n.Push("F_Idle"); t.Push(0);
+    n.Push("F_IdleRange"); t.Push(1);
+    n.Push("F_Strafing"); t.Push(0);
+    n.Push("F_NoFriendlyFire"); t.Push(0);
+    n.Push("F_PassPlayerShots"); t.Push(0);
+    n.Push("F_Revive"); t.Push(0);
+    n.Push("F_ReviveMsg"); t.Push(0);
+    n.Push("F_ReviveSpeed"); t.Push(2);
+    n.Push("F_ReviveWarmup"); t.Push(1);
+    n.Push("F_ReviveLimit"); t.Push(1);
+  }
+  // END GENERATED COMPANION LIST
+
   static void GetIntCVarNames(out Array<String> n)
   {
     // Explosives (0-1)
@@ -964,6 +1013,9 @@ class TFLV_Profiles play
 
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
 
+    // Companions settings: restored only from a saved string that holds them; built-in presets leave them alone.
+    if (validStored) ApplyCompanionStored(stored);
+
     // Hyper-V settings: a saved string restores the vmm_ keys it holds (none for strings saved
     // before this existed); built-in presets only override what they list (Brutal: four toggles).
     int hp = ResolvePlayer(pnum);
@@ -1035,6 +1087,17 @@ class TFLV_Profiles play
       }
     }
 
+    // Companions settings (server settings, not the master switch).
+    Array<String> cn; Array<int> ct;
+    GetCompanionCVars(cn, ct);
+    for (int i = 0; i < cn.Size(); ++i)
+    {
+      CVar ccv = CVar.FindCVar(cn[i]);
+      if (!ccv) continue;
+      if (serial.Length() > 0) serial = serial .. ",";
+      serial = serial .. cn[i] .. "=" .. ReadTyped(ccv, ct[i]);
+    }
+
     storeCv.SetString(serial);
 
     static const String NAMES[] = {
@@ -1084,6 +1147,12 @@ class TFLV_Profiles play
   {
     CVar cv = CVar.GetCVar(name, players[pnum]);
     if (!cv) return "<missing>";
+    return ReadTyped(cv, type);
+  }
+
+  // Value text of a cvar by type code (0 bool, 1 int, 2 float, 3 color).
+  private static String ReadTyped(CVar cv, int type)
+  {
     switch (type)
     {
       case 0:  return cv.GetInt() != 0 ? "1" : "0";
@@ -1132,6 +1201,28 @@ class TFLV_Profiles play
     {
       String val = lookup.at(hn[i]);
       if (val.Length() > 0) WriteHyperV(hn[i], ht[i], val, pnum);
+    }
+  }
+
+  // Restore the Companions keys present in a saved string; keys it lacks (strings saved before Companions
+  // settings were stored) are left alone. These are server settings, so the usual setting-controller rule applies.
+  private static void ApplyCompanionStored(String stored)
+  {
+    Dictionary lookup = Dictionary.Create();
+    Array<String> pairs;
+    stored.Split(pairs, ",");
+    for (int p = 0; p < pairs.Size(); ++p)
+    {
+      int eq = pairs[p].IndexOf("=");
+      if (eq < 1) continue;
+      lookup.Insert(pairs[p].Left(eq), pairs[p].Mid(eq + 1));
+    }
+    Array<String> cn; Array<int> ct;
+    GetCompanionCVars(cn, ct);
+    for (int i = 0; i < cn.Size(); ++i)
+    {
+      String val = lookup.at(cn[i]);
+      if (val.Length() > 0) SetHyperV(CVar.FindCVar(cn[i]), ct[i], val);
     }
   }
 
