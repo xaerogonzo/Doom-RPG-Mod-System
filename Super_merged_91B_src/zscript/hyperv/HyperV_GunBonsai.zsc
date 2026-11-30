@@ -106,7 +106,7 @@ class TFLV_HyperV_IntegrationHandler : EventHandler
                 if (int(lv) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_combo", 2))
                 {
                     int critBonus = scaleLvs * CVI("bonsai_hyperv_melee_crit_per_level");
-                    SetI("vmm_melee_combo_crit", min(10, CVI("bonsai_hyperv_melee_base_crit") + critBonus));
+                    SetI("vmm_melee_combocrit", min(10, CVI("bonsai_hyperv_melee_base_crit") + critBonus));
                 }
                 if (int(lv) >= TFLV_HyperV_UpgradeHelper.Unlock("bonsai_hyperv_unlock_melee_parry", 3))
                 {

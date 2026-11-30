@@ -527,6 +527,30 @@ class TFLV_EventHandler : StaticEventHandler {
       return;
     }
 
+    // Profiles work whatever is switched on (Gun Bonsai, Hyper-V...): they only write settings.
+    // Event names: bonsai-profile-<apply|save|reset|export>-<slot 0..6>. The pressing player is
+    // passed so Hyper-V (per-player) settings go to / come from that player.
+    if (evt.name.IndexOf("bonsai-profile-") == 0) {
+      Array<String> pp;
+      evt.name.Split(pp, "-");
+      if (pp.Size() == 4 && pp[3].Length() == 1 && pp[3] >= "0" && pp[3] <= "6") {
+        int pslot = pp[3].ToInt();
+        if (pp[2] == "apply")       { TFLV_Profiles.Apply(pslot, evt.player); return; }
+        else if (pp[2] == "save")   { TFLV_Profiles.Save(pslot, evt.player);  return; }
+        else if (pp[2] == "reset")  { TFLV_Profiles.Reset(pslot, evt.player); return; }
+        else if (pp[2] == "export") { TFLV_Profiles.ExportSlot(pslot);        return; }
+      }
+      return;
+    }
+
+    // Test helpers that only touch settings (cvars, profiles) stay reachable with Gun Bonsai off,
+    // so tests can prove the profile events do not depend on it.
+    if (evt.name.IndexOf("bonsai-debug,cvar-") == 0 || evt.name.IndexOf("bonsai-debug,uc-") == 0 || evt.name.IndexOf("bonsai-debug,net-event") == 0
+        || evt.name.IndexOf("bonsai-debug,profile-") == 0) {
+      TFLV_Debug.DebugCommand(service, evt.player, evt.name, evt.args[0]);
+      return;
+    }
+
     if (BonsaiEnabled()) {
       if (evt.name == "bonsai-show-info") { ShowInfo(evt.player); return; }
       else if (evt.name == "bonsai-choose-level-up-option") { ChooseLevelUpOption(evt.player, evt.args[0]); return; }
@@ -633,34 +657,6 @@ class TFLV_EventHandler : StaticEventHandler {
         }
         return;
       }
-      else if (evt.name == "bonsai-profile-apply-0")      { TFLV_Profiles.Apply(0);  return; }
-      else if (evt.name == "bonsai-profile-apply-1")      { TFLV_Profiles.Apply(1);  return; }
-      else if (evt.name == "bonsai-profile-apply-2")      { TFLV_Profiles.Apply(2);  return; }
-      else if (evt.name == "bonsai-profile-apply-3")      { TFLV_Profiles.Apply(3);  return; }
-      else if (evt.name == "bonsai-profile-apply-4")      { TFLV_Profiles.Apply(4);  return; }
-      else if (evt.name == "bonsai-profile-apply-5")      { TFLV_Profiles.Apply(5);  return; }
-      else if (evt.name == "bonsai-profile-apply-6")      { TFLV_Profiles.Apply(6);  return; }
-      else if (evt.name == "bonsai-profile-save-0")       { TFLV_Profiles.Save(0);   return; }
-      else if (evt.name == "bonsai-profile-save-1")       { TFLV_Profiles.Save(1);   return; }
-      else if (evt.name == "bonsai-profile-save-2")       { TFLV_Profiles.Save(2);   return; }
-      else if (evt.name == "bonsai-profile-save-3")       { TFLV_Profiles.Save(3);   return; }
-      else if (evt.name == "bonsai-profile-save-4")       { TFLV_Profiles.Save(4);   return; }
-      else if (evt.name == "bonsai-profile-save-5")       { TFLV_Profiles.Save(5);   return; }
-      else if (evt.name == "bonsai-profile-save-6")       { TFLV_Profiles.Save(6);   return; }
-      else if (evt.name == "bonsai-profile-reset-0")      { TFLV_Profiles.Reset(0);  return; }
-      else if (evt.name == "bonsai-profile-reset-1")      { TFLV_Profiles.Reset(1);  return; }
-      else if (evt.name == "bonsai-profile-reset-2")      { TFLV_Profiles.Reset(2);  return; }
-      else if (evt.name == "bonsai-profile-reset-3")      { TFLV_Profiles.Reset(3);  return; }
-      else if (evt.name == "bonsai-profile-reset-4")      { TFLV_Profiles.Reset(4);  return; }
-      else if (evt.name == "bonsai-profile-reset-5")      { TFLV_Profiles.Reset(5);       return; }
-      else if (evt.name == "bonsai-profile-reset-6")      { TFLV_Profiles.Reset(6);       return; }
-      else if (evt.name == "bonsai-profile-export-0")     { TFLV_Profiles.ExportSlot(0);  return; }
-      else if (evt.name == "bonsai-profile-export-1")     { TFLV_Profiles.ExportSlot(1);  return; }
-      else if (evt.name == "bonsai-profile-export-2")     { TFLV_Profiles.ExportSlot(2);  return; }
-      else if (evt.name == "bonsai-profile-export-3")     { TFLV_Profiles.ExportSlot(3);  return; }
-      else if (evt.name == "bonsai-profile-export-4")     { TFLV_Profiles.ExportSlot(4);  return; }
-      else if (evt.name == "bonsai-profile-export-5")     { TFLV_Profiles.ExportSlot(5);  return; }
-      else if (evt.name == "bonsai-profile-export-6")     { TFLV_Profiles.ExportSlot(6);  return; }
     }
     if (IndestructibleEnabled()) {
       if (evt.name == "indestructible-adjust-lives" || evt.name == "indestructible-clamp-lives") {

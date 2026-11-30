@@ -174,6 +174,147 @@ class TFLV_Profiles play
     n.Push("bonsai_xp_hp_exponent");
   }
 
+  // BEGIN GENERATED HYPERV LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
+  // 132 user settings (bool/int/float/color). 21 derived outputs written by the Gun Bonsai integration are left out:
+  // vmm_ammo_regen_backpack, vmm_ammo_regen_time, vmm_armor_regen_amount, vmm_armor_regen_max, vmm_armor_regen_time, vmm_dash_cooldown, vmm_hook_stun_dur_max, vmm_hook_stun_dur_min, vmm_jump_mult, vmm_melee_base_cooldown, vmm_melee_combocrit, vmm_melee_dmg_max, vmm_melee_dmg_min, vmm_melee_parry_prob, vmm_regen_amount, vmm_regen_max, vmm_regen_min, vmm_regen_time, vmm_speed_mult, vmm_tp_cooldown, vmm_tp_max_range
+  // types: 0 bool, 1 int, 2 float, 3 color
+  static void GetHyperVCVars(out Array<String> n, out Array<int> t)
+  {
+    n.Push("vmm_damage_mult"); t.Push(2);
+    n.Push("vmm_dash"); t.Push(0);
+    n.Push("vmm_dash_mult"); t.Push(2);
+    n.Push("vmm_double_dash"); t.Push(0);
+    n.Push("vmm_dash_fwd_leap"); t.Push(0);
+    n.Push("vmm_dash_side"); t.Push(0);
+    n.Push("vmm_dash_side_mult"); t.Push(2);
+    n.Push("vmm_dash_back"); t.Push(0);
+    n.Push("vmm_dash_back_mult"); t.Push(2);
+    n.Push("vmm_dash_stamina"); t.Push(0);
+    n.Push("vmm_dash_fwd_cost"); t.Push(1);
+    n.Push("vmm_dash_side_cost"); t.Push(1);
+    n.Push("vmm_dash_back_cost"); t.Push(1);
+    n.Push("vmm_double_jump"); t.Push(0);
+    n.Push("vmm_ledge_climb"); t.Push(0);
+    n.Push("vmm_sfx_jump"); t.Push(0);
+    n.Push("vmm_sfx_dash"); t.Push(0);
+    n.Push("vmm_sfx_double_jump"); t.Push(0);
+    n.Push("vmm_sfx_ledge_climb"); t.Push(0);
+    n.Push("vmm_health_regen"); t.Push(0);
+    n.Push("vmm_regen_type"); t.Push(1);
+    n.Push("vmm_regen_sound_vol"); t.Push(2);
+    n.Push("vmm_regen_visual"); t.Push(2);
+    n.Push("vmm_regen_color"); t.Push(3);
+    n.Push("vmm_armor_regen"); t.Push(0);
+    n.Push("vmm_armor_regen_type"); t.Push(1);
+    n.Push("vmm_armor_regen_min"); t.Push(1);
+    n.Push("vmm_armor_regen_sound_vol"); t.Push(2);
+    n.Push("vmm_armor_regen_visual"); t.Push(2);
+    n.Push("vmm_armor_regen_color"); t.Push(3);
+    n.Push("vmm_ammo_regen"); t.Push(0);
+    n.Push("vmm_ammo_regen_sound_vol"); t.Push(2);
+    n.Push("vmm_ammo_regen_visual"); t.Push(2);
+    n.Push("vmm_ammo_regen_color"); t.Push(3);
+    n.Push("vmm_melee"); t.Push(0);
+    n.Push("vmm_melee_vr_mode"); t.Push(0);
+    n.Push("vmm_melee_key"); t.Push(0);
+    n.Push("vmm_melee_sound"); t.Push(0);
+    n.Push("vmm_melee_puff"); t.Push(0);
+    n.Push("vmm_melee_stamina"); t.Push(0);
+    n.Push("vmm_melee_berserk"); t.Push(0);
+    n.Push("vmm_melee_range"); t.Push(2);
+    n.Push("vmm_melee_mult"); t.Push(2);
+    n.Push("vmm_melee_preset"); t.Push(1);
+    n.Push("vmm_melee_indicator"); t.Push(1);
+    n.Push("vmm_melee_indicator_on"); t.Push(0);
+    n.Push("vmm_melee_indicator_range"); t.Push(2);
+    n.Push("vmm_melee_combo"); t.Push(0);
+    n.Push("vmm_melee_combohit"); t.Push(1);
+    n.Push("vmm_melee_knockback"); t.Push(2);
+    n.Push("vmm_melee_kb_mass"); t.Push(2);
+    n.Push("vmm_melee_stun"); t.Push(1);
+    n.Push("vmm_hook"); t.Push(0);
+    n.Push("vmm_hook_cooldown"); t.Push(2);
+    n.Push("vmm_hook_maxdist"); t.Push(2);
+    n.Push("vmm_hook_pull"); t.Push(0);
+    n.Push("vmm_teleport"); t.Push(0);
+    n.Push("vmm_tp_restrict"); t.Push(0);
+    n.Push("vmm_tp_beam_speed"); t.Push(2);
+    n.Push("vmm_hud"); t.Push(0);
+    n.Push("vmm_hud_x"); t.Push(1);
+    n.Push("vmm_hud_y"); t.Push(1);
+    n.Push("vmm_hud_bar_width"); t.Push(1);
+    n.Push("vmm_hud_label_width"); t.Push(1);
+    n.Push("vmm_hud_bar_gap"); t.Push(1);
+    n.Push("vmm_hud_stamina"); t.Push(0);
+    n.Push("vmm_hud_slomo"); t.Push(0);
+    n.Push("vmm_hud_slomo_cd_blink"); t.Push(0);
+    n.Push("vmm_hud_dash"); t.Push(0);
+    n.Push("vmm_hud_hook"); t.Push(0);
+    n.Push("vmm_hud_bar_height"); t.Push(1);
+    n.Push("vmm_melee_parry"); t.Push(0);
+    n.Push("vmm_hud_parry"); t.Push(0);
+    n.Push("vmm_melee_parry_crit_resist"); t.Push(1);
+    n.Push("vmm_melee_berserk_crit"); t.Push(1);
+    n.Push("vmm_melee_berserk_stamina"); t.Push(1);
+    n.Push("vmm_melee_berserk_stun"); t.Push(1);
+    n.Push("vmm_melee_berserk_dmg"); t.Push(2);
+    n.Push("vmm_melee_berserk_cooldown"); t.Push(2);
+    n.Push("vmm_melee_slot1_mode"); t.Push(0);
+    n.Push("vmm_melee_slot1_suppress_snd"); t.Push(0);
+    n.Push("vmm_melee_slot1_combo"); t.Push(0);
+    n.Push("vmm_melee_slot1_combo_rate"); t.Push(1);
+    n.Push("vmm_melee_slot1_indicator"); t.Push(0);
+    n.Push("vmm_melee_slot1_parry"); t.Push(0);
+    n.Push("vmm_melee_slot1_crit_dmg_min"); t.Push(1);
+    n.Push("vmm_melee_slot1_crit_dmg_max"); t.Push(1);
+    n.Push("vmm_melee_slot1_rapid_threshold"); t.Push(1);
+    n.Push("vmm_melee_slot1_rapid_window"); t.Push(1);
+    n.Push("vmm_melee_slot1_rapid_crit"); t.Push(1);
+    n.Push("vmm_melee_parry_duration"); t.Push(1);
+    n.Push("vmm_melee_parry_stun_min"); t.Push(2);
+    n.Push("vmm_melee_parry_stun_max"); t.Push(2);
+    n.Push("vmm_dash_preset"); t.Push(1);
+    n.Push("vmm_hud_regen"); t.Push(0);
+    n.Push("vmm_hook_stun"); t.Push(0);
+    n.Push("vmm_taken_damage_mult"); t.Push(2);
+    n.Push("vmm_self_damage_mult"); t.Push(2);
+    n.Push("vmm_friction_mult"); t.Push(2);
+    n.Push("vmm_max_health"); t.Push(1);
+    n.Push("vmm_start_health"); t.Push(1);
+    n.Push("vmm_start_armor"); t.Push(1);
+    n.Push("vmm_enemy_health_mult"); t.Push(2);
+    n.Push("vmm_enemy_health_max"); t.Push(1);
+    n.Push("vmm_enemy_speed_mult"); t.Push(2);
+    n.Push("vmm_friend_health_mult"); t.Push(2);
+    n.Push("vmm_friend_health_max"); t.Push(1);
+    n.Push("vmm_friend_speed_mult"); t.Push(2);
+    n.Push("vmm_perm_buddha"); t.Push(0);
+    n.Push("vmm_perm_damage"); t.Push(0);
+    n.Push("vmm_perm_doublefiring"); t.Push(0);
+    n.Push("vmm_perm_drain"); t.Push(0);
+    n.Push("vmm_perm_flight"); t.Push(0);
+    n.Push("vmm_perm_frightener"); t.Push(0);
+    n.Push("vmm_perm_ghost"); t.Push(0);
+    n.Push("vmm_perm_highjump"); t.Push(0);
+    n.Push("vmm_perm_infiniteammo"); t.Push(0);
+    n.Push("vmm_perm_invisibility"); t.Push(0);
+    n.Push("vmm_perm_invulnerability"); t.Push(0);
+    n.Push("vmm_perm_ironfeet"); t.Push(0);
+    n.Push("vmm_perm_lightamp"); t.Push(0);
+    n.Push("vmm_perm_mask"); t.Push(0);
+    n.Push("vmm_perm_protection"); t.Push(0);
+    n.Push("vmm_perm_regeneration"); t.Push(0);
+    n.Push("vmm_perm_scanner"); t.Push(0);
+    n.Push("vmm_perm_shadow"); t.Push(0);
+    n.Push("vmm_perm_speed"); t.Push(0);
+    n.Push("vmm_perm_strength"); t.Push(0);
+    n.Push("vmm_perm_targeter"); t.Push(0);
+    n.Push("vmm_perm_timefreezer"); t.Push(0);
+    n.Push("vmm_perm_torch"); t.Push(0);
+    n.Push("vmm_perm_weaponlevel2"); t.Push(0);
+  }
+  // END GENERATED HYPERV LIST
+
   static void GetIntCVarNames(out Array<String> n)
   {
     // Explosives (0-1)
@@ -796,7 +937,8 @@ class TFLV_Profiles play
 // Public API
 // =============================================================================
 
-  static void Apply(int profile)
+  // pnum: player whose Hyper-V (vmm_*) settings are read/written; -1 = the console player.
+  static void Apply(int profile, int pnum = -1)
   {
     Array<String> floatNames, intNames;
     Array<double> floatVals;
@@ -822,6 +964,12 @@ class TFLV_Profiles play
 
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
 
+    // Hyper-V settings: a saved string restores the vmm_ keys it holds (none for strings saved
+    // before this existed); built-in presets only override what they list (Brutal: four toggles).
+    int hp = ResolvePlayer(pnum);
+    if (validStored) ApplyHyperVStored(stored, hp);
+    else ApplyHyperVOverrides(profile, hp);
+
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
@@ -831,7 +979,7 @@ class TFLV_Profiles play
       pname, wasSaved ? "from saved data" : "hardcoded defaults");
   }
 
-  static void Save(int profile)
+  static void Save(int profile, int pnum = -1)
   {
     if (profile < 0 || profile > 6)
     {
@@ -872,6 +1020,21 @@ class TFLV_Profiles play
       serial = serial .. intNames[i] .. "=" .. String.Format("%d", cv.GetInt());
     }
 
+    // Hyper-V settings of the saving player (shared string; the last save wins).
+    int hp = ResolvePlayer(pnum);
+    if (hp >= 0)
+    {
+      Array<String> hn; Array<int> ht;
+      GetHyperVCVars(hn, ht);
+      for (int i = 0; i < hn.Size(); ++i)
+      {
+        String hv = ReadHyperV(hn[i], ht[i], hp);
+        if (hv == "<missing>") continue;
+        if (serial.Length() > 0) serial = serial .. ",";
+        serial = serial .. hn[i] .. "=" .. hv;
+      }
+    }
+
     storeCv.SetString(serial);
 
     static const String NAMES[] = {
@@ -880,7 +1043,7 @@ class TFLV_Profiles play
     Console.PrintF("\c[CYAN]Gun Bonsai:\c- Saved to \c[GOLD]%s\c- profile.", NAMES[profile]);
   }
 
-  static void Reset(int profile)
+  static void Reset(int profile, int pnum = -1)
   {
     if (profile >= 0 && profile <= 6)
       SetStoredString(profile, "");
@@ -893,6 +1056,7 @@ class TFLV_Profiles play
     GetHardcodedFloats(profile, floatVals);
     GetHardcodedInts(profile, intVals);
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
+    ApplyHyperVOverrides(profile, ResolvePlayer(pnum));
 
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
@@ -904,6 +1068,79 @@ class TFLV_Profiles play
 // =============================================================================
 // Internal helpers
 // =============================================================================
+
+  // ---- Hyper-V (vmm_*) per-player settings -------------------------------------------------
+
+  // Valid player index or -1. -1 argument = the console player.
+  private static int ResolvePlayer(int pnum)
+  {
+    if (pnum < 0) pnum = consolePlayer;
+    if (pnum < 0 || pnum >= MAXPLAYERS || !playeringame[pnum]) return -1;
+    return pnum;
+  }
+
+  // Value text of one Hyper-V setting for a player, or "<missing>" if it does not exist.
+  private static String ReadHyperV(String name, int type, int pnum)
+  {
+    CVar cv = CVar.GetCVar(name, players[pnum]);
+    if (!cv) return "<missing>";
+    switch (type)
+    {
+      case 0:  return cv.GetInt() != 0 ? "1" : "0";
+      case 1:  return String.Format("%d", cv.GetInt());
+      case 2:  return String.Format("%.6f", cv.GetFloat());
+      default: return cv.GetString();
+    }
+  }
+
+  private static void WriteHyperV(String name, int type, String val, int pnum)
+  {
+    CVar cv = CVar.GetCVar(name, players[pnum]);
+    if (!cv) return;
+    switch (type)
+    {
+      case 0:  cv.SetInt(val.ToInt() != 0 ? 1 : 0); break;
+      case 1:  cv.SetInt(val.ToInt()); break;
+      case 2:  cv.SetFloat(val.ToDouble()); break;
+      default: cv.SetString(val); break;
+    }
+  }
+
+  // Restore the vmm_ keys present in a saved string; keys it lacks are left alone.
+  private static void ApplyHyperVStored(String stored, int pnum)
+  {
+    if (pnum < 0) return;
+    Dictionary lookup = Dictionary.Create();
+    Array<String> pairs;
+    stored.Split(pairs, ",");
+    for (int p = 0; p < pairs.Size(); ++p)
+    {
+      int eq = pairs[p].IndexOf("=");
+      if (eq < 1) continue;
+      lookup.Insert(pairs[p].Left(eq), pairs[p].Mid(eq + 1));
+    }
+    Array<String> hn; Array<int> ht;
+    GetHyperVCVars(hn, ht);
+    for (int i = 0; i < hn.Size(); ++i)
+    {
+      String val = lookup.at(hn[i]);
+      if (val.Length() > 0) WriteHyperV(hn[i], ht[i], val, pnum);
+    }
+  }
+
+  // Built-in presets: sparse overrides only. Brutal Doom Easy/Hard switch off the movement
+  // options Brutal Pack already provides, plus Hyper-V melee and grappling hook (Brutal Pack has Quick Melee, Kick and the Meat Hook). Other presets change no Hyper-V setting.
+  private static void ApplyHyperVOverrides(int profile, int pnum)
+  {
+    if (pnum < 0) return;
+    if (profile != 5 && profile != 6) return;
+    WriteHyperV("vmm_dash", 0, "0", pnum);
+    WriteHyperV("vmm_double_dash", 0, "0", pnum);
+    WriteHyperV("vmm_double_jump", 0, "0", pnum);
+    WriteHyperV("vmm_ledge_climb", 0, "0", pnum);
+    WriteHyperV("vmm_melee", 0, "0", pnum);
+    WriteHyperV("vmm_hook", 0, "0", pnum);
+  }
 
   private static String GetStoredString(int profile)
   {
