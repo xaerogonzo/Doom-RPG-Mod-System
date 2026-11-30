@@ -64,6 +64,7 @@ class TFLV_Debug : Object play {
       string ps = pcv ? pcv.GetString() : "";
       console.printf("BONSAI profile-info slot=%d len=%d vmm=%d derived=%d", arg, ps.Length(), ps.IndexOf("vmm_dash_mult=") >= 0 ? 1 : 0, ps.IndexOf("vmm_dash_cooldown") >= 0 ? 1 : 0);
       console.printf("BONSAI profile-info comp=%d master=%d compat=%d", ps.IndexOf("F_HPMult=") >= 0 ? 1 : 0, ps.IndexOf("companions_enabled") >= 0 ? 1 : 0, ps.IndexOf("companions_compat") >= 0 ? 1 : 0);
+      console.printf("BONSAI profile-info rules=%d indmaster=%d dpmaster=%d dpscore=%d", ps.IndexOf("dp_streak_max_bonus=") >= 0 && ps.IndexOf("indestructible_duration=") >= 0 ? 1 : 0, ps.IndexOf("indestructible_enabled") >= 0 ? 1 : 0, ps.IndexOf("dp_enabled") >= 0 ? 1 : 0, ps.IndexOf("dp_score") >= 0 ? 1 : 0);
     } else if (argv[1] == "cvar-gets" && argv.size() >= 3) {
       // Test helper: text value of any cvar (colors, bools, ints, floats).
       let cvs = CVar.FindCVar(argv[2]);

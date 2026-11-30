@@ -188,7 +188,7 @@ OptionMenu "GunBonsaiProfileSlots"
   Option "Last Applied Profile", "bonsai_active_profile", "GunBonsaiProfiles"
   TFLV_Tooltip "Shows the last profile applied. Informational only — use the buttons below."
   StaticText "Apply loads saved data, or preset defaults if nothing saved yet.", DARKGRAY
-  StaticText "Slots hold Gun Bonsai balance settings, your Hyper-V settings and your Companions settings.", DARKGRAY
+  StaticText "Slots hold Gun Bonsai balance settings, your Hyper-V, Companions, Indestructible and Doom Points settings.", DARKGRAY
   StaticText "They never change the master switches above. Works with any of them off.", DARKGRAY
   StaticText "All operations require an active game.", DARKGRAY
 
@@ -255,7 +255,7 @@ OptionMenu "GunBonsaiProfileSlots"
 
   StaticText ""
   TFLV_AnimatedSubmenu "Export Profiles", "GunBonsaiProfileExport"
-  TFLV_Tooltip "Export individual profile slots to the console as paste-ready commands. Share settings with other players. Slots saved now include Hyper-V and Companions settings."
+  TFLV_Tooltip "Export individual profile slots to the console as paste-ready commands. Share settings with other players. Slots saved now include Hyper-V, Companions, Indestructible and Doom Points settings."
 }
 
 // =============================================================================
@@ -272,7 +272,7 @@ OptionMenu "GunBonsaiProfileExport"
   StaticText "Prints the selected profile to the console.", DARKGRAY
   StaticText "Paste the output into another player\'s console,", DARKGRAY
   StaticText "then have them Apply it from the Profiles menu.", DARKGRAY
-  StaticText "A saved slot also carries the saver\'s Hyper-V settings and the Companions settings.", DARKGRAY
+  StaticText "A saved slot also carries the saver\'s Hyper-V, Companions, Indestructible and Doom Points settings.", DARKGRAY
 
   StaticText ""
   Command "  Export Default",     "netevent bonsai-profile-export-0"

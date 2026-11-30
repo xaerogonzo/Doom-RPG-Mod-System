@@ -364,6 +364,68 @@ class TFLV_Profiles play
   }
   // END GENERATED COMPANION LIST
 
+  // BEGIN GENERATED RULES LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
+  // 54 Indestructible and Doom Points settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
+  // types: 0 bool, 1 int, 2 float, 3 color; scope: 0 server cvar, 1 per-player user cvar
+  static void GetRulesCVars(out Array<String> n, out Array<int> t, out Array<int> s)
+  {
+    n.Push("indestructible_screen_effect"); t.Push(1); s.Push(1);
+    n.Push("indestructible_lifegain_flash_rgb"); t.Push(3); s.Push(1);
+    n.Push("indestructible_starting_lives"); t.Push(1); s.Push(0);
+    n.Push("indestructible_min_lives_per_level"); t.Push(1); s.Push(0);
+    n.Push("indestructible_max_lives"); t.Push(1); s.Push(0);
+    n.Push("indestructible_lives_per_level"); t.Push(1); s.Push(0);
+    n.Push("indestructible_completion_requirement"); t.Push(1); s.Push(0);
+    n.Push("indestructible_lives_per_boss"); t.Push(1); s.Push(0);
+    n.Push("indestructible_damage_per_bonus_life"); t.Push(1); s.Push(0);
+    n.Push("indestructible_duration"); t.Push(1); s.Push(0);
+    n.Push("indestructible_restore_hp"); t.Push(1); s.Push(0);
+    n.Push("indestructible_invincibility"); t.Push(0); s.Push(0);
+    n.Push("indestructible_damage_bonus"); t.Push(0); s.Push(0);
+    n.Push("indestructible_slomo"); t.Push(1); s.Push(0);
+    n.Push("indestructible_ignore_death_exits"); t.Push(0); s.Push(0);
+    n.Push("indestructible_gun_bonsai_mode"); t.Push(0); s.Push(0);
+    n.Push("dp_realtime_scoring"); t.Push(0); s.Push(1);
+    n.Push("dp_show"); t.Push(0); s.Push(1);
+    n.Push("dp_hud_x"); t.Push(2); s.Push(1);
+    n.Push("dp_hud_anchor"); t.Push(1); s.Push(1);
+    n.Push("dp_hud_y_offset"); t.Push(1); s.Push(1);
+    n.Push("dp_hud_scale"); t.Push(2); s.Push(1);
+    n.Push("dp_hud_opacity"); t.Push(2); s.Push(1);
+    n.Push("dp_hud_color"); t.Push(1); s.Push(1);
+    n.Push("dp_hud_show_score"); t.Push(0); s.Push(1);
+    n.Push("dp_hud_show_streak_bar"); t.Push(0); s.Push(1);
+    n.Push("dp_hud_show_bonus"); t.Push(0); s.Push(1);
+    n.Push("dp_hud_show_tally"); t.Push(0); s.Push(1);
+    n.Push("dp_hud_show_label"); t.Push(0); s.Push(1);
+    n.Push("dp_health_multiplier"); t.Push(0); s.Push(1);
+    n.Push("dp_timer_bonus"); t.Push(0); s.Push(1);
+    n.Push("dp_bonus_countdown"); t.Push(2); s.Push(1);
+    n.Push("dp_non_monster_points"); t.Push(1); s.Push(1);
+    n.Push("dp_streak_max_bonus"); t.Push(1); s.Push(0);
+    n.Push("dp_streak_bonus_step"); t.Push(1); s.Push(0);
+    n.Push("dp_streak_threshold_1"); t.Push(1); s.Push(0);
+    n.Push("dp_streak_threshold_2"); t.Push(1); s.Push(0);
+    n.Push("dp_streak_threshold_3"); t.Push(1); s.Push(0);
+    n.Push("dp_items_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_keys_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_powerups_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_healtharmor_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_item_points"); t.Push(1); s.Push(1);
+    n.Push("dp_key_points"); t.Push(1); s.Push(1);
+    n.Push("dp_powerup_points"); t.Push(1); s.Push(1);
+    n.Push("dp_healthbonus_points"); t.Push(1); s.Push(1);
+    n.Push("dp_armorbonus_points"); t.Push(1); s.Push(1);
+    n.Push("dp_secrets_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_secret_points"); t.Push(1); s.Push(1);
+    n.Push("dp_completion_enabled"); t.Push(0); s.Push(1);
+    n.Push("dp_allkills_bonus"); t.Push(1); s.Push(1);
+    n.Push("dp_allsecrets_bonus"); t.Push(1); s.Push(1);
+    n.Push("dp_allitems_bonus"); t.Push(1); s.Push(1);
+    n.Push("dp_death_score_penalty"); t.Push(1); s.Push(1);
+  }
+  // END GENERATED RULES LIST
+
   static void GetIntCVarNames(out Array<String> n)
   {
     // Explosives (0-1)
@@ -1016,6 +1078,10 @@ class TFLV_Profiles play
     // Companions settings: restored only from a saved string that holds them; built-in presets leave them alone.
     if (validStored) ApplyCompanionStored(stored);
 
+    // Indestructible and Doom Points settings: same rule. Never the master switches.
+    int rp = ResolvePlayer(pnum);
+    if (validStored) ApplyRulesStored(stored, rp);
+
     // Hyper-V settings: a saved string restores the vmm_ keys it holds (none for strings saved
     // before this existed); built-in presets only override what they list (Brutal: four toggles).
     int hp = ResolvePlayer(pnum);
@@ -1096,6 +1162,17 @@ class TFLV_Profiles play
       if (!ccv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
       serial = serial .. cn[i] .. "=" .. ReadTyped(ccv, ct[i]);
+    }
+
+    // Indestructible and Doom Points settings (server ones as they are, user ones of the saving player).
+    Array<String> rn; Array<int> rt; Array<int> rs;
+    GetRulesCVars(rn, rt, rs);
+    for (int i = 0; i < rn.Size(); ++i)
+    {
+      CVar rcv = (rs[i] == 1 && hp >= 0) ? CVar.GetCVar(rn[i], players[hp]) : CVar.FindCVar(rn[i]);
+      if (!rcv) continue;
+      if (serial.Length() > 0) serial = serial .. ",";
+      serial = serial .. rn[i] .. "=" .. ReadTyped(rcv, rt[i]);
     }
 
     storeCv.SetString(serial);
@@ -1223,6 +1300,31 @@ class TFLV_Profiles play
     {
       String val = lookup.at(cn[i]);
       if (val.Length() > 0) SetHyperV(CVar.FindCVar(cn[i]), ct[i], val);
+    }
+  }
+
+  // Restore the Indestructible and Doom Points keys present in a saved string; keys it lacks are left alone.
+  // Server settings follow the usual setting-controller rule; user settings go to the applying player (and, on that
+  // player's own machine, the global cvar the menu shows and the config file saves).
+  private static void ApplyRulesStored(String stored, int pnum)
+  {
+    Dictionary lookup = Dictionary.Create();
+    Array<String> pairs;
+    stored.Split(pairs, ",");
+    for (int p = 0; p < pairs.Size(); ++p)
+    {
+      int eq = pairs[p].IndexOf("=");
+      if (eq < 1) continue;
+      lookup.Insert(pairs[p].Left(eq), pairs[p].Mid(eq + 1));
+    }
+    Array<String> rn; Array<int> rt; Array<int> rs;
+    GetRulesCVars(rn, rt, rs);
+    for (int i = 0; i < rn.Size(); ++i)
+    {
+      String val = lookup.at(rn[i]);
+      if (val.Length() == 0) continue;
+      if (rs[i] == 1) { if (pnum >= 0) WriteHyperV(rn[i], rt[i], val, pnum); }
+      else SetHyperV(CVar.FindCVar(rn[i]), rt[i], val);
     }
   }
 
