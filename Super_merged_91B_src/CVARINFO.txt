@@ -987,18 +987,16 @@ server float bonsai_hyperv_hook_stun_max_base       = 4.0; // Max stun duration 
 server float bonsai_hyperv_hook_stun_min_per_level  = 0.5; // Bonus to min stun per level above 2
 server float bonsai_hyperv_hook_stun_max_per_level  = 1.0; // Bonus to max stun per level above 2
 
-// Rare artifact (one free upgrade choice): rare spawns beside vanilla power-ups and a drop from +BOSS monsters.
-// Each spawn value is the % chance (0-100) rolled once per item; 0 = off. Same idea as the Flashlight mod's sliders.
+// Rare artifact (one free upgrade choice): three sources, each rolled once when it happens: beside a big pickup,
+// when you find a secret (1 in N), and as a drop from bosses and other elite monsters. None needs a vanilla Doom item.
 server bool bonsai_synthesis_one_element = false; // Elemental Synthesis needs one finished element instead of two
 server bool bonsai_artifact_synthesis = true;   // the rare artifact may offer Elemental Synthesis with any one elemental upgrade
 server bool bonsai_artifact_enabled = true;
-server float bonsai_artifact_spawn_mega = 1.5;    // Megasphere (% chance, 0 = off)
-server float bonsai_artifact_spawn_soul = 1.0;    // Soulsphere
-server float bonsai_artifact_spawn_invuln = 1.5;  // Invulnerability sphere
-server float bonsai_artifact_spawn_bluearmor = 1.0; // Blue armour
-server float bonsai_artifact_spawn_other = 0.5;   // Berserk, Partial Invisibility, Radiation Suit
+server float bonsai_artifact_item_chance = 1.0;   // % chance beside a big pickup (power-up, big health/armour, or whatever replaces one); 0 = off
+server int bonsai_artifact_secret_odds = 20;       // each secret found: 1 in N chance (higher = rarer), 0 = off
 server bool bonsai_artifact_boss_enabled = true;
-server float bonsai_artifact_boss_chance = 10.0;  // drop chance for +BOSS monsters
+server float bonsai_artifact_boss_chance = 10.0;  // drop chance for bosses and other elite monsters
+server int bonsai_artifact_elite_health = 1500;   // monsters starting with at least this much health also count as elite (0 = BOSS flag only)
 server int bonsai_artifact_map_cap = 1;           // most artifacts that can appear per map, all sources together (0 = no limit)
 // Save Gate: Gun Bonsai upgrade that unlocks Simple Saving's quicksave and save items (needs Simple Saving).
 // These are the source of truth; TFLV_SaveGateHandler copies them into Simple Saving's nosave_gate_* CVars.

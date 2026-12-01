@@ -141,6 +141,8 @@ class TFLV_EventHandler : StaticEventHandler {
   override void WorldLoaded(WorldEvent evt) {
     playerDiedThisMap = false; // reset on each new map
     mapWasPlayed      = false; // reset on each new map
+    ArtifactSyncMap();
+    ArtifactResetSecrets();
 
     // Consume the pending deathless check set by the previous WorldUnloaded.
     // Only fire the event if this is a real map transition, not a save load.
@@ -227,6 +229,7 @@ class TFLV_EventHandler : StaticEventHandler {
 
   override void WorldTick() {
     chainDepth = 0;
+    ArtifactSecretsTick();
     if (DoomPointsEnabled())
       scoring.WorldTick();
   }
@@ -235,49 +238,87 @@ class TFLV_EventHandler : StaticEventHandler {
   // Rare artifact support: which spawned item is a source, and the per-map cap
   // =========================================================================
 
-  // Source category of a vanilla power-up (0 mega, 1 soul, 2 invulnerability, 3 blue armour, 4 other), -1 = none.
-  // Explicit class checks, in order, so one actor is only ever one category (the vanilla pickups do not share a
-  // base class). Matches the vanilla class and its descendants, not unrelated replacement actors.
-  static int ArtifactSourceOf(Actor thing) {
-    if (thing is "Megasphere") return 0;
-    if (thing is "Soulsphere") return 1;
-    if (thing is "InvulnerabilitySphere") return 2;
-    if (thing is "BlueArmor") return 3;
-    if (thing is "Berserk" || thing is "BlurSphere" || thing is "RadSuit") return 4;
-    return -1;
-  }
-
-  static double ArtifactChance(int src) {
-    switch (src) {
-      case 0: return bonsai_artifact_spawn_mega;
-      case 1: return bonsai_artifact_spawn_soul;
-      case 2: return bonsai_artifact_spawn_invuln;
-      case 3: return bonsai_artifact_spawn_bluearmor;
-      case 4: return bonsai_artifact_spawn_other;
-    }
-    return 0;
-  }
-
-  // Per-map cap, shared by all players and both sources, keyed by map name so it does not depend on the order of
-  // the map-load events (map-placed power-ups spawn before WorldLoaded). Counted only after a successful spawn.
+  // Per-map cap, shared by all players and all sources, keyed by map name so it does not depend on the order of
+  // the map-load events (map-placed items spawn before WorldLoaded). Counted only after a successful spawn.
   string artifact_map;
   int artifact_count;
+  // Bad-luck counter: maps in a row that ended with no artifact. Each adds 50 % to every source's chance (up to 3x).
+  // Kept in this handler only, so it starts again with a new session or a loaded game.
+  int artifact_dry;
+  int artifact_seen_secrets[MAXPLAYERS];
+  int artifact_roll_tic; // -1 after a map sync
+  int artifact_pending;  // level.time + 1 when a vanilla power-up was just replaced and its replacement is about to appear
+  Vector3 artifact_roll_pos;
+  bool artifact_quiet; // test helper: spawn without rolling
+
+  // Called by every artifact path before it looks at the cap, and again on map load.
+  void ArtifactSyncMap() {
+    if (artifact_map == level.MapName) return;
+    if (artifact_map != "" && artifact_count == 0) ++artifact_dry;
+    artifact_map = level.MapName;
+    artifact_count = 0;
+    artifact_roll_tic = -1;
+    artifact_pending = 0;
+    ArtifactResetSecrets();
+  }
+  void ArtifactResetSecrets() {
+    for (int i = 0; i < MAXPLAYERS; ++i) artifact_seen_secrets[i] = playeringame[i] ? players[i].secretcount : 0;
+  }
   bool ArtifactCapOpen() {
-    if (artifact_map != level.MapName) { artifact_map = level.MapName; artifact_count = 0; }
+    ArtifactSyncMap();
     return bonsai_artifact_map_cap <= 0 || artifact_count < bonsai_artifact_map_cap;
   }
-  void ArtifactCounted() { ++artifact_count; }
+  void ArtifactCounted() { ++artifact_count; artifact_dry = 0; }
+  double ArtifactLuck() { return min(3.0, 1.0 + 0.5 * artifact_dry); }
+
+  // Secret found (the engine has no event for it, and Doom Points may be off): roll once per new secret, at the finder.
+  void ArtifactSecretsTick() {
+    bool on = BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_secret_odds > 0;
+    for (int i = 0; i < MAXPLAYERS; ++i) {
+      if (!playeringame[i] || !players[i].mo) continue;
+      int sc = players[i].secretcount;
+      int fresh = sc - artifact_seen_secrets[i];
+      artifact_seen_secrets[i] = sc;
+      if (fresh <= 0 || !on || artifact_quiet) continue;
+      for (int n = 0; n < min(fresh, 5); ++n)
+        TFLV_RareArtifact.Roll(players[i].mo, 100.0 / bonsai_artifact_secret_odds * ArtifactLuck());
+    }
+  }
 
   // =========================================================================
   // Thing spawned
   // =========================================================================
 
+  // A vanilla power-up that a mod swaps for something else (La Tailor Girl outfit spawners, Colourful Hell, Brutal
+  // Pack): remember it so the replacement that appears next counts as that power-up.
+  override void CheckReplacement(ReplaceEvent e) {
+    if (artifact_quiet || !bonsai_artifact_enabled || bonsai_artifact_item_chance <= 0) return;
+    if (!e.Replacement || e.Replacement == e.Replacee || !TFLV_RareArtifact.IsLegacyPowerup(e.Replacee)) return;
+    ArtifactSyncMap();
+    artifact_pending = level.time + 1;
+  }
+
   override void WorldThingSpawned(WorldEvent evt) {
     Actor thing = evt.thing;
     if (!thing) return;
-    if (thing is "Inventory" && !thing.bMISSILE && BonsaiEnabled() && bonsai_artifact_enabled) {
-      int src = ArtifactSourceOf(thing);
-      if (src >= 0) TFLV_RareArtifact.Roll(thing, ArtifactChance(src));
+    if (!thing.bMISSILE && !artifact_quiet && BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_item_chance > 0) {
+      bool isInv = thing is "Inventory";
+      bool isSpawner = thing is "RandomSpawner";
+      ArtifactSyncMap();
+      bool pend = artifact_pending == level.time + 1;
+      // The engine does not report a RandomSpawner (it removes itself right away), so a replaced vanilla power-up
+      // is also noticed in CheckReplacement; the first map-style item (not "dropped": items other mods spawn by
+      // script, such as a weapon's charge item, are dropped) that appears in the same tic is its stand-in.
+      if (isInv || isSpawner) {
+        bool big = TFLV_RareArtifact.IsBigPickup(thing);
+        if (pend && isInv && !thing.bDROPPED) { big = true; artifact_pending = 0; }
+        // A spawner and the item it makes are one pickup: roll once for the pair.
+        if (big && !(level.time == artifact_roll_tic && (thing.pos - artifact_roll_pos).Length() < 64)) {
+          artifact_roll_tic = level.time;
+          artifact_roll_pos = thing.pos;
+          TFLV_RareArtifact.Roll(thing, bonsai_artifact_item_chance * ArtifactLuck());
+        }
+      }
     }
     if (BonsaiEnabled() && thing.bMISSILE && PlayerPawn(thing.target))
       TFLV_PerPlayerStats.GetStatsFor(thing.target).OnProjectileCreated(thing);
@@ -313,10 +354,10 @@ class TFLV_EventHandler : StaticEventHandler {
     Actor died = evt.thing;
     if (!died) return;
 
-    // Rare artifact: +BOSS monsters can drop one (own switch and chance; never from friendly monsters).
-    if (BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_boss_enabled
-        && died.bISMONSTER && died.bBOSS && !died.bFRIENDLY && !PlayerPawn(died))
-      TFLV_RareArtifact.Roll(died, bonsai_artifact_boss_chance);
+    // Rare artifact: bosses and very tough monsters can drop one (own switch and chance; never friendly monsters).
+    if (!artifact_quiet && BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_boss_enabled
+        && TFLV_RareArtifact.IsElite(died))
+      TFLV_RareArtifact.Roll(died, bonsai_artifact_boss_chance * ArtifactLuck());
 
     // Track player deaths so WorldLoaded can distinguish a same-map respawn
     // (where totaltime resets to 0) from a true new game start.

@@ -136,6 +136,52 @@ class TFLV_RareArtifact : Inventory {
     return a;
   }
 
+  // A vanilla power-up class, or anything derived from one. Used on the class an actor has AND on every class it
+  // replaces, so mods that swap these pickups for their own (La Tailor Girl outfits, Colourful Hell spawners,
+  // Brutal Pack) still count as the power-up they replaced.
+  static bool IsLegacyPowerup(class<Actor> c) {
+    if (!c) return false;
+    return (class<Megasphere>)(c) || (class<Soulsphere>)(c) || (class<InvulnerabilitySphere>)(c)
+        || (class<BlueArmor>)(c) || (class<Berserk>)(c) || (class<BlurSphere>)(c) || (class<RadSuit>)(c);
+  }
+
+  // Is this freshly spawned actor a "big pickup" worth an artifact roll? No vanilla names needed:
+  //  - it, or a class it replaces, is one of the old Doom power-ups (this also catches a RandomSpawner that
+  //    replaces one, which is not an Inventory itself), or
+  //  - it is a map-placed item that is a power-up (PowerupGiver, BIGPOWERUP: Heretic and Hexen artifacts too),
+  //    a Megasphere-like health+armour pack, 100+ health, or 150+ armour points.
+  static bool IsBigPickup(Actor thing) {
+    if (!thing) return false;
+    class<Actor> c = (class<Actor>)(thing.GetClass());
+    if (IsLegacyPowerup(c)) return true;
+    class<Actor> r = c;
+    for (int i = 0; i < 4; ++i) {
+      class<Actor> next = Actor.GetReplacee(r);
+      if (!next || next == r) break;
+      if (IsLegacyPowerup(next)) return true;
+      r = next;
+    }
+    let inv = Inventory(thing);
+    if (!inv || inv.bMISSILE || inv.bDROPPED || inv.owner) return false;
+    string cn = "" .. inv.GetClassName();
+    if (cn.IndexOf("TFLV_") == 0) return false;
+    if (inv is "PowerupGiver" || inv.bBIGPOWERUP) return true;
+    if (inv.bISHEALTH && inv.bISARMOR) return true;
+    let h = Health(inv);
+    if (h && h.Amount >= 100) return true;
+    let a = BasicArmorPickup(inv);
+    if (a && a.SaveAmount >= 150) return true;
+    return false;
+  }
+
+  // A boss, or any monster that starts with at least bonsai_artifact_elite_health (0 = bosses only).
+  static bool IsElite(Actor died) {
+    if (!died || !died.bISMONSTER || died.bFRIENDLY || PlayerPawn(died)) return false;
+    if (died.bBOSS) return true;
+    int hp = bonsai_artifact_elite_health;
+    return hp > 0 && died.SpawnHealth() >= hp;
+  }
+
   // Roll once at the displayed percentage (0 never, 100 always) and spawn on success.
   static void Roll(Actor at, double chance) {
     if (chance <= 0) return;

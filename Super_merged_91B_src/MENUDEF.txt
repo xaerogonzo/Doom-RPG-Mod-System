@@ -3093,25 +3093,22 @@ OptionMenu "GunBonsaiRareFinds"
   TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
   TFLV_TooltipAppearance "", "", "tfttbg"
 
-  StaticText "A rare artifact gives your equipped weapon one free upgrade choice. Each chance is rolled once, when the item appears.", DARKGRAY
+  StaticText "A rare artifact gives your equipped weapon one free upgrade choice.", DARKGRAY
+  StaticText "Each chance is rolled once, when it can happen.", DARKGRAY
   StaticText ""
   Option "Rare artifacts", "bonsai_artifact_enabled", "OnOff"
   TFLV_Tooltip "Master switch for the rare artifact. Off: none appear and any on the floor cannot be used."
-  Slider "Megasphere chance (%)", "bonsai_artifact_spawn_mega", 0, 100, 0.1, 1
-  TFLV_Tooltip "Chance that a Megasphere has an artifact lying next to it. 0 = never."
-  Slider "Soulsphere chance (%)", "bonsai_artifact_spawn_soul", 0, 100, 0.1, 1
-  TFLV_Tooltip "Chance that a Soulsphere has an artifact lying next to it. 0 = never."
-  Slider "Invulnerability chance (%)", "bonsai_artifact_spawn_invuln", 0, 100, 0.1, 1
-  TFLV_Tooltip "Chance that an Invulnerability sphere has an artifact lying next to it. 0 = never."
-  Slider "Blue armour chance (%)", "bonsai_artifact_spawn_bluearmor", 0, 100, 0.1, 1
-  TFLV_Tooltip "Chance that Blue armour has an artifact lying next to it. 0 = never."
-  Slider "Other power-ups chance (%)", "bonsai_artifact_spawn_other", 0, 100, 0.1, 1
-  TFLV_Tooltip "Chance for a Berserk pack, Partial Invisibility or Radiation Suit. 0 = never."
+  Slider "Big pickup chance (%)", "bonsai_artifact_item_chance", 0, 100, 0.1, 1
+  TFLV_Tooltip "Chance that a big pickup has an artifact lying next to it: power-up spheres and artifacts, big health or armour, or whatever a mod replaces them with. Works in Doom, Heretic, Hexen and Strife. 0 = never."
+  Slider "Secret find (1 in N)", "bonsai_artifact_secret_odds", 0, 1000, 5, 0
+  TFLV_Tooltip "Each secret you find has a 1 in N chance to leave an artifact. Higher = rarer; 1000 is almost never. 0 = secrets never give one."
   StaticText ""
-  Option "Boss drops", "bonsai_artifact_boss_enabled", "OnOff"
-  TFLV_Tooltip "Bosses (monsters with the BOSS flag, such as the Cyberdemon) can drop an artifact when they die."
-  Slider "Boss drop chance (%)", "bonsai_artifact_boss_chance", 0, 100, 0.5, 1
-  TFLV_Tooltip "Chance that a dying boss drops an artifact. 0 = never."
+  Option "Elite drops", "bonsai_artifact_boss_enabled", "OnOff"
+  TFLV_Tooltip "Bosses and other very tough monsters can drop an artifact when they die."
+  Slider "Elite drop chance (%)", "bonsai_artifact_boss_chance", 0, 100, 0.5, 1
+  TFLV_Tooltip "Chance that a dying elite monster drops an artifact. 0 = never."
+  Slider "Elite health threshold", "bonsai_artifact_elite_health", 0, 5000, 100, 0
+  TFLV_Tooltip "Monsters that start with at least this much health count as elite, not only the ones flagged as bosses. 0 = bosses only."
   StaticText ""
   Slider "Most per map", "bonsai_artifact_map_cap", 0, 5, 1, 0
   TFLV_Tooltip "The most artifacts that can appear on one map, all sources together. 0 = no limit."
