@@ -157,6 +157,21 @@ class TFLV_Debug : Object play {
           console.printf("BONSAI xp-spawn tgt=%s as=%s hp=%d spawnhp=%d", argv[2], mon.GetClassName(), mon.health, mon.GetSpawnHealth());
         }
       }
+    } else if (argv[1] == "xp-barrel") {
+      // Test helper: spawn an explosive barrel beside the test target (tid 9999) and blow it up. arg 0: the player
+      // is the damage source (as if a bullet hit it), arg 1: nobody is (as if another monster or the map did it).
+      let pawn = players[player].mo;
+      let it = ThinkerIterator.Create("Actor");
+      Actor mon = null;
+      Actor a;
+      while (a = Actor(it.Next())) if (a.tid == 9999 && a.health > 0) mon = a;
+      if (pawn && mon) {
+        let b = Actor.Spawn("ExplosiveBarrel", mon.Vec3Angle(48, mon.angle + 90, 0));
+        if (b) {
+          console.printf("BONSAI xp-barrel mon=%s hp=%d arg=%d", mon.GetClassName(), mon.health, arg);
+          b.DamageMobj(arg == 0 ? Actor(pawn) : null, arg == 0 ? Actor(pawn) : null, 500, 'Normal');
+        }
+      }
     } else if (argv[1] == "xp-give" && argv.size() >= 3) {
       // Test helper: give the player weapon argv[2] and select it.
       let pawn = players[player].mo;
