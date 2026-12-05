@@ -287,6 +287,9 @@ user   int   bonsai_upg_overdrive = 4;             // 0=Disabled 1=VeryRare 2=Ra
 
 // Gun Bonsai - Progression Controls
 server bool bonsai_freeze_progression = false;
+// Weapon type guess: a missile at least this fast (map units per tic) counts as a hitscan shot, not a projectile.
+// Brutal Doom/Brutal Pack style bullets are very fast missiles. 0 = use the old fixed limit of 300.
+server int bonsai_hitscan_min_speed = 100;
 server bool bonsai_keep_upgrades_on_death = true;
 // Death penalty: fraction of current weapon XP lost on death (0.0 = none, 0.25 = lose 25%)
 server float bonsai_death_xp_penalty = 0.0;

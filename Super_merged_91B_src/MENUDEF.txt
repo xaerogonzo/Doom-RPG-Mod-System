@@ -130,6 +130,8 @@ OptionMenu "GunBonsaiOptions"
   TFLV_Tooltip "$TFLV_OPT_TT_IGNORE_DEATH_EXITS"
   Option "Freeze Progression (no XP gain)", "bonsai_freeze_progression", "OnOff"
   TFLV_Tooltip "When enabled, weapons and players stop gaining XP entirely. Existing upgrades remain active. Useful for locking in a build and jumping into maps."
+  Slider "Fast bullet speed (counts as hitscan)", "bonsai_hitscan_min_speed", 0, 300, 10, 0
+  TFLV_Tooltip "How fast a shot must fly (map units per tic) for Gun Bonsai to treat it as a hitscan hit instead of a projectile. Brutal Doom and Brutal Pack bullets are very fast missiles; at 100 they count as hitscan, so the weapon gets hitscan upgrades and not projectile ones. Vanilla projectiles are all slower than 100. 0 = the old fixed limit of 300."
   Option "Always Keep Upgrades On Death", "bonsai_keep_upgrades_on_death", "OnOff"
   TFLV_Tooltip "(Default ON.) When enabled, upgrades are never lost on death or map transition — including death exits and pistol starts. Starting a brand new game still resets everything. This overrides the 'Keep upgrades on death exit/pistol start' setting above."
   Slider "Levels Lost Per Weapon On Death", "bonsai_death_levels_lost", 0, 10, 1, 0
