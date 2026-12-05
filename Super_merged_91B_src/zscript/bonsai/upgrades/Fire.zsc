@@ -182,7 +182,11 @@ class TFLV_Upgrade_FireDot : TFLV_Upgrade_Dot {
     }
 
     burning = true;
-    double damage = min(total_damage/10.0 + ceil(terror * bonsai_stat_fire_terror_damage)/5.0, stacks * bonsai_stat_fire_damage_per_stack);
+    // The per-stack rate is flat, so on a high-HP monster (boss) it never gets anywhere near the cutoff.
+    // Scale the cap up for monsters whose max health exceeds bonsai_stat_fire_health_ref (0 = off).
+    double hpScale = 1.0;
+    if (bonsai_stat_fire_health_ref > 0) hpScale = max(1.0, owner.SpawnHealth() / bonsai_stat_fire_health_ref);
+    double damage = min(total_damage/10.0 + ceil(terror * bonsai_stat_fire_terror_damage)/5.0, stacks * bonsai_stat_fire_damage_per_stack * hpScale);
     if (terror > 0 && !owner.bNOFEAR) DoTerror(damage);
     return damage;
   }
