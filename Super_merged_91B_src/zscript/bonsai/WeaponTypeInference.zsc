@@ -103,6 +103,13 @@ extend class TFLV_WeaponInfo {
     // Brutal Doom / Brutal Pack bullets are real missiles, but fast enough to act as hitscan (the player cannot
     // outrun them), so anything at or above bonsai_hitscan_min_speed counts as hitscan. 0 keeps the old limit of 300.
     int minSpeed = bonsai_hitscan_min_speed > 0 ? bonsai_hitscan_min_speed : 300;
+    if (bonsai_log_type_hits) {
+      string sc = shot ? "" .. shot.GetClassName() : "none";
+      string wc = wpn ? "" .. wpn.GetClassName() : "none";
+      console.printf("BONSAI type-hit wpn=%s shot=%s missile=%d speed=%.0f as=%s", wc, sc,
+        shot && shot.bMISSILE ? 1 : 0, shot ? shot.speed : 0.0,
+        (shot && shot.bMISSILE && shot.speed > 0 && shot.speed < minSpeed) ? "projectile" : "hitscan");
+    }
     if (shot && shot.bMISSILE && shot.speed > 0 && shot.speed < minSpeed) {
       InferWeaponTypeFromProjectile(shot);
     } else {

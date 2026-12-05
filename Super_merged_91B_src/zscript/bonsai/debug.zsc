@@ -185,6 +185,26 @@ class TFLV_Debug : Object play {
           shot.Destroy();
         }
       }
+    } else if (argv[1] == "xp-ally") {
+      // Test helper: a friendly Imp owned by the player hits the test target (tid 9999) with its fireball 'arg' times.
+      let pawn = players[player].mo;
+      let it = ThinkerIterator.Create("Actor");
+      Actor mon = null;
+      Actor a;
+      while (a = Actor(it.Next())) if (a.tid == 9999 && a.health > 0) mon = a;
+      if (pawn && mon) {
+        let ally = Actor.Spawn("DoomImp", pawn.Vec3Angle(80, pawn.angle, 0));
+        if (ally) {
+          ally.bFRIENDLY = true;
+          ally.FriendPlayer = player + 1;
+          for (int i = 0; i < max(1, arg); ++i) {
+            let ball = Actor.Spawn("DoomImpBall", ally.pos);
+            if (ball) { ball.target = ally; mon.DamageMobj(ball, ally, 3, 'Fire'); ball.Destroy(); }
+          }
+          console.printf("BONSAI xp-ally hits=%d", max(1, arg));
+          ally.Destroy();
+        }
+      }
     } else if (argv[1] == "xp-give" && argv.size() >= 3) {
       // Test helper: give the player weapon argv[2] and select it.
       let pawn = players[player].mo;
