@@ -214,7 +214,8 @@ class TFLV_Debug : Object play {
       let stats = pawn ? TFLV_PerPlayerStats.GetStatsFor(pawn) : null;
       let info = stats ? stats.GetInfoForCurrentWeapon() : null;
       if (info) {
-        let shot = Actor.Spawn("Rocket", pawn.pos);
+        class<Actor> sc = argv.size() >= 3 ? (class<Actor>)(argv[2]) : (class<Actor>)("Rocket");
+        let shot = Actor.Spawn(sc ? sc : (class<Actor>)("Rocket"), pawn.pos);
         if (shot) {
           shot.speed = arg;
           info.InferWeaponTypeFromDamage(pawn, shot, null);

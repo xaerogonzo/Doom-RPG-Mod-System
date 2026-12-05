@@ -90,10 +90,33 @@ extend class TFLV_WeaponInfo {
     // TODO: burstfire projectile tracking
   }
 
+  // True for a shot class listed in bonsai_type_ignore_shots (or a child of one).
+  static bool IsIgnoredTypeShot(Actor shot) {
+    if (!shot) return false;
+    string list = bonsai_type_ignore_shots;
+    if (list == "") return false;
+    Array<string> names;
+    list.Split(names, ",");
+    for (int i = 0; i < names.Size(); ++i) {
+      string nm = names[i];
+      nm.Replace(" ", "");
+      if (nm == "") continue;
+      class<Actor> want = nm;
+      if (!want) continue;
+      class<Actor> k = shot.GetClass();
+      while (k) {
+        if (k == want) return true;
+        k = (class<Actor>)(k.GetParentClass());
+      }
+    }
+    return false;
+  }
+
   // For now, only shots that actually hit something get recorded.
   void InferWeaponTypeFromDamage(Actor player, Actor shot, Actor target) {
     // Don't record mod projectiles.
     if (shot && shot.weaponspecial != TFLV_Upgrade_PRI_MISSING) return;
+    if (IsIgnoredTypeShot(shot)) return;
     // Record fast-moving projectiles (see minSpeed below) as hitscans, for mods like
     // HDest that use very fast projectiles to simulate bullet drop and stuff.
 //    DEBUG("InferWeaponType: %s missile=%d speed=%d", TAG(shot), shot.bMISSILE, shot.speed);

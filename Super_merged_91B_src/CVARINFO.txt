@@ -292,6 +292,10 @@ server bool bonsai_freeze_progression = false;
 server int bonsai_hitscan_min_speed = 100;
 // Diagnostic: print the actor class and speed of every hit that Gun Bonsai counts towards a weapon's type (console).
 server bool bonsai_log_type_hits = false;
+// Shots that never count towards a weapon's type: comma-separated class names (child classes included). Effects of
+// equipment and other mods that damage monsters in the player's name, not the weapon itself (Brutal Pack equipment).
+// Find a class with bonsai_log_type_hits.
+server string bonsai_type_ignore_shots = "FlamebelchMissile,RocketExplosionShoulderRadius,BouncingRocketNade2Ice";
 server bool bonsai_keep_upgrades_on_death = true;
 // Death penalty: fraction of current weapon XP lost on death (0.0 = none, 0.25 = lose 25%)
 server float bonsai_death_xp_penalty = 0.0;
