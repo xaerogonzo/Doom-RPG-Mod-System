@@ -1,0 +1,58 @@
+"""Damage-over-time fizzle cue (dot/fizzle): a quiet hiss when a burning/poisoned/etc. target turns out to be immune.
+
+Run:  python assets/sfx/gen_dot_fizzle.py
+Then: python -m doomcreator audition assets/sfx/dot_fizzle_candidates.json -o audition_dot_fizzle.html
+
+Played once from the affected enemy when the dot's particles grey out (TFLV_Upgrade_Dot.DrawVFX), near-only, gated by the
+element's bonsai_sfx_* setting. One shared sound for all elements: a short soft 'pssht' (band-limited noise that thins out)
+with a faint falling tone underneath, so it reads as "that went out" and never as an attack. About -32 dBFS, 0.3-0.5 s.
+"""
+import json
+import os
+import random
+
+RATE = 44100
+
+
+def env(a, d, r=0.04):
+    return {"a": a, "d": d, "s": 0.0, "r": r}
+
+
+def noisy(dur, a, d, cutoff, r=0.06, kind="lp", q=0.8):
+    return {"duration": dur, "pitch": 440, "operators": [{"level": 0.0, "env": env(0, 0.01)}], "carriers": [0],
+            "noise": {"level": 1.0, "env": {"a": a, "d": d, "s": 0.0, "r": r}},
+            "filter": {"type": kind, "cutoff": cutoff, "q": q}}
+
+
+def sag(hz, dur, decay, drop=0.6):
+    """A faint tone that sags downward, the 'it died' part."""
+    return {"duration": dur, "pitch": hz, "operators": [{"level": 1.0, "env": env(0.01, decay, 0.05)}], "carriers": [0],
+            "pitch_env": {"start": 1.0, "end": drop, "time": dur * 0.8, "curve": 2.5},
+            "filter": {"type": "lp", "cutoff": 1200, "q": 0.7}}
+
+
+def L(off, level, patch):
+    return {"offset": round(off, 4), "level": round(level, 4), "patch": patch}
+
+
+def hiss(sid, seed, dur, cut, tone_hz, hp=1400):
+    rng = random.Random(seed)
+    return {"id": sid, "alias": "cand12/" + sid.replace("__", "/"),
+            "fm": {"duration": dur, "sample_rate": RATE, "gain": 0.9, "target_rms_dbfs": -32, "layers": [
+                L(0.0, 1.0, noisy(dur, 0.015, dur * 0.55, cut, r=0.1, kind="lp", q=1.2)),
+                L(rng.uniform(0.0, 0.02), 0.5, noisy(dur * 0.7, 0.01, dur * 0.3, hp * 2.2, r=0.06, kind="hp")),
+                L(0.0, 0.35, sag(tone_hz, dur, dur * 0.5)),
+            ]}}
+
+
+sounds = [
+    hiss("dot_fizzle__h1", 1, 0.40, 2800, 220),
+    hiss("dot_fizzle__h2", 2, 0.50, 2200, 180),
+    hiss("dot_fizzle__h3", 3, 0.32, 3400, 260),
+    hiss("dot_fizzle__h4", 4, 0.45, 2500, 150),
+]
+
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dot_fizzle_candidates.json")
+with open(out, "w", encoding="utf-8", newline="\n") as f:
+    json.dump({"schema_version": 1, "seed": 2050, "sounds": sounds}, f, indent=1)
+print("wrote", out, len(sounds), "sounds")

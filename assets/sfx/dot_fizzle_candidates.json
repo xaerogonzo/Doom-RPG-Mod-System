@@ -1,0 +1,474 @@
+{
+ "schema_version": 1,
+ "seed": 2050,
+ "sounds": [
+  {
+   "id": "dot_fizzle__h1",
+   "alias": "cand12/dot_fizzle/h1",
+   "fm": {
+    "duration": 0.4,
+    "sample_rate": 44100,
+    "gain": 0.9,
+    "target_rms_dbfs": -32,
+    "layers": [
+     {
+      "offset": 0.0,
+      "level": 1.0,
+      "patch": {
+       "duration": 0.4,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.015,
+         "d": 0.22000000000000003,
+         "s": 0.0,
+         "r": 0.1
+        }
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 2800,
+        "q": 1.2
+       }
+      }
+     },
+     {
+      "offset": 0.0027,
+      "level": 0.5,
+      "patch": {
+       "duration": 0.27999999999999997,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.01,
+         "d": 0.12,
+         "s": 0.0,
+         "r": 0.06
+        }
+       },
+       "filter": {
+        "type": "hp",
+        "cutoff": 3080.0000000000005,
+        "q": 0.8
+       }
+      }
+     },
+     {
+      "offset": 0.0,
+      "level": 0.35,
+      "patch": {
+       "duration": 0.4,
+       "pitch": 220,
+       "operators": [
+        {
+         "level": 1.0,
+         "env": {
+          "a": 0.01,
+          "d": 0.2,
+          "s": 0.0,
+          "r": 0.05
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "pitch_env": {
+        "start": 1.0,
+        "end": 0.6,
+        "time": 0.32000000000000006,
+        "curve": 2.5
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 1200,
+        "q": 0.7
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "dot_fizzle__h2",
+   "alias": "cand12/dot_fizzle/h2",
+   "fm": {
+    "duration": 0.5,
+    "sample_rate": 44100,
+    "gain": 0.9,
+    "target_rms_dbfs": -32,
+    "layers": [
+     {
+      "offset": 0.0,
+      "level": 1.0,
+      "patch": {
+       "duration": 0.5,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.015,
+         "d": 0.275,
+         "s": 0.0,
+         "r": 0.1
+        }
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 2200,
+        "q": 1.2
+       }
+      }
+     },
+     {
+      "offset": 0.0191,
+      "level": 0.5,
+      "patch": {
+       "duration": 0.35,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.01,
+         "d": 0.15,
+         "s": 0.0,
+         "r": 0.06
+        }
+       },
+       "filter": {
+        "type": "hp",
+        "cutoff": 3080.0000000000005,
+        "q": 0.8
+       }
+      }
+     },
+     {
+      "offset": 0.0,
+      "level": 0.35,
+      "patch": {
+       "duration": 0.5,
+       "pitch": 180,
+       "operators": [
+        {
+         "level": 1.0,
+         "env": {
+          "a": 0.01,
+          "d": 0.25,
+          "s": 0.0,
+          "r": 0.05
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "pitch_env": {
+        "start": 1.0,
+        "end": 0.6,
+        "time": 0.4,
+        "curve": 2.5
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 1200,
+        "q": 0.7
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "dot_fizzle__h3",
+   "alias": "cand12/dot_fizzle/h3",
+   "fm": {
+    "duration": 0.32,
+    "sample_rate": 44100,
+    "gain": 0.9,
+    "target_rms_dbfs": -32,
+    "layers": [
+     {
+      "offset": 0.0,
+      "level": 1.0,
+      "patch": {
+       "duration": 0.32,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.015,
+         "d": 0.17600000000000002,
+         "s": 0.0,
+         "r": 0.1
+        }
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 3400,
+        "q": 1.2
+       }
+      }
+     },
+     {
+      "offset": 0.0048,
+      "level": 0.5,
+      "patch": {
+       "duration": 0.22399999999999998,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.01,
+         "d": 0.096,
+         "s": 0.0,
+         "r": 0.06
+        }
+       },
+       "filter": {
+        "type": "hp",
+        "cutoff": 3080.0000000000005,
+        "q": 0.8
+       }
+      }
+     },
+     {
+      "offset": 0.0,
+      "level": 0.35,
+      "patch": {
+       "duration": 0.32,
+       "pitch": 260,
+       "operators": [
+        {
+         "level": 1.0,
+         "env": {
+          "a": 0.01,
+          "d": 0.16,
+          "s": 0.0,
+          "r": 0.05
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "pitch_env": {
+        "start": 1.0,
+        "end": 0.6,
+        "time": 0.256,
+        "curve": 2.5
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 1200,
+        "q": 0.7
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "dot_fizzle__h4",
+   "alias": "cand12/dot_fizzle/h4",
+   "fm": {
+    "duration": 0.45,
+    "sample_rate": 44100,
+    "gain": 0.9,
+    "target_rms_dbfs": -32,
+    "layers": [
+     {
+      "offset": 0.0,
+      "level": 1.0,
+      "patch": {
+       "duration": 0.45,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.015,
+         "d": 0.24750000000000003,
+         "s": 0.0,
+         "r": 0.1
+        }
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 2500,
+        "q": 1.2
+       }
+      }
+     },
+     {
+      "offset": 0.0047,
+      "level": 0.5,
+      "patch": {
+       "duration": 0.315,
+       "pitch": 440,
+       "operators": [
+        {
+         "level": 0.0,
+         "env": {
+          "a": 0,
+          "d": 0.01,
+          "s": 0.0,
+          "r": 0.04
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "noise": {
+        "level": 1.0,
+        "env": {
+         "a": 0.01,
+         "d": 0.135,
+         "s": 0.0,
+         "r": 0.06
+        }
+       },
+       "filter": {
+        "type": "hp",
+        "cutoff": 3080.0000000000005,
+        "q": 0.8
+       }
+      }
+     },
+     {
+      "offset": 0.0,
+      "level": 0.35,
+      "patch": {
+       "duration": 0.45,
+       "pitch": 150,
+       "operators": [
+        {
+         "level": 1.0,
+         "env": {
+          "a": 0.01,
+          "d": 0.225,
+          "s": 0.0,
+          "r": 0.05
+         }
+        }
+       ],
+       "carriers": [
+        0
+       ],
+       "pitch_env": {
+        "start": 1.0,
+        "end": 0.6,
+        "time": 0.36000000000000004,
+        "curve": 2.5
+       },
+       "filter": {
+        "type": "lp",
+        "cutoff": 1200,
+        "q": 0.7
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

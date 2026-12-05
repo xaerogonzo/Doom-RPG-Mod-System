@@ -86,9 +86,10 @@ class TFLV_Debug : Object play {
       ThinkerIterator it = ThinkerIterator.Create("Actor");
       Actor a;
       while (a = Actor(it.Next())) {
+        if (a is "Inventory") continue; // an item's Inv chain would find its owner's dot too
         let d = TFLV_Upgrade_FireDot(a.FindInventory("TFLV_Upgrade_FireDot"));
         if (d) {
-          console.printf("BONSAI fire-hp %s hp=%d/%d stacks=%.2f burning=%d damagefactor=%.2f", a.GetClassName(), a.health, a.SpawnHealth(), d.stacks, d.burning ? 1 : 0, a.DamageFactor);
+          console.printf("BONSAI fire-hp %s hp=%d/%d stacks=%.2f burning=%d damagefactor=%.2f pass=%.2f fizzle=%d", a.GetClassName(), a.health, a.SpawnHealth(), d.stacks, d.burning ? 1 : 0, a.DamageFactor, d.pass, d.fizzle);
           // What else sits on this monster (champion tokens, shields, resist items) - the usual reason damage is reduced.
           string inv = "";
           for (Inventory i = a.Inv; i; i = i.Inv) inv = inv .. i.GetClassName() .. " ";

@@ -141,19 +141,76 @@ class TFLV_Upgrade_Dot : Inventory {
   }
 
   int stylin; // number of tics left in drawing sprite-flash effect
+
+  // --- Resistance feedback ---
+  // Monsters can resist or be immune to a damage type (their own damage factors, or an inventory protection such
+  // as Colourful Hell's ExAFireResist2). The dot still runs and still deals whatever gets through, but it used to
+  // look identical either way. 'pass' is the share of this dot's damage that gets through (1 = normal, 0 = immune);
+  // the VFX shows it: fewer, greyer particles when resisted; normal for a second, then grey, then gone when immune,
+  // plus one quiet hiss. Damage is untouched.
+  double pass; // measured every 8 tics in DrawVFX (see 'measured')
+  int fizzle; // tics the owner has been fully immune
+  bool fizzleCued;
+  bool measured;
+  const FIZZLE_HOLD = 35; // tics of normal particles before an immune target's flames grey out
+  const FIZZLE_FADE = 35; // tics of grey, thinning particles before they stop entirely
+
+  virtual double Resistance() {
+    if (!owner) return 1.0;
+    double byFactor = owner.ApplyDamageFactor(self.DamageType, 100) * 0.01;
+    double byItems = owner.GetModifiedDamage(self.DamageType, 100, true) * 0.01;
+    return byFactor * byItems;
+  }
+
+  // Which sound setting and element slot gate this dot's hiss. Empty cvar = no sound.
+  virtual string CueCvar() { return ""; }
+  virtual int CueKind() { return 0; }
+
   virtual void DrawVFX() {
+    if (!owner) return;
+    if (!measured || !(level.time & 7)) { pass = Resistance(); measured = true; }
+
+    // Fizzle bookkeeping: counts up only while fully immune; any resistance change resets it.
+    if (pass <= 0) ++fizzle;
+    else { fizzle = 0; fizzleCued = false; }
+    bool greying = fizzle > FIZZLE_HOLD;
+    bool gone = fizzle > FIZZLE_HOLD + FIZZLE_FADE;
+    if (greying && !fizzleCued) {
+      fizzleCued = true;
+      string cv = CueCvar();
+      if (cv != "") ElementCue(owner, self.target, cv, CueKind(), "dot/fizzle", 40, 0.4);
+    }
+
+    // Chance that a particle (or flash) is drawn this tic, and how grey it is.
+    double chance = 1.0;
+    double greyness = 0.0;
+    if (pass <= 0) {
+      if (gone) chance = 0.0;
+      else if (greying) { chance = 1.0 - double(fizzle - FIZZLE_HOLD) / FIZZLE_FADE; greyness = 1.0; }
+    } else if (pass < 1.0) {
+      chance = clamp(pass, 0.2, 1.0);
+      greyness = 1.0 - pass;
+    }
+
     uint mode = TFLV_Settings.vfx_for("bonsai_vfx_dot");
     if (mode == TFLV_VFX_FULL) {
-      SpawnOneParticle(GetParticleColour(), GetParticleZV());
+      if (chance >= 1.0 || frandom[TFLV_Upgrade_RNG_DotResist](0.0, 1.0) < chance) {
+        string col = GetParticleColour();
+        if (greyness > 0.0 && frandom[TFLV_Upgrade_RNG_DotResist](0.0, 1.0) < greyness)
+          col = frandom[TFLV_Upgrade_RNG_DotResist](0.0, 1.0) < 0.5 ? "gray" : "darkgray";
+        SpawnOneParticle(col, GetParticleZV());
+      }
     } else if (mode == TFLV_VFX_REDUCED) {
-      if (stylin > 0) {
+      if (stylin > 0 && chance > 0.0) {
         owner.A_SetRenderStyle(1.0, STYLE_STENCIL);
-        owner.SetShade(GetParticleColour());
-      } else if (stylin == 0) {
-        // Last tic, turn off flashy flashy
+        owner.SetShade(greyness >= 1.0 ? "gray" : GetParticleColour());
+      } else if (stylin == 0 || (stylin > 0 && chance <= 0.0)) {
+        // Last tic (or an immune target whose flames are gone): turn off flashy flashy
         owner.RestoreRenderStyle();
-      } else if (random[TFLV_Upgrade_RNG_DotFlash](0, -stylin) > 5) {
-        // Not currently flashing? chance to start based on how long it's been.
+        if (stylin > 0) stylin = 0;
+      } else if (chance > 0.0 && random[TFLV_Upgrade_RNG_DotFlash](0, -stylin) > 5
+                 && frandom[TFLV_Upgrade_RNG_DotResist](0.0, 1.0) < chance) {
+        // Not currently flashing? chance to start based on how long it's been (less often when resisted).
         stylin = 1+ceil(stacks**0.5);
       }
       --stylin;

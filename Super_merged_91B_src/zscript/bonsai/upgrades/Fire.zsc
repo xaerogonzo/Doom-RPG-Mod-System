@@ -145,6 +145,9 @@ class TFLV_Upgrade_InfernalKiln : TFLV_Upgrade_ElementalUpgrade {
 }
 
 class TFLV_Upgrade_FireDot : TFLV_Upgrade_Dot {
+  override string CueCvar() { return "bonsai_sfx_fire"; }
+  override int CueKind() { return TFLV_PerPlayerStats.ELEM_FIRE; }
+
   bool burning;
   uint terror; // level of Searing Heat upgrade
   uint spread; // level of Conflagration upgrade

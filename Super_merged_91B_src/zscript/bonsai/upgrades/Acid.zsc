@@ -95,6 +95,9 @@ class TFLV_Upgrade_Embrittlement : TFLV_Upgrade_DotModifier {
 
 // Acid DoT. Note that it burns one stack per dot tick, so 5 stacks == 1 second.
 class TFLV_Upgrade_AcidDot : TFLV_Upgrade_Dot {
+  override string CueCvar() { return "bonsai_sfx_acid"; }
+  override int CueKind() { return TFLV_PerPlayerStats.ELEM_ACID; }
+
   uint damage_this_tick;
   uint level;
   uint concentration;

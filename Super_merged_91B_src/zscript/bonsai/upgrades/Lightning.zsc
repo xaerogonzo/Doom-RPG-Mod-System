@@ -195,6 +195,9 @@ class TFLV_Upgrade_Thunderbolt : TFLV_Upgrade_DotModifier {
 
 // Lightning "dot". Doesn't actually do damage over time, but has some other effects.
 class TFLV_Upgrade_ShockDot : TFLV_Upgrade_Dot {
+  override string CueCvar() { return "bonsai_sfx_lightning"; }
+  override int CueKind() { return TFLV_PerPlayerStats.ELEM_LIGHTNING; }
+
   uint level; // Shocking Inscription level
   uint chain; // Chain Lightning level
   uint thunderbolt; // Thunderbolt level
