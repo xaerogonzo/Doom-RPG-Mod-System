@@ -86,7 +86,13 @@ class TFLV_Debug : Object play {
       Actor a;
       while (a = Actor(it.Next())) {
         let d = TFLV_Upgrade_FireDot(a.FindInventory("TFLV_Upgrade_FireDot"));
-        if (d) console.printf("BONSAI fire-hp %s hp=%d/%d stacks=%.2f burning=%d", a.GetClassName(), a.health, a.SpawnHealth(), d.stacks, d.burning ? 1 : 0);
+        if (d) {
+          console.printf("BONSAI fire-hp %s hp=%d/%d stacks=%.2f burning=%d peak=%.0f damagefactor=%.2f", a.GetClassName(), a.health, a.SpawnHealth(), d.stacks, d.burning ? 1 : 0, d.peakHealth, a.DamageFactor);
+          // What else sits on this monster (champion tokens, shields, resist items) - the usual reason damage is reduced.
+          string inv = "";
+          for (Inventory i = a.Inv; i; i = i.Inv) inv = inv .. i.GetClassName() .. " ";
+          console.printf("BONSAI fire-hp inventory: %s", inv);
+        }
       }
     } else if (argv[1] == "art-secret") {
       // Test helper: count arg secrets as found by the player (drives the artifact secret roll).
