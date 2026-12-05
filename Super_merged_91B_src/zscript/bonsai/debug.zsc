@@ -67,6 +67,7 @@ class TFLV_Debug : Object play {
       if (cls && pawn) {
         let m = Actor.Spawn(cls, pawn.Vec3Angle(160, pawn.angle, 0), ALLOW_REPLACE);
         if (m) {
+          if (argv.size() >= 4) m.GiveInventory(argv[3], 1); // optional: an inventory item to put on it first (e.g. a resistance token)
           let d = TFLV_Upgrade_Dot.GiveStacks(pawn, m, "TFLV_Upgrade_FireDot", arg > 0 ? arg : 5, arg > 0 ? arg : 5);
           console.printf("BONSAI fire-test spawned=%s hp=%d spawnhp=%d dot=%d", m.GetClassName(), m.health, m.SpawnHealth(), d ? 1 : 0);
         } else console.printf("BONSAI fire-test: spawn failed for %s", argv[2]);

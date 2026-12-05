@@ -172,6 +172,13 @@ class TFLV_Upgrade_FireDot : TFLV_Upgrade_Dot {
   override double GetDamage() {
     // Mods that buff monster health (champions, difficulty scaling) leave SpawnHealth() at the base value
     // while health is far above it, which made fire look like it did nothing. Use the largest figure seen.
+    // Colourful Hell hands monsters a permanent "Fire damage x0" protection item (ExAFireResist2, via the
+    // explosive demons' radius give). Fire-typed damage then does 0 and earns no XP, so the dot looked dead.
+    // When immunity comes from an item (not the monster's own damage factors), deal the tick untyped.
+    if (owner.GetModifiedDamage('Fire', 100, true) < 1 && owner.ApplyDamageFactor('Fire', 100) >= 1)
+      DamageType = 'None';
+    else
+      DamageType = 'Fire';
     peakHealth = max(peakHealth, max(double(owner.SpawnHealth()), double(owner.health)));
     double goal = peakHealth * bonsai_stat_fire_cutoff * bonsai_stat_fire_heat_factor ** (stacks-1);
     double total_damage = owner.health - goal;
