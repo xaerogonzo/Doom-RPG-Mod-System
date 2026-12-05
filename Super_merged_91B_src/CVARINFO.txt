@@ -480,7 +480,6 @@ server float bonsai_stat_fire_stack_rate = 0.2;     // stacks applied per point 
 server float bonsai_stat_fire_cutoff = 0.5;          // HP% below which fire goes dormant (BASE_FIRE_FACTOR)
 server float bonsai_stat_fire_heat_factor = 0.9;     // exponential "zoom" toward cutoff (HEAT_FACTOR); lower = faster burn
 server float bonsai_stat_fire_damage_per_stack = 4.0;// damage per stack per DoT tick (×5 = DPS/stack)
-server float bonsai_stat_fire_health_ref = 1000.0;  // monsters with more max HP than this get the per-stack cap scaled up by maxHP/this (bosses); 0 = off
 // BurningTerror (journeyman)
 server float bonsai_stat_fire_terror_base = 0.7;     // flee-threshold base per (stacks+terror); lower = easier to trigger
 server float bonsai_stat_fire_terror_damage = 1.0;   // flat fire damage bonus per BurningTerror level (default +1/level)
