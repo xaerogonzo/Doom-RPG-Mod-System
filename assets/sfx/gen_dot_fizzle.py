@@ -1,4 +1,4 @@
-"""Damage-over-time fizzle cue (dot/fizzle): a quiet hiss when a burning/poisoned/etc. target turns out to be immune.
+"""Damage-over-time fizzle cue (dot/fizzle), round 2 (longer, breathy, no tone or thump): a quiet hiss when a burning/poisoned/etc. target turns out to be immune.
 
 Run:  python assets/sfx/gen_dot_fizzle.py
 Then: python -m doomcreator audition assets/sfx/dot_fizzle_candidates.json -o audition_dot_fizzle.html
@@ -35,21 +35,28 @@ def L(off, level, patch):
     return {"offset": round(off, 4), "level": round(level, 4), "patch": patch}
 
 
-def hiss(sid, seed, dur, cut, tone_hz, hp=1400):
+def hiss(sid, seed, dur, cut, hp, tone_hz=0):
+    """Round 2: longer and breathy, nothing drum-like. A slowly swelling band of noise that thins into a long soft tail,
+    a second airy high layer slightly later, and (optionally) a very faint high whistle instead of the low sagging tone."""
     rng = random.Random(seed)
+    layers = [
+        L(0.0, 1.0, noisy(dur, dur * 0.18, dur * 0.7, cut, r=dur * 0.25, kind="lp", q=0.7)),
+        L(rng.uniform(0.03, 0.08), 0.6, noisy(dur * 0.85, dur * 0.22, dur * 0.6, hp * 1.0, r=dur * 0.2, kind="hp", q=0.7)),
+    ]
+    if tone_hz:
+        layers.append(L(0.05, 0.08, {"duration": dur, "pitch": tone_hz,
+                                     "operators": [{"level": 1.0, "env": env(dur * 0.2, dur * 0.6, dur * 0.2)}], "carriers": [0],
+                                     "pitch_env": {"start": 1.0, "end": 0.9, "time": dur, "curve": 1.5},
+                                     "filter": {"type": "lp", "cutoff": 4000, "q": 0.7}}))
     return {"id": sid, "alias": "cand12/" + sid.replace("__", "/"),
-            "fm": {"duration": dur, "sample_rate": RATE, "gain": 0.9, "target_rms_dbfs": -32, "layers": [
-                L(0.0, 1.0, noisy(dur, 0.015, dur * 0.55, cut, r=0.1, kind="lp", q=1.2)),
-                L(rng.uniform(0.0, 0.02), 0.5, noisy(dur * 0.7, 0.01, dur * 0.3, hp * 2.2, r=0.06, kind="hp")),
-                L(0.0, 0.35, sag(tone_hz, dur, dur * 0.5)),
-            ]}}
+            "fm": {"duration": dur, "sample_rate": RATE, "gain": 0.9, "target_rms_dbfs": -32, "layers": layers}}
 
 
 sounds = [
-    hiss("dot_fizzle__h1", 1, 0.40, 2800, 220),
-    hiss("dot_fizzle__h2", 2, 0.50, 2200, 180),
-    hiss("dot_fizzle__h3", 3, 0.32, 3400, 260),
-    hiss("dot_fizzle__h4", 4, 0.45, 2500, 150),
+    hiss("dot_fizzle__h1", 1, 0.95, 5200, 2600),
+    hiss("dot_fizzle__h2", 2, 1.2, 4200, 2200),
+    hiss("dot_fizzle__h3", 3, 0.8, 6500, 3200, tone_hz=2400),
+    hiss("dot_fizzle__h4", 4, 1.05, 4800, 3000),
 ]
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dot_fizzle_candidates.json")

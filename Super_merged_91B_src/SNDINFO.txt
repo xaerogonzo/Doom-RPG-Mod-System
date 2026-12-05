@@ -232,7 +232,7 @@ synth/spread2 "sounds/rpg_synth_spread__s2.wav"
 synth/spread3 "sounds/rpg_synth_spread__s3.wav"
 synth/spread4 "sounds/rpg_synth_spread__s4.wav"
 
-// Damage-over-time fizzle (assets/sfx/gen_dot_fizzle.py, CC0): a quiet "pssht" when a dot's target turns out to be immune and the flames grey out.
+// Damage-over-time fizzle (assets/sfx/gen_dot_fizzle.py, CC0): a quiet, breathy hiss (0.8-1.2 s, no tone or thump) when a dot's target turns out to be immune and the flames grey out.
 // One shared sound for all elements; played once per fizzle by TFLV_Upgrade_Dot.DrawVFX via ElementCue (near-only, per-element bonsai_sfx_* setting). Four variants, provisional.
 $random dot/fizzle { dot/fizzle1 dot/fizzle2 dot/fizzle3 dot/fizzle4 }
 dot/fizzle1 "sounds/rpg_dot_fizzle__h1.wav"
