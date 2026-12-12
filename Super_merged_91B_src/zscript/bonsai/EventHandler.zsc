@@ -232,6 +232,21 @@ class TFLV_EventHandler : StaticEventHandler {
     ArtifactSecretsTick();
     if (DoomPointsEnabled())
       scoring.WorldTick();
+    PublishAPPower();
+  }
+
+  // Keep bonsai_ap_power current so another mod can read it at any time (e.g. at map exit). Every weapon level
+  // gives 1 player XP, so level + XP/(XP per level) counts all of them, including level-ups not yet claimed.
+  // Player 0 only: the reader (CH+ Auto-Progression) is single-player and follows player 0.
+  void PublishAPPower() {
+    let cv = CVar.FindCVar("bonsai_ap_power");
+    if (!cv) return;
+    double power = -1;
+    let stats = playerstats[0];
+    if (BonsaiEnabled() && playeringame[0] && stats && stats.owner && stats.owner == players[0].mo) {
+      power = double(stats.level) + double(stats.XP) / double(max(bonsai_gun_levels_per_player_level, 1));
+    }
+    if (abs(cv.GetFloat() - power) > 0.001) cv.SetFloat(power);
   }
 
   // =========================================================================

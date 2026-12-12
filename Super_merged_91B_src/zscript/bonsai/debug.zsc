@@ -316,6 +316,13 @@ class TFLV_Debug : Object play {
       let it = ThinkerIterator.Create("Actor");
       Actor a;
       while (a = Actor(it.Next())) if (a.bISMONSTER && !a.bFRIENDLY) a.Destroy();
+    } else if (argv[1] == "pl-xp" || argv[1] == "pl-level") {
+      // Test helper: set the player's XP (pending weapon levels) or player level to arg, without any menu.
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      if (stats) {
+        if (argv[1] == "pl-xp") stats.XP = arg; else stats.level = arg;
+        console.printf("BONSAI pl level=%d xp=%d", stats.level, stats.XP);
+      }
     } else if (argv[1] == "xp-pl") {
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
       let info = stats ? stats.GetInfoForCurrentWeapon() : null;
