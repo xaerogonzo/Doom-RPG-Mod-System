@@ -45,9 +45,14 @@ extend class TFLV_WeaponInfo {
     let eu = TFLV_Upgrade_ElementalUpgrade(proto);
     bool elemental = eu && eu.Element() != TFLV_Upgrade_ELEM_NULL;
     if (elemental && bonsai_elemental_level_cap > 0) cap = bonsai_elemental_level_cap;
+    // Elements are taken one at a time and a Master needs its Journeyman at 2, which needs the basic at 2: a path to
+    // Master is basic 2 + Journeyman 2 + Master 1 = 5 points. Limits below that would lock a weapon out of ever
+    // finishing an element (and of every other element, which waits for the first), so they are raised to the minimum.
+    if (elemental && cap > 0) cap = max(cap, 2);
     if (cap > 0 && InvestedLevels(cls) >= uint(cap)) return true;
-    if (elemental && bonsai_elemental_total_cap > 0
-        && InvestedInFamily(eu.Element()) >= uint(bonsai_elemental_total_cap)) return true;
+    int famCap = bonsai_elemental_total_cap;
+    if (elemental && famCap > 0) famCap = max(famCap, 5);
+    if (elemental && famCap > 0 && InvestedInFamily(eu.Element()) >= uint(famCap)) return true;
     return false;
   }
 }
