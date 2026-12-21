@@ -3066,6 +3066,8 @@ OptionMenu "GunBonsaiLimits"
   TFLV_Tooltip "Overrides the limit above for Fire, Acid, Poison, Lightning and Blood upgrades. Values below 2 are treated as 2 (the Journeyman step needs the basic upgrade at 2)."
   ScaleSlider "Points per element family", "bonsai_elemental_total_cap", 0, 30, 1, "No limit"
   TFLV_Tooltip "The most points a weapon can hold across one element's whole tree (for example all Poison upgrades together). Finishing one element takes at least 5 points (basic 2, Journeyman 2, Master 1), so values below 5 are treated as 5."
+  Option "Allow both masters of an element", "bonsai_elem_both_masters", "OnOff"
+  TFLV_Tooltip "Off (default): after the Journeyman step a weapon takes one of an element's two Master upgrades, never both (Fire: Conflagration or Infernal Kiln; Blood: Exsanguinate or Blood Pact; and so on). On: it may take both, each needing the Journeyman upgrade at its own level. Applies to every element. Turning it off later does not remove a second master a weapon already has, but no more can be added."
   StaticText ""
   StaticText "Elemental Synthesis", DARKGRAY
   Option "Synthesis needs only one element", "bonsai_synthesis_one_element", "OnOff"

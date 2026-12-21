@@ -572,6 +572,7 @@ class TFLV_Profiles play
     n.Push("bonsai_hyperv_unlock_slomo");
     n.Push("bonsai_hyperv_unlock_slomo_extended");
     n.Push("bonsai_synthesis_one_element");
+    n.Push("bonsai_elem_both_masters");
     n.Push("bonsai_artifact_synthesis");
     n.Push("bonsai_xp_hp_normalize");
     // NOTE: bonsai_upg_hyperv_* rarity CVars are also excluded here,

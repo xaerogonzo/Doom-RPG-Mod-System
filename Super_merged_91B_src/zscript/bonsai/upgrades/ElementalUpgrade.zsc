@@ -38,12 +38,12 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
   bool HasMasteryPrereq(TFLV_WeaponInfo info, string intermediate, string alternate) {
     return info.upgrades.Level(intermediate) >= 2
       && info.upgrades.Level(intermediate) > info.upgrades.Level(self.GetClassName())
-      && info.upgrades.Level(alternate) == 0;
+      && (bonsai_elem_both_masters || info.upgrades.Level(alternate) == 0);
   }
 
   // Upgrade trees, four entries each: basic, intermediate, mastery A, mastery B ("" = none).
   // A mastery needs its intermediate at level >= max(2, mastery level) and the two masteries
-  // exclude each other; the intermediate needs the basic at level >= max(2, its level).
+  // exclude each other (unless bonsai_elem_both_masters is on); the intermediate needs the basic at level >= max(2, its level).
   // Blood: SanguineShots -> VitalDrain -> Exsanguinate or Blood Pact.
   // These follow HasIntermediatePrereq / HasMasteryPrereq above and each element file.
 
@@ -63,7 +63,7 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
       uint li = bag.Level(DEATH_TREES[t*4+1]);
       uint la = bag.Level(DEATH_TREES[t*4+2]);
       uint lm = DEATH_TREES[t*4+3] == "" ? 0 : bag.Level(DEATH_TREES[t*4+3]);
-      if (la > 0 && lm > 0) ++bad;             // masteries exclude each other
+      if (la > 0 && lm > 0 && !bonsai_elem_both_masters) ++bad;  // masteries exclude each other (unless the setting allows both)
       uint master = max(la, lm);
       if (master > 0 && li < max(2, master)) ++bad;
       if (li > 0 && lb < max(2, li)) ++bad;
