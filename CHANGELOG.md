@@ -8,6 +8,7 @@ Third-party components (Gun Bonsai, Hyper-V, VUAS, Indestructible, Doom Points, 
 ## [Unreleased]
 
 ### Added
+- **Ricochet Shots have their own look and sound.** Each bounce sends a small yellow spark to the next enemy and ends in a burst of thin orange rays; a short metallic ping (three variants) plays with it. Made with the Doom Creator Toolkit (`assets/fx/gen_ricochet.py`, CC0). The spark is visual only and follows the existing "Ricochet hit particles" setting (Full). Also fixes a bug where a bounce could strike the enemy it had just left, on diagonal bounces.
 - **Explosive weapons are recognised.** Weapon type inference now counts damage a missile deals after it explodes (rocket splash) as an explosion instead of as a hitscan hit, so a rocket launcher is no longer misread as partly hitscan, and `IsExplosive` is available to upgrades.
 - **Piercing, Homing and Ricochet Shots reworked.**
   - **Piercing Shots** hurt each enemy once per shot (they used to hurt it on every tic they overlapped it), pass 1 + level enemies and then stop, and stop at the first boss. Each enemy already passed cuts the damage by the same share at every level (higher levels pass more enemies, they do not hit harder), and weapons whose shots explode (rockets, grenades) are no longer offered Piercing. New setting: extra enemies per level.

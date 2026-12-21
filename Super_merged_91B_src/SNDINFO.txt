@@ -240,3 +240,10 @@ dot/fizzle2 "sounds/rpg_dot_fizzle__h2.wav"
 dot/fizzle3 "sounds/rpg_dot_fizzle__h3.wav"
 dot/fizzle4 "sounds/rpg_dot_fizzle__h4.wav"
 $limit dot/fizzle 3
+
+// Ricochet Shots (assets/fx/gen_ricochet.py, made with the Doom Creator Toolkit, CC0): three short metallic pings for each bounce.
+$random bonsai/ricochet { bonsai/ricochet1 bonsai/ricochet2 bonsai/ricochet3 }
+bonsai/ricochet1 "sounds/rpg_ricochet__1.wav"
+bonsai/ricochet2 "sounds/rpg_ricochet__2.wav"
+bonsai/ricochet3 "sounds/rpg_ricochet__3.wav"
+$limit bonsai/ricochet 3

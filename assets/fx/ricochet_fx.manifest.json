@@ -1,0 +1,333 @@
+{
+  "archive_sha256": "bd2f033b087791e26933e0e4499c0e73c8e126ca06e96270b924f7185a59e87f",
+  "assets": [
+    {
+      "bytes": 148,
+      "path": "SNDINFO",
+      "provenance": "generated",
+      "sha256": "66effb2ff82b5a160e693682f2a30d1d231afa6f957e0025bcbae3af90e090ed",
+      "type": "definition"
+    },
+    {
+      "alias": "bonsai/ricochet1",
+      "bytes": 21212,
+      "id": "rcz1",
+      "kind": "composite",
+      "params": {
+        "duration": 0.24,
+        "gain": 0.9,
+        "layers": [
+          {
+            "kind": "transient",
+            "level": 0.9,
+            "offset": 0.0,
+            "params": {
+              "color": "blue",
+              "cutoff": 3200.0,
+              "decay": 0.007,
+              "duration": 0.005,
+              "pitch": 0.0,
+              "resonance": 0.8
+            }
+          },
+          {
+            "kind": "comb",
+            "level": 0.35,
+            "offset": 0.0,
+            "params": {
+              "color": "white",
+              "damping": 0.25,
+              "decay": 0.04,
+              "delay_ms": 1.3,
+              "excitation": "impulse",
+              "feedback": 0.5,
+              "mix": 1.0
+            }
+          },
+          {
+            "kind": "sweep",
+            "level": 0.42,
+            "offset": 0.0,
+            "params": {
+              "attack": 0.002,
+              "color": "white",
+              "curve": "exp",
+              "decay": 0.09,
+              "end_hz": 700.0,
+              "excitation": "tone",
+              "filter_end": 700.0,
+              "filter_start": 3300.0,
+              "start_hz": 3300.0
+            }
+          }
+        ],
+        "sample_rate": 44100
+      },
+      "path": "sounds/rcz1.wav",
+      "provenance": "procedural",
+      "replaces": null,
+      "reproducible": true,
+      "seed": 9400897248775395318,
+      "sha256": "7be5b187eba08c2d9762370fb55a63bbfcf33e399ab426ed8e486a0f80171a4c",
+      "type": "sound"
+    },
+    {
+      "alias": "bonsai/ricochet2",
+      "bytes": 21212,
+      "id": "rcz2",
+      "kind": "composite",
+      "params": {
+        "duration": 0.24,
+        "gain": 0.9,
+        "layers": [
+          {
+            "kind": "transient",
+            "level": 0.9,
+            "offset": 0.0,
+            "params": {
+              "color": "blue",
+              "cutoff": 3200.0,
+              "decay": 0.007,
+              "duration": 0.005,
+              "pitch": 0.0,
+              "resonance": 0.8
+            }
+          },
+          {
+            "kind": "comb",
+            "level": 0.3,
+            "offset": 0.0,
+            "params": {
+              "color": "white",
+              "damping": 0.25,
+              "decay": 0.04,
+              "delay_ms": 1.3,
+              "excitation": "impulse",
+              "feedback": 0.5,
+              "mix": 1.0
+            }
+          },
+          {
+            "kind": "sweep",
+            "level": 0.38,
+            "offset": 0.0,
+            "params": {
+              "attack": 0.002,
+              "color": "white",
+              "curve": "exp",
+              "decay": 0.07,
+              "end_hz": 1000.0,
+              "excitation": "tone",
+              "filter_end": 1000.0,
+              "filter_start": 3900.0,
+              "start_hz": 3900.0
+            }
+          }
+        ],
+        "sample_rate": 44100
+      },
+      "path": "sounds/rcz2.wav",
+      "provenance": "procedural",
+      "replaces": null,
+      "reproducible": true,
+      "seed": 18008971268790971758,
+      "sha256": "507420b5d1124df9182f53bb375605da7b42f91a70ba0dbd3779f4df7a967612",
+      "type": "sound"
+    },
+    {
+      "alias": "bonsai/ricochet3",
+      "bytes": 21212,
+      "id": "rcz3",
+      "kind": "composite",
+      "params": {
+        "duration": 0.24,
+        "gain": 0.9,
+        "layers": [
+          {
+            "kind": "transient",
+            "level": 0.9,
+            "offset": 0.0,
+            "params": {
+              "color": "blue",
+              "cutoff": 3200.0,
+              "decay": 0.007,
+              "duration": 0.005,
+              "pitch": 0.0,
+              "resonance": 0.8
+            }
+          },
+          {
+            "kind": "comb",
+            "level": 0.4,
+            "offset": 0.0,
+            "params": {
+              "color": "white",
+              "damping": 0.25,
+              "decay": 0.04,
+              "delay_ms": 1.3,
+              "excitation": "impulse",
+              "feedback": 0.5,
+              "mix": 1.0
+            }
+          },
+          {
+            "kind": "sweep",
+            "level": 0.46,
+            "offset": 0.0,
+            "params": {
+              "attack": 0.002,
+              "color": "white",
+              "curve": "exp",
+              "decay": 0.11,
+              "end_hz": 520.0,
+              "excitation": "tone",
+              "filter_end": 520.0,
+              "filter_start": 2900.0,
+              "start_hz": 2900.0
+            }
+          }
+        ],
+        "sample_rate": 44100
+      },
+      "path": "sounds/rcz3.wav",
+      "provenance": "procedural",
+      "replaces": null,
+      "reproducible": true,
+      "seed": 4411497055543124517,
+      "sha256": "da68b2f7d07441b64c268c9249f9b423981d0ef848abd4fc7479859d292006e4",
+      "type": "sound"
+    },
+    {
+      "bytes": 154,
+      "id": "RCIM",
+      "kind": "layers",
+      "offset": [
+        12,
+        12
+      ],
+      "path": "sprites/RCIMA0.png",
+      "provenance": "procedural",
+      "sha256": "51e4a64e95608b6c736d07453b1d2f470c182666494240186f7bfe2f3db52c7b",
+      "size": [
+        24,
+        24
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 196,
+      "id": "RCIM",
+      "kind": "layers",
+      "offset": [
+        12,
+        12
+      ],
+      "path": "sprites/RCIMB0.png",
+      "provenance": "procedural",
+      "sha256": "37f4f0c266a1ee17088125616bebaca51545ce01502cb423cae4c25ac18403c3",
+      "size": [
+        24,
+        24
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 170,
+      "id": "RCIM",
+      "kind": "layers",
+      "offset": [
+        12,
+        12
+      ],
+      "path": "sprites/RCIMC0.png",
+      "provenance": "procedural",
+      "sha256": "9790177702e06033a55fe0dc820e1306fe61769a903ae8adaddbabbe7071d3fc",
+      "size": [
+        24,
+        24
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 121,
+      "id": "RCIM",
+      "kind": "layers",
+      "offset": [
+        12,
+        12
+      ],
+      "path": "sprites/RCIMD0.png",
+      "provenance": "procedural",
+      "sha256": "e6c4ab70afe40721ae9955a6a123886a5140f3042adb5e5588f2239b25207664",
+      "size": [
+        24,
+        24
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 132,
+      "id": "RCSP",
+      "kind": "layers",
+      "offset": [
+        8,
+        8
+      ],
+      "path": "sprites/RCSPA0.png",
+      "provenance": "procedural",
+      "sha256": "e79ad71c3f0027611f830609ca7683f635691d736db3d17923a69a79dd1bccb7",
+      "size": [
+        16,
+        16
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 153,
+      "id": "RCSP",
+      "kind": "layers",
+      "offset": [
+        8,
+        8
+      ],
+      "path": "sprites/RCSPB0.png",
+      "provenance": "procedural",
+      "sha256": "326e29dec87176fdfea58379537147d79b78e2220d757db01354cf9cc37af19d",
+      "size": [
+        16,
+        16
+      ],
+      "type": "sprite"
+    },
+    {
+      "bytes": 131,
+      "id": "RCSP",
+      "kind": "layers",
+      "offset": [
+        8,
+        8
+      ],
+      "path": "sprites/RCSPC0.png",
+      "provenance": "procedural",
+      "sha256": "a572b49805780d898fd411de2ce7e2fdeb60ccb18ad9397c3a6416151072e5b6",
+      "size": [
+        16,
+        16
+      ],
+      "type": "sprite"
+    }
+  ],
+  "determinism": "byte-identical within a pinned Python/NumPy environment (see README)",
+  "environment": {
+    "implementation": "CPython",
+    "numpy": "2.4.4",
+    "python": "3.13.12"
+  },
+  "generator_version": 1,
+  "schema_version": 1,
+  "script_seed": 2051,
+  "script_sha256": "6376a682eb69243971f5d0be82f12d1ae5d73479234903894ee891161d98e091",
+  "tool": "doomcreator",
+  "tool_version": "0.1.0",
+  "warnings": []
+}

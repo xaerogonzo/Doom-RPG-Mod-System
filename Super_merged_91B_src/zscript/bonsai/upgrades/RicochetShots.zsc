@@ -151,7 +151,8 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
     // Start just outside the enemy that was hit, so the bounce does not strike it again.
     if (tracer) {
       double away = tracer.AngleTo(best);
-      double clear = tracer.radius + 2;
+      // Actors collide as squares, so clear the corner too (a diagonal bounce).
+      double clear = min(tracer.radius * 1.5 + 2, tracer.Distance2D(best) * 0.5);
       SetOrigin((tracer.pos.x + cos(away) * clear, tracer.pos.y + sin(away) * clear, pos.z), false);
     }
     angle = AngleTo(best);
@@ -174,14 +175,17 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
       0, 0,
       int(bestDist) + 32);
 
+    A_StartSound("bonsai/ricochet", CHAN_AUTO, 0, 0.7, ATTN_NORM);
+
     if (TFLV_Settings.vfx_for("bonsai_vfx_ricochet") == TFLV_VFX_FULL) {
-      // Short spark trail along the path (cheap: a handful of particles, no beam).
-      int steps = clamp(int(bestDist / 48.0), 2, 8);
-      Vector3 dir = (cos(angle) * cos(pitch), sin(angle) * cos(pitch), -sin(pitch));
-      for (int i = 1; i <= steps; ++i) {
-        Vector3 at = pos + dir * (bestDist * i / (steps + 1.0));
-        A_SpawnParticle(0xFFFFCC66, SPF_FULLBRIGHT, 6, 3, 0,
-          at.x - pos.x, at.y - pos.y, at.z - pos.z, 0, 0, 0, 0, 0, 0, 0.9, -1);
+      // A small yellow spark that flies to the next enemy and flashes there. One actor per bounce, no beam.
+      let spark = TFLV_Upgrade_RicochetShots_Spark(Spawn("TFLV_Upgrade_RicochetShots_Spark", pos));
+      if (spark) {
+        // Fly from here (just outside the enemy that was hit) to the middle of the next one.
+        Vector3 way = (best.pos.x - pos.x, best.pos.y - pos.y, best.pos.z + best.height * 0.5 - pos.z);
+        int steps = clamp(int(way.Length() / 40.0), 2, 8);
+        spark.life = steps;
+        spark.vel = way / steps;
       }
     }
 
@@ -207,6 +211,45 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
         if (next.chainHits >= 3)
           EventHandler.SendNetworkEvent("vuas_event:ricochet_chain");
       }
+    }
+  }
+}
+
+// =============================================================================
+// Visual only: the spark that flies along a bounce (sprites RCSP) and the flash where it lands (RCIM).
+// Made with the Doom Creator Toolkit, see assets/fx/gen_ricochet.py.
+// =============================================================================
+
+class TFLV_Upgrade_RicochetShots_Spark : Actor {
+  int life;
+
+  Default {
+    +NOBLOCKMAP;
+    +NOGRAVITY;
+    +NOINTERACTION;
+    +FORCEXYBILLBOARD;
+    RenderStyle "Add";
+    Scale 1.0;
+  }
+
+  States {
+    Spawn:
+      RCSP A 1 Bright StepSpark();
+      RCSP B 1 Bright StepSpark();
+      RCSP C 1 Bright StepSpark();
+      Loop;
+    Burst:
+      RCIM A 1 Bright A_SetScale(1.5);
+      RCIM B 2 Bright;
+      RCIM C 2 Bright;
+      RCIM D 3 Bright A_FadeOut(0.34);
+      Stop;
+  }
+
+  void StepSpark() {
+    if (--life <= 0) {
+      vel = (0, 0, 0);
+      SetStateLabel("Burst");
     }
   }
 }
