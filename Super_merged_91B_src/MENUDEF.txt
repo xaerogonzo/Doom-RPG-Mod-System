@@ -1200,6 +1200,12 @@ OptionMenu "GunBonsaiStatWeapon"
   TFLV_Tooltip "Spread is divided by this value each level above 1. Default 1.5: lv1=25, lv2=17, lv3=11, lv4=7. Higher = faster tightening per level. 1.0 = spread never reduces."
   Slider "Ricochet Shots - Bounce Multiplier",          "bonsai_stat_ricochet_bounces",     0.1, 2.0, 0.1, 1
   TFLV_Tooltip "Effective bounces = floor(level * this), minimum 1. Like Rapid Fire: at 0.5 you need level 2 for 1 bounce, level 4 for 2. Default 1.0 = one bounce per level."
+  Slider "Ricochet Shots - Cone Width (level 1)", "bonsai_stat_ricochet_cone", 20, 180, 5, 0
+  TFLV_Tooltip "Width in degrees of the arc a bounce may take. It points sideways from the hit, on the shooter's side of the enemy, never behind it. Default 70."
+  Slider "Ricochet Shots - Cone Growth (degrees/level)", "bonsai_stat_ricochet_cone_step", 0, 30, 5, 0
+  TFLV_Tooltip "Degrees added to the cone at each level above 1. Default 10."
+  Slider "Ricochet Shots - Cone Limit", "bonsai_stat_ricochet_cone_max", 20, 180, 5, 0
+  TFLV_Tooltip "Widest the cone gets. Default 120."
   StaticText "(HE Rounds, Aggressive Defence)", DARKGRAY
   StaticText ""
   Slider "HE Rounds - Damage (%/level)",             "bonsai_stat_explosive_damage", 0.0, 0.50, 0.01, 2
@@ -1229,8 +1235,12 @@ OptionMenu "GunBonsaiStatWeapon"
   TFLV_Tooltip "Base lock-on range in map units. Default 64. Also added per level."
   Slider "Homing - Terminal Turn Rate",              "bonsai_stat_homing_turn_rate", 0.25, 3.0, 0.25, 2
   TFLV_Tooltip "Multiplier on homing turn speed. Default 1.0 = level deg/tic."
+  Slider "Homing - Aim Cone (level 1)",             "bonsai_stat_homing_cone", 5, 45, 5, 0
+  TFLV_Tooltip "A homing shot locks onto the enemy closest to where it was aimed, if that is within this many degrees of its heading. Each level adds 5, up to 60. Nothing in the cone: it flies straight. Default 15."
   Slider "Piercing Shots - Damage Per Hit (%)",      "bonsai_stat_piercing_damage", 0.10, 0.90, 0.05, 2
-  TFLV_Tooltip "Fraction of base damage dealt per pierce hit. Stacks per level: damage = base * this^level. Default 0.60 = 60% per hit at level 1, 36% at level 2, etc. Lower = weaker but more pierces feel consistent."
+  TFLV_Tooltip "Share of damage kept for each enemy a shot has already passed, at level 1. Higher levels lose less (level 2 keeps 80%, level 3 keeps 87% at the default). The first enemy always takes full damage. Default 0.60."
+  Slider "Piercing Shots - Extra Enemies Per Level", "bonsai_stat_piercing_extra_hits", 0, 4, 1, 0
+  TFLV_Tooltip "A piercing shot passes 1 + level x this many enemies, hits each one once, then stops. Stops at the first boss. Default 1."
   Slider "Decoy Flares - Base Distraction Range",    "bonsai_stat_flare_base_range", 128, 2048, 128, 0
   TFLV_Tooltip "Range at lv1 within which your shots attract enemy seekers. Default 768 (~6m)."
   Slider "Decoy Flares - Range Decay/Level",         "bonsai_stat_flare_decay", 0.50, 0.99, 0.01, 2

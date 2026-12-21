@@ -73,20 +73,44 @@ class TFLV_Upgrade_FastShots : TFLV_Upgrade_BaseUpgrade {
   }
 }
 
+// Piercing Shots: the projectile passes through enemies but hurts each one only once.
+// It stops after (1 + level * bonsai_stat_piercing_extra_hits) enemies, loses damage
+// on each enemy it has already passed, and stops at the first boss. Per-enemy memory
+// lives on a small item attached to the projectile.
 class TFLV_Upgrade_PiercingShots : TFLV_Upgrade_BaseUpgrade {
+  // Share of damage kept for each enemy already passed. Level 1 uses
+  // bonsai_stat_piercing_damage; higher levels lose less (1 - (1 - base) / level).
+  static double Retain(uint lvl) {
+    double base = clamp(double(bonsai_stat_piercing_damage), 0.0, 1.0);
+    return 1.0 - (1.0 - base) / double(max(1, lvl));
+  }
+
+  static int MaxHits(uint lvl) {
+    return 1 + int(lvl) * max(0, bonsai_stat_piercing_extra_hits);
+  }
+
   override void OnProjectileCreated(Actor player, Actor shot) {
     shot.bRIPPER = true;
+    let aux = TFLV_Upgrade_PiercingShots_Aux(shot.GiveInventoryType("TFLV_Upgrade_PiercingShots_Aux"));
+    if (aux) {
+      aux.maxHits = MaxHits(level);
+      aux.retain = Retain(level);
+      aux.SetStateLabel("Watch");
+    }
   }
 
   override double ModifyDamageDealt(Actor pawn, Actor shot, Actor target, double damage, Name attacktype) {
-    if (shot && shot.bRIPPER && shot.bMISSILE) {
-      // Flat per-hit damage reduction, applied once per enemy passed through.
-      // Formula: damage * factor^level — higher levels reduce the penalty.
-      // Speed-independent: whether the projectile is fast or slow it deals
-      // the same fraction per hit, so weapon speed doesn't skew the upgrade.
-      return damage * (bonsai_stat_piercing_damage ** level);
-    }
-    return damage;
+    if (!shot || !shot.bRIPPER || !shot.bMISSILE) return damage;
+    let aux = TFLV_Upgrade_PiercingShots_Aux(shot.FindInventory("TFLV_Upgrade_PiercingShots_Aux"));
+    if (!aux) return damage;
+    // A ripper projectile re-hits whatever it overlaps every tic; only the first counts.
+    if (aux.hit.Find(target) != aux.hit.Size()) return 0;
+    // Past the limit (a fast shot can reach one more before it is removed).
+    if (aux.hit.Size() >= aux.maxHits) return 0;
+    double scaled = damage * (aux.retain ** aux.hit.Size());
+    aux.hit.Push(target);
+    if (aux.hit.Size() >= aux.maxHits || target.bBOSS) aux.finished = true;
+    return scaled;
   }
 
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
@@ -97,7 +121,30 @@ class TFLV_Upgrade_PiercingShots : TFLV_Upgrade_BaseUpgrade {
   }
 
   override void GetTooltipFields(Dictionary fields, uint level) {
-    fields.insert("damage-per-hit", AsPercent(bonsai_stat_piercing_damage ** level));
+    fields.insert("damage-per-hit", AsPercent(Retain(level)));
+    fields.insert("max-hits", ""..MaxHits(level));
+  }
+}
+
+class TFLV_Upgrade_PiercingShots_Aux : Inventory {
+  Array<Actor> hit;
+  int maxHits;
+  double retain;
+  bool finished;
+
+  States {
+    Watch:
+      TNT1 A 1 CheckStop();
+      LOOP;
+  }
+
+  void CheckStop() {
+    if (!owner) { Destroy(); return; }
+    if (finished) {
+      let shot = owner;
+      Destroy();
+      shot.ExplodeMissile();
+    }
   }
 }
 

@@ -2,10 +2,42 @@
 // #debug off;
 
 class TFLV_Upgrade_HomingShots : TFLV_Upgrade_BaseUpgrade {
+  // Degrees around the shot's heading in which a target can be locked.
+  static double LockCone(uint lvl) {
+    return min(60.0, double(bonsai_stat_homing_cone) + 5.0 * double(max(1, lvl) - 1));
+  }
+
+  // Picks the monster closest to where the shot is pointing (by angle, not by
+  // distance), once, at launch. Nothing inside the cone means no lock and the
+  // shot flies straight.
+  static Actor PickTarget(Actor shot, uint lvl) {
+    double range = double(bonsai_stat_homing_base_range) + lvl * double(bonsai_stat_homing_base_range);
+    double search = min(ceil(range / 128.0), 8) * 128;
+    double cone = LockCone(lvl);
+    Array<Actor> found;
+    TFLV_Util.MonstersInRadius(shot, search, found);
+    Actor best = null;
+    double bestErr = cone;
+    for (uint i = 0; i < found.size(); ++i) {
+      let m = found[i];
+      double yawErr = abs(Actor.deltaangle(shot.angle, shot.AngleTo(m)));
+      if (yawErr > cone) continue;
+      double pitchErr = abs(Actor.deltaangle(shot.pitch, shot.PitchTo(m, 0, m.height * 0.5)));
+      double err = max(yawErr, pitchErr);
+      if (err >= bestErr) continue;
+      if (!shot.CheckSight(m)) continue;
+      bestErr = err;
+      best = m;
+    }
+    return best;
+  }
+
   override void OnProjectileCreated(Actor player, Actor shot) {
     shot.bSEEKERMISSILE = true;
-    // shot.bSCREENSEEKER = true;
+    shot.tracer = PickTarget(shot, level);
+    if (!shot.tracer) return;
     let aux = TFLV_Upgrade_HomingShots_Aux(shot.GiveInventoryType("TFLV_Upgrade_HomingShots_Aux"));
+    if (!aux) return;
     aux.level = level;
     aux.SetStateLabel("Homing");
   }
@@ -20,6 +52,7 @@ class TFLV_Upgrade_HomingShots : TFLV_Upgrade_BaseUpgrade {
     fields.insert("lock-range", AsMeters(min(ceil((base + level*range_per_level)/128.0), 8)*128));
     fields.insert("homing-range", AsMeters(base+level*range_per_level));
     fields.insert("dps", string.format("%d", ceil(min(level, 90) * bonsai_stat_homing_turn_rate)*35/2));
+    fields.insert("cone", string.format("%.0f", LockCone(level)));
   }
 }
 
@@ -33,41 +66,25 @@ class TFLV_Upgrade_HomingShots_Aux : Inventory {
       LOOP;
   }
 
-  bool TerminalHoming() {
-    uint range = bonsai_stat_homing_base_range + level * bonsai_stat_homing_base_range;
-    return owner.tracer
-      && owner.CheckLOF(
-          0, // flags
-          range,
-          0, // minrange
-          0, 0, // angles
-          0, 0, // offset
-          AAPTR_TRACER);
-  }
-
+  // Steers toward the target chosen at launch once it is within homing range.
+  // A dead target or one that is out of sight ends the lock.
   void DoHoming() {
     if (!owner) {
       Destroy();
       return;
     }
-    uint range = bonsai_stat_homing_base_range + level * bonsai_stat_homing_base_range;
-    if (!TerminalHoming()) {
+    let t = owner.tracer;
+    if (!t || t.health <= 0) {
       owner.tracer = null;
-      let vel = owner.vel;
-      let angle = owner.angle;
-      owner.A_SeekerMissile(
-        0,
-        1,
-        SMF_LOOK | SMF_PRECISE | SMF_CURSPEED,
-        min(level*256, 256),
-        min(ceil(range/128.0), 8));
-      owner.vel = vel;
-      owner.angle = angle;
-    } else {
-      owner.A_SeekerMissile(
-        0,
-        ceil(min(level, 90) * bonsai_stat_homing_turn_rate),
-        SMF_PRECISE | SMF_CURSPEED);
+      Destroy();
+      return;
     }
+    double range = double(bonsai_stat_homing_base_range) + level * double(bonsai_stat_homing_base_range);
+    if (owner.Distance3D(t) > range) return;
+    if (!owner.CheckSight(t)) return;
+    owner.A_SeekerMissile(
+      0,
+      ceil(min(level, 90) * bonsai_stat_homing_turn_rate),
+      SMF_PRECISE | SMF_CURSPEED);
   }
 }

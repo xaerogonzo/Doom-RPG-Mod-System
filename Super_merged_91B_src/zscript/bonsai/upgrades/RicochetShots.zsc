@@ -15,10 +15,26 @@
 //   gradual rather than a hard cliff. Default step 1.5: 25 -> 17 -> 11 -> 7...
 //
 // Damage decay: bonsai_stat_ricochet_damage per bounce, multiplicative.
+//
+// Direction: a bounce leaves the front face of the enemy it hit, sideways from
+// the line of fire, never into the space behind that enemy. The accepted arc
+// starts at 90 degrees from the line of fire and extends half the cone width
+// toward the shooter. The cone widens with level (bonsai_stat_ricochet_cone,
+// +bonsai_stat_ricochet_cone_step per level, up to bonsai_stat_ricochet_cone_max).
+// A monster already hit in the chain is never chosen again. One chain per tic,
+// so a shotgun volley does not start one chain per pellet.
 // =============================================================================
 
 class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
+  int lastChainTic;
+
   override TFLV_Upgrade_UpgradePriority Priority() { return TFLV_Upgrade_PRI_EXPLOSIVE; }
+
+  // Full width of the cone of allowed bounce directions, in degrees.
+  static double ConeWidth(uint lvl) {
+    double w = double(bonsai_stat_ricochet_cone) + double(bonsai_stat_ricochet_cone_step) * double(max(1, lvl) - 1);
+    return clamp(w, 10.0, max(10.0, double(bonsai_stat_ricochet_cone_max)));
+  }
 
   // Effective bounce count at the current upgrade level.
   int EffectiveBounces() {
@@ -38,6 +54,8 @@ class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
     if (!shot || !target) return;
     if (!CheckPriority(shot)) return;
+    if (lastChainTic == gametic) return;
+    lastChainTic = gametic;
 
     let ricochet = TFLV_Upgrade_RicochetShots_Arc(
         pawn.Spawn("TFLV_Upgrade_RicochetShots_Arc", shot.pos));
@@ -49,6 +67,8 @@ class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
     ricochet.bounces  = EffectiveBounces();
     ricochet.spread   = EffectiveSpread();  // computed once from level, not bounces
     ricochet.range    = bonsai_stat_ricochet_range;
+    ricochet.cone     = ConeWidth(level);
+    ricochet.hitList.Push(target);
     ricochet.angle    = pawn.AngleTo(target);
     ricochet.pitch    = pawn.PitchTo(target);
   }
@@ -67,6 +87,7 @@ class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
     fields.insert("damage",  AsPercent(bonsai_stat_ricochet_damage ** b));
     fields.insert("range",   AsMeters(bonsai_stat_ricochet_range));
     fields.insert("spread",  string.format("%.0f", sp) .. "deg");
+    fields.insert("cone",    string.format("%.0f", ConeWidth(level)) .. "deg");
   }
 }
 
@@ -80,6 +101,8 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
   int    bounces;
   int    range;
   double spread;   // degrees
+  double cone;      // full width in degrees of the accepted bounce arc
+  Array<Actor> hitList; // monsters already hit in this chain
   int    chainHits; // total targets hit so far in this ricochet chain — computed from level in OnDamageDealt, not from bounces
 
   Default {
@@ -101,46 +124,70 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
     Array<Actor> candidates;
     TFLV_Util.MonstersInRadius(self, range, candidates);
 
+    // 'angle' is the direction the shot was travelling when it hit. A bounce has to
+    // leave sideways from that line, on the shooter's side of the enemy, within
+    // half the cone width.
+    double lo = 90.0;
+    double hi = 90.0 + cone * 0.5;
     Actor best      = null;
     double bestDist = range + 1;
     for (uint i = 0; i < candidates.size(); ++i) {
       let candidate = candidates[i];
-      if (candidate == tracer) continue;
       if (candidate.health <= 0) continue;
-      if (!CheckSight(candidate)) continue;
-
+      if (hitList.Find(candidate) != hitList.Size()) continue;
+      double off = abs(deltaangle(angle, tracer ? tracer.AngleTo(candidate) : AngleTo(candidate)));
+      if (off < lo || off > hi) continue;
       double dist = Distance3D(candidate);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best     = candidate;
-      }
+      if (dist >= bestDist) continue;
+      if (!CheckSight(candidate)) continue;
+      bestDist = dist;
+      best     = candidate;
     }
 
     if (!best) return;
 
-    // Apply spread — value was computed from upgrade level in OnDamageDealt
-    // and stored here, so it stays consistent across the whole bounce chain.
-    A_Face(best, 0, 180);
+    // Aim at the middle of the target, then apply spread (computed once from the
+    // upgrade level and kept for the whole chain).
+    // Start just outside the enemy that was hit, so the bounce does not strike it again.
+    if (tracer) {
+      double away = tracer.AngleTo(best);
+      double clear = tracer.radius + 2;
+      SetOrigin((tracer.pos.x + cos(away) * clear, tracer.pos.y + sin(away) * clear, pos.z), false);
+    }
+    angle = AngleTo(best);
+    double flat = Distance2D(best);
+    pitch = -VectorAngle(flat, (best.pos.z + best.height * 0.5) - pos.z);
     if (spread > 0.0)
     {
       angle += FRandom[TFLV_Upgrade_RNG_Ricochet](-spread, spread);
       pitch += FRandom[TFLV_Upgrade_RNG_Ricochet](-spread * 0.5, spread * 0.5);
     }
 
-    bool particles = TFLV_Settings.vfx_for("bonsai_vfx_ricochet") == TFLV_VFX_FULL;
+    // The bounce itself: a normal bullet attack, so it stops at the first thing it
+    // hits and raises the same damage events as any other shot.
     A_CustomRailgun(
       damage, 0,
-      particles ? "cyan" : "",
-      particles ? "white" : "",
-      RGF_FULLBRIGHT,
+      "", "",
+      RGF_SILENT | RGF_NOPIERCING,
       0, 0,
       "TFLV_Upgrade_RicochetShots_Puff",
       0, 0,
-      int(bestDist));
+      int(bestDist) + 32);
+
+    if (TFLV_Settings.vfx_for("bonsai_vfx_ricochet") == TFLV_VFX_FULL) {
+      // Short spark trail along the path (cheap: a handful of particles, no beam).
+      int steps = clamp(int(bestDist / 48.0), 2, 8);
+      Vector3 dir = (cos(angle) * cos(pitch), sin(angle) * cos(pitch), -sin(pitch));
+      for (int i = 1; i <= steps; ++i) {
+        Vector3 at = pos + dir * (bestDist * i / (steps + 1.0));
+        A_SpawnParticle(0xFFFFCC66, SPF_FULLBRIGHT, 6, 3, 0,
+          at.x - pos.x, at.y - pos.y, at.z - pos.z, 0, 0, 0, 0, 0, 0, 0.9, -1);
+      }
+    }
 
     if (bounces > 1) {
       let next = TFLV_Upgrade_RicochetShots_Arc(
-          Spawn("TFLV_Upgrade_RicochetShots_Arc", best.pos));
+          Spawn("TFLV_Upgrade_RicochetShots_Arc", best.pos + (0, 0, best.height * 0.5)));
       if (next) {
         next.weaponspecial = weaponspecial;
         next.target   = target;
@@ -149,6 +196,10 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
         next.bounces  = bounces - 1;
         next.spread   = spread;
         next.range    = range;
+        next.cone     = cone;
+        next.hitList.Copy(hitList);
+        next.hitList.Push(best);
+        // The line of fire into the next enemy is this bounce's direction.
         next.angle    = angle;
         next.pitch    = pitch;
         next.chainHits = chainHits + 1;

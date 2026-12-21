@@ -279,9 +279,14 @@ server int   bonsai_stat_ricochet_range       = 512;  // max range per bounce in
 server float bonsai_stat_ricochet_spread      = 25.0; // base spread in degrees at level 1
 server float bonsai_stat_ricochet_spread_step = 1.5;  // divisor applied per level above 1 (1.5 = 25->17->11->7...)
 server float bonsai_stat_ricochet_bounces     = 1.0;  // bounce multiplier: floor(level * this), min 1
+server float bonsai_stat_ricochet_cone        = 70.0; // width of the bounce cone in degrees at level 1 (it points sideways from the hit, on the shooter's side)
+server float bonsai_stat_ricochet_cone_step   = 10.0; // degrees added per level above 1
+server float bonsai_stat_ricochet_cone_max    = 120.0; // widest the cone gets
 
 // Piercing Shots - damage fraction per hit (lower = less damage each pass)
-server float bonsai_stat_piercing_damage = 0.60;  // 60% damage per pierce hit at level 1
+server float bonsai_stat_piercing_damage = 0.60;  // damage kept per enemy already passed, at level 1 (higher levels keep more)
+server int   bonsai_stat_piercing_extra_hits = 1;     // enemies a shot passes = 1 + level * this
+server float bonsai_stat_homing_cone = 15.0;        // degrees around the aim a homing shot may lock onto, at level 1 (+5 per level, up to 60)
 
 // Overdrive - kill streak damage charge upgrade
 server float bonsai_stat_overdrive_damage  = 0.08; // damage multiplier added per charge stack (+8% default)
