@@ -341,7 +341,7 @@ class TFLV_Debug : Object play {
       // Test helper: set the health of test target number arg to argv[2], so a shot can kill it.
       let it = ThinkerIterator.Create("Actor");
       Actor a;
-      while (a = Actor(it.Next())) if (a.tid == 9100 + arg && a.health > 0) { a.health = argv[2].ToInt(); a.starthealth = a.health; }
+      while (a = Actor(it.Next())) if (a.tid == 9100 + arg && a.health > 0) { a.health = argv[2].ToInt(); a.starthealth = argv.size() >= 4 ? argv[3].ToInt() : a.health; }
     } else if (argv[1] == "od-dump") {
       // Test helper: Overdrive charge on the weapon in hand (-1 = no Overdrive on it).
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
@@ -352,6 +352,27 @@ class TFLV_Debug : Object play {
         if (od) { c = od.Charge(); m = od.GetMaxStacks(); }
       }
       console.printf("BONSAI od%s charge=%d max=%d", argv.size() >= 3 ? argv[2] : "", c, m);
+    } else if (argv[1] == "vp-set") {
+      // Test helper: set the player's health to arg and (argv[2]) armour amount.
+      let pawn = players[player].mo;
+      if (pawn) {
+        pawn.health = arg;
+        players[player].health = arg;
+        let ar = BasicArmor(pawn.FindInventory("BasicArmor"));
+        int want = argv.size() >= 3 ? argv[2].ToInt() : 0;
+        if (ar) ar.Amount = want;
+        else if (want > 0) TFLV_VitalPool.Shield(pawn, want, 999);
+      }
+    } else if (argv[1] == "vp-heal" || argv[1] == "vp-shield") {
+      // Test helper: restore arg to the main pool (vp-heal) or add arg of shield capped at argv[2] (vp-shield); prints what happened.
+      let pawn = players[player].mo;
+      if (pawn) {
+        int got = argv[1] == "vp-heal" ? TFLV_VitalPool.Restore(pawn, arg) : TFLV_VitalPool.Shield(pawn, arg, argv.size() >= 3 ? argv[2].ToInt() : 999);
+        let ar = BasicArmor(pawn.FindInventory("BasicArmor"));
+        int mn, mx;
+        [mn, mx] = TFLV_VitalPool.MainPool(pawn);
+        console.printf("BONSAI %s got=%d health=%d armour=%d clothing=%d pool=%d/%d", argv[1], got, pawn.health, ar ? ar.Amount : 0, TFLV_VitalPool.IsClothingPlayer(pawn) ? 1 : 0, mn, mx);
+      }
     } else if (argv[1] == "tg-clear") {
       let it = ThinkerIterator.Create("Actor");
       Actor a;

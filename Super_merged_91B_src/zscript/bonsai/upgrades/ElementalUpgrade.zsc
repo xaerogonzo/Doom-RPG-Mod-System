@@ -44,7 +44,7 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
   // Upgrade trees, four entries each: basic, intermediate, mastery A, mastery B ("" = none).
   // A mastery needs its intermediate at level >= max(2, mastery level) and the two masteries
   // exclude each other; the intermediate needs the basic at level >= max(2, its level).
-  // Blood has no second-tier mastery split: SanguineShots -> VitalDrain -> Exsanguinate.
+  // Blood: SanguineShots -> VitalDrain -> Exsanguinate or Blood Pact.
   // These follow HasIntermediatePrereq / HasMasteryPrereq above and each element file.
 
   // Number of prerequisite rules (above, plus the Elemental Synthesis requirement) that the levels in
@@ -55,7 +55,7 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
     "TFLV_Upgrade_PoisonShots",          "TFLV_Upgrade_Weakness",          "TFLV_Upgrade_Putrefaction",   "TFLV_Upgrade_Hallucinogens",
     "TFLV_Upgrade_CorrosiveShots",       "TFLV_Upgrade_ConcentratedAcid",  "TFLV_Upgrade_AcidSpray",      "TFLV_Upgrade_Embrittlement",
     "TFLV_Upgrade_ShockingInscription",  "TFLV_Upgrade_Thunderbolt",       "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification",
-    "TFLV_Upgrade_SanguineShots",        "TFLV_Upgrade_VitalDrain",        "TFLV_Upgrade_Exsanguinate",   ""
+    "TFLV_Upgrade_SanguineShots",        "TFLV_Upgrade_VitalDrain",        "TFLV_Upgrade_Exsanguinate",   "TFLV_Upgrade_BloodPact"
   };
     int bad = 0;
     for (uint t = 0; t < 5; ++t) {
@@ -150,7 +150,7 @@ class TFLV_Upgrade_ElementalUpgrade : TFLV_Upgrade_BaseUpgrade {
         && (upgrades.Level("TFLV_Upgrade_ChainLightning") + upgrades.Level("TFLV_Upgrade_Revivification")) == 0)
       return TFLV_Upgrade_ELEM_LIGHTNING;
     if (upgrades.Level("TFLV_Upgrade_SanguineShots") > 0
-        && upgrades.Level("TFLV_Upgrade_Exsanguinate") == 0)
+        && (upgrades.Level("TFLV_Upgrade_Exsanguinate") + upgrades.Level("TFLV_Upgrade_BloodPact")) == 0)
       return TFLV_Upgrade_ELEM_BLOOD;
     return TFLV_Upgrade_ELEM_NULL;
   }

@@ -1580,10 +1580,21 @@ OptionMenu "GunBonsaiStatBlood"
 
   Slider "  Burst Heal (% of spawn HP x level)", "bonsai_stat_blood_burst_ratio", 0.001, 0.10, 0.001, 3
   TFLV_Tooltip "On kill of a blood-cursed enemy: heal = spawn_health * this * level. Default 0.02 (2% of spawn HP per level)."
+  Slider "  Burst Heal Cap (% of your max x level)", "bonsai_stat_blood_burst_cap", 0.01, 0.50, 0.01, 2
+  TFLV_Tooltip "Exsanguinate never heals more than this share of your own maximum health (or La Tailor Girl outfit), per level. Default 0.10 (10%/level)."
+
+  StaticText ""
+  StaticText "Blood Pact (Master, instead of Exsanguinate)", RED
+  StaticText ""
+
+  Slider "  Excess Lifesteal to Armour", "bonsai_stat_blood_pact_ratio", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "Share of lifesteal that does not fit in your health that becomes armour. Default 0.5."
+  Slider "  Armour Cap (per level)", "bonsai_stat_blood_pact_cap", 5, 100, 5, 0
+  TFLV_Tooltip "Blood Pact never raises your armour above this times its level. Default 25 per level."
 
   StaticText ""
   StaticText "Reset", CYAN
-  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio"
+  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio; resetcvar bonsai_stat_blood_burst_cap; resetcvar bonsai_stat_blood_pact_ratio; resetcvar bonsai_stat_blood_pact_cap; resetcvar bonsai_stat_blood_tick_cap"
 }
 
 // =============================================================================

@@ -82,6 +82,7 @@ version "2.5"
 #include "zscript/bonsai/upgrades/Acid.zsc"
 #include "zscript/bonsai/upgrades/Beam.zsc"
 #include "zscript/bonsai/upgrades/Lightning.zsc"
+#include "zscript/bonsai/VitalPool.zsc"
 #include "zscript/bonsai/upgrades/Blood.zsc"
 #include "zscript/bonsai/upgrades/ElementalSynthesis.zsc"
 

@@ -1,0 +1,94 @@
+// #namespace TFLV::Upgrade;
+// #debug off
+
+// =============================================================================
+// Vital pool: where "heal the player" and "give the player armour" actually go.
+//
+// Normal Doom: healing raises health, armour is armour.
+//
+// Some mods change what health and armour mean. This class is the one place that
+// knows about them, so upgrades (the blood tree) just say "restore this much" and
+// ask how much of it fitted. Add a mod by adding a branch to MainPool/Restore/Shield.
+//
+//   La Tailor Girl: the outfit (BasicArmor) is the main health pool, real health
+//     only matters once the outfit is gone. So healing repairs the outfit, up to
+//     the outfit's own maximum; when the outfit is gone (or the player picked a
+//     no-repair / no-outfit challenge) it heals real health. A "shield" has no
+//     armour equivalent there, so it goes to real health as a reserve.
+// =============================================================================
+
+class TFLV_VitalPool play {
+  // Is this a La Tailor Girl player? Checked by name up the class chain, so nothing here needs the mod loaded.
+  static bool IsClothingPlayer(PlayerPawn p) {
+    if (!p) return false;
+    class<Object> k = p.GetClass();
+    while (k) {
+      if (k.GetClassName() == "LtgPlayer") return true;
+      k = k.GetParentClass();
+    }
+    return false;
+  }
+
+  // Does the player hold an item of another mod's class (looked up by name at run time; false if that mod is not loaded)?
+  static bool HasItem(PlayerPawn p, string cls) {
+    class<Inventory> c = cls;
+    return c && p.FindInventory(c);
+  }
+
+  // The outfit, if this player's main pool is an outfit that can currently be repaired.
+  static BasicArmor RepairableOutfit(PlayerPawn p) {
+    if (!IsClothingPlayer(p)) return null;
+    // Player-chosen challenges: no repairs, no outfit at all.
+    if (HasItem(p, "NoFixToken") || HasItem(p, "NudistToken") || HasItem(p, "KamuiWeapon")) return null;
+    let a = BasicArmor(p.FindInventory("BasicArmor"));
+    if (!a || a.Amount <= 0) return null;
+    return a;
+  }
+
+  // (current, max) of the main pool.
+  static int, int MainPool(PlayerPawn p) {
+    let outfit = RepairableOutfit(p);
+    if (outfit) return outfit.Amount, max(outfit.MaxAmount, outfit.Amount);
+    return p.health, p.GetMaxHealth(true);
+  }
+
+  // Restore up to 'amount' to the main pool. Returns how much it took.
+  static int Restore(PlayerPawn p, int amount) {
+    if (!p || amount <= 0) return 0;
+    let outfit = RepairableOutfit(p);
+    if (outfit) {
+      int add = clamp(outfit.MaxAmount - outfit.Amount, 0, amount);
+      outfit.Amount += add;
+      return add;
+    }
+    int before = p.health;
+    p.GiveBody(amount);
+    return max(0, p.health - before);
+  }
+
+  // Add up to 'amount' of temporary protection, never past 'cap' in total. Returns how much it added.
+  static int Shield(PlayerPawn p, int amount, int cap) {
+    if (!p || amount <= 0 || cap <= 0) return 0;
+    if (IsClothingPlayer(p)) {
+      // No armour layer to add to: the reserve is real health.
+      int before = p.health;
+      p.GiveBody(min(amount, max(0, cap)));
+      return max(0, p.health - before);
+    }
+    let a = BasicArmor(p.FindInventory("BasicArmor"));
+    if (a && a.Amount > 0) {
+      int add = clamp(cap - a.Amount, 0, amount);
+      a.Amount += add;
+      return add;
+    }
+    let ab = BasicArmorBonus(Actor.Spawn("BasicArmorBonus", p.pos, NO_REPLACE));
+    if (!ab) return 0;
+    int give = min(amount, cap);
+    ab.SaveAmount = give;
+    ab.MaxSaveAmount = cap;
+    ab.SavePercent = 1.0 / 3.0;
+    if (ab.CallTryPickup(p)) return give;
+    ab.Destroy();
+    return 0;
+  }
+}

@@ -94,6 +94,7 @@ register
   TFLV_Upgrade_SanguineShots
   TFLV_Upgrade_VitalDrain
   TFLV_Upgrade_Exsanguinate
+  TFLV_Upgrade_BloodPact
   # elemental synthesis dual-element upgrades
   TFLV_Upgrade_ElementalBeam
   TFLV_Upgrade_ElementalBlast

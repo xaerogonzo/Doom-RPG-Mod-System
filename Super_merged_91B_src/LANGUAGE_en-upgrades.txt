@@ -174,7 +174,10 @@ TFLV_Upgrade_VitalDrain_Desc = "Improves lifesteal and restores armour while the
 TFLV_Upgrade_VitalDrain_TT = "Lifesteal ratio @heal-bonus. While the target is below 50% HP, each tick also restores 1 armour.";
 TFLV_Upgrade_Exsanguinate_Name = "\c[RED]Exsanguinate";
 TFLV_Upgrade_Exsanguinate_Desc = "Killing a bleeding enemy triggers a burst heal based on their total health.";
-TFLV_Upgrade_Exsanguinate_TT = "On kill, heals you for @burst of the target's maximum health. Only triggers if the target had blood stacks when they died.";
+TFLV_Upgrade_Exsanguinate_TT = "On kill, heals you for @burst of the target's maximum health per level, but never more than @burstcap of your own maximum. Only triggers if the target had blood stacks. Works with mods that change health and armour (La Tailor Girl: repairs your outfit). Exclusive with Blood Pact.";
+TFLV_Upgrade_BloodPact_Name = "\c[RED]Blood Pact";
+TFLV_Upgrade_BloodPact_Desc = "Lifesteal you have no room for becomes armour.";
+TFLV_Upgrade_BloodPact_TT = "When blood lifesteal would heal you past full, @ratio of the excess becomes armour instead, up to @armour. Works with mods that change health and armour (La Tailor Girl: the excess goes to real health). Exclusive with Exsanguinate.";
 
 TFLV_Upgrade_Overdrive_Name = "Overdrive";
 TFLV_Upgrade_Overdrive_Desc = "Kill streaks charge this weapon for bonus damage.";

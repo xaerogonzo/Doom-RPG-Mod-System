@@ -11,12 +11,15 @@
 // Improves the lifesteal ratio. While the target is below 50% HP, each
 // tick also restores a small amount of armour.
 //
-// MASTER: EXSANGUINATE
-// When a blood-cursed enemy dies, a blood burst heals the player based on
-// the enemy's spawn health — the deathblow reward the DoT can't earn alone.
+// MASTER (one of two, mutually exclusive):
+//   EXSANGUINATE: when a blood-cursed enemy dies, a blood burst heals the
+//     player based on the enemy's spawn health, capped by the player's own
+//     maximum so a boss kill is not a free full heal.
+//   BLOOD PACT: lifesteal that would be wasted (the main pool is full) turns
+//     into temporary armour instead, up to a cap.
 //
-// Unlike other elements (2 mutually exclusive masters), blood uses a single
-// linear chain: Apprentice → Journeyman → Master.
+// All healing goes through TFLV_VitalPool, which knows how mods that change
+// health and armour (La Tailor Girl's outfit) work.
 // #namespace TFLV::Upgrade;
 // #debug off
 
@@ -66,17 +69,41 @@ class TFLV_Upgrade_Exsanguinate : TFLV_Upgrade_ElementalUpgrade {
 
     // Heal based on enemy's spawn health — rewarding the kill the DoT couldn't finish.
     int burstHeal = int(target.SpawnHealth() * bonsai_stat_blood_burst_ratio * level);
-    if (burstHeal <= 0) return;
-    player.GiveBody(burstHeal);
+    // Never more than a share of what the player can hold, so a boss kill is not a free full heal,
+    // and always at least 1 so small enemies are not nothing.
+    int mainNow, mainMax;
+    [mainNow, mainMax] = TFLV_VitalPool.MainPool(player);
+    burstHeal = clamp(burstHeal, 1, max(1, int(mainMax * bonsai_stat_blood_burst_cap * level)));
+    if (TFLV_VitalPool.Restore(player, burstHeal) <= 0) return;
     TFLV_Upgrade_Dot.ElementCue(target, player, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/exsanguinate", 20);
   }
 
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
-    return HasIntermediatePrereq(info, "TFLV_Upgrade_VitalDrain");
+    return HasMasteryPrereq(info, "TFLV_Upgrade_VitalDrain", "TFLV_Upgrade_BloodPact");
   }
 
   override void GetTooltipFields(Dictionary fields, uint level) {
     fields.insert("burst", string.format("%.0f%%", bonsai_stat_blood_burst_ratio * level * 100.0));
+    fields.insert("burstcap", string.format("%.0f%%", bonsai_stat_blood_burst_cap * level * 100.0));
+  }
+}
+
+// Master (alternative to Exsanguinate): lifesteal the main pool has no room for becomes armour.
+class TFLV_Upgrade_BloodPact : TFLV_Upgrade_DotModifier {
+  override TFLV_Upgrade_UpgradeElement Element() { return TFLV_Upgrade_ELEM_BLOOD; }
+  override string DotType() { return "TFLV_Upgrade_BloodDot"; }
+
+  override void ModifyDot(Actor player, Actor shot, Actor target, int damage, TFLV_Upgrade_Dot dot_item) {
+    TFLV_Upgrade_BloodDot(dot_item).bloodPact = level;
+  }
+
+  override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
+    return HasMasteryPrereq(info, "TFLV_Upgrade_VitalDrain", "TFLV_Upgrade_Exsanguinate");
+  }
+
+  override void GetTooltipFields(Dictionary fields, uint level) {
+    fields.insert("ratio", string.format("%.0f%%", bonsai_stat_blood_pact_ratio * 100.0));
+    fields.insert("armour", string.format("%.0f", bonsai_stat_blood_pact_cap * level));
   }
 }
 
@@ -86,6 +113,7 @@ class TFLV_Upgrade_Exsanguinate : TFLV_Upgrade_ElementalUpgrade {
 class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
   uint level;
   uint vitalDrain; // level of VitalDrain modifier on this dot (0 = not active)
+  uint bloodPact;  // level of Blood Pact on this dot (0 = not active)
 
   Default {
     DamageType "Blood";
@@ -138,17 +166,22 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
           healRatio += bonsai_stat_blood_vitaldrain_bonus * vitalDrain;
 
         int healAmt = max(1, int(dealt * healRatio));
-        plr.GiveBody(healAmt);
+        int took = TFLV_VitalPool.Restore(plr, healAmt);
+        // Blood Pact: what the main pool could not take becomes armour.
+        if (bloodPact > 0 && took < healAmt) {
+          int pact = TFLV_VitalPool.Shield(plr, int((healAmt - took) * bonsai_stat_blood_pact_ratio),
+                                           int(bonsai_stat_blood_pact_cap * bloodPact));
+          if (pact > 0) ElementCue(plr, plr, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/vitaldrain", 40);
+        }
 
         // VitalDrain: while target is below 50% HP, also trickle-restore armour.
         if (vitalDrain > 0) {
           double hpFrac = double(owner.health) / max(1, owner.SpawnHealth());
           if (hpFrac <= 0.5) {
-            let ab = BasicArmorBonus(Actor.Spawn("BasicArmorBonus", plr.pos, NO_REPLACE));
-            if (ab) {
-              if (ab.CallTryPickup(plr)) ElementCue(plr, plr, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/vitaldrain", 40);
-              else ab.Destroy();
-            }
+            // Doom: one point of armour. La Tailor Girl: one point of outfit repair.
+            int got = TFLV_VitalPool.IsClothingPlayer(plr) ? TFLV_VitalPool.Restore(plr, 1)
+                                                           : TFLV_VitalPool.Shield(plr, 1, 200);
+            if (got > 0) ElementCue(plr, plr, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/vitaldrain", 40);
           }
         }
       }
@@ -161,5 +194,6 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
     if (!src) return;
     self.level      = max(self.level,      src.level);
     self.vitalDrain = max(self.vitalDrain, src.vitalDrain);
+    self.bloodPact  = max(self.bloodPact,  src.bloodPact);
   }
 }
