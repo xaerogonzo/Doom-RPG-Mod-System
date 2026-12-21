@@ -21,7 +21,8 @@
 // starts at 90 degrees from the line of fire and extends half the cone width
 // toward the shooter. The cone widens with level (bonsai_stat_ricochet_cone,
 // +bonsai_stat_ricochet_cone_step per level, up to bonsai_stat_ricochet_cone_max).
-// A monster already hit in the chain is never chosen again.
+// A bounce prefers an enemy the chain has not hit yet, and falls back to one it
+// already hit (never the one it just left), so crowded fights keep bouncing.
 //
 // Volleys: everything that hits in the same tic (all the pellets of a shotgun) is
 // pooled. The pool is bonsai_stat_ricochet_damage of the total damage dealt, split
@@ -207,24 +208,32 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
     // half the cone width.
     double lo = 90.0;
     double hi = 90.0 + cone * 0.5;
+    // Prefer an enemy this chain has not hit yet; if there is none, an enemy that was
+    // already hit may be hit again (never the one the bounce just left).
     Actor best      = null;
     double bestDist = range + 1;
+    Actor again     = null;
+    double againDist = range + 1;
     for (uint i = 0; i < candidates.size(); ++i) {
       let candidate = candidates[i];
       if (candidate.health <= 0) continue;
-      if (hitList.Find(candidate) != hitList.Size()) continue;
-      if (volley && volley.claimed.Find(candidate) != volley.claimed.Size()) continue;
+      if (candidate == tracer) continue;
+      bool seen = hitList.Find(candidate) != hitList.Size();
+      if (!seen && volley && volley.claimed.Find(candidate) != volley.claimed.Size()) continue;
       double off = abs(deltaangle(angle, tracer ? tracer.AngleTo(candidate) : AngleTo(candidate)));
       if (off < lo || off > hi) continue;
       double dist = Distance3D(candidate);
-      if (dist >= bestDist) continue;
+      if (seen) {
+        if (dist >= againDist) continue;
+      } else if (dist >= bestDist) continue;
       if (!CheckSight(candidate)) continue;
-      bestDist = dist;
-      best     = candidate;
+      if (seen) { againDist = dist; again = candidate; }
+      else      { bestDist  = dist; best  = candidate; }
     }
+    if (!best && again) { best = again; bestDist = againDist; }
 
     if (!best) return;
-    if (volley) volley.claimed.Push(best);
+    if (volley && hitList.Find(best) == hitList.Size()) volley.claimed.Push(best);
 
     // Aim at the middle of the target, then apply spread (computed once from the
     // upgrade level and kept for the whole chain).
