@@ -886,7 +886,7 @@ class TFLV_Profiles play
     v.Push(1200); v.Push(0); v.Push(7); // base_level_cost, xp_curve=Custom Power, gun_levels_per_player
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(5); // bonsai_stat_overdrive_max_stacks
+    v.Push(10); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(0); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold
@@ -914,7 +914,7 @@ class TFLV_Profiles play
     v.Push(1200); v.Push(0); v.Push(7); // base_level_cost, xp_curve=Custom Power, gun_levels_per_player
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(5); // bonsai_stat_overdrive_max_stacks
+    v.Push(10); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(1); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold
@@ -942,7 +942,7 @@ class TFLV_Profiles play
     v.Push(1200); v.Push(0); v.Push(7); // base_level_cost, xp_curve=Custom Power, gun_levels_per_player
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(4); // bonsai_stat_overdrive_max_stacks
+    v.Push(8); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(1); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold
@@ -970,7 +970,7 @@ class TFLV_Profiles play
     v.Push(1200); v.Push(0); v.Push(7); // base_level_cost, xp_curve=Custom Power, gun_levels_per_player
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(3); // bonsai_stat_overdrive_max_stacks
+    v.Push(6); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(2); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold
@@ -998,7 +998,7 @@ class TFLV_Profiles play
     v.Push(1500); v.Push(1); v.Push(7); // base_level_cost=1500 (about 15 imps per level with HP-scaled XP), xp_curve=Custom Exp (base 1.5)
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(5); // bonsai_stat_overdrive_max_stacks
+    v.Push(10); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(2); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold
@@ -1026,7 +1026,7 @@ class TFLV_Profiles play
     v.Push(3000); v.Push(1); v.Push(7); // Hard: base_level_cost=3000 (about 30 imps per level with HP-scaled XP), xp_curve=Custom Exp (base 1.5)
     v.Push(4); v.Push(4);               // upgrade_choices_per_gun_level, _per_player_level
     v.Push(1); v.Push(0); v.Push(3); v.Push(10);  // hybrid: component_a, component_b, transition_start, _end
-    v.Push(5); // bonsai_stat_overdrive_max_stacks
+    v.Push(10); // bonsai_stat_overdrive_max_stacks
     DefaultPoolInts(v);
     v.Push(2); v.Push(0); v.Push(1); // death penalty: levels_lost, min_level, lose_upgrades
     // Rare artifact: enabled, elite drops enabled, map_cap, secret odds (1 in N), elite health threshold

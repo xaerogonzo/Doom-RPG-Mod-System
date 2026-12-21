@@ -178,4 +178,4 @@ TFLV_Upgrade_Exsanguinate_TT = "On kill, heals you for @burst of the target's ma
 
 TFLV_Upgrade_Overdrive_Name = "Overdrive";
 TFLV_Upgrade_Overdrive_Desc = "Kill streaks charge this weapon for bonus damage.";
-TFLV_Upgrade_Overdrive_TT = "Each kill within @window of the last adds 1 charge (max @maxstacks). While charged, this weapon deals @perdmg more damage per charge. At max charge: @damage. Charges expire if you stop killing. Works best on weapons you stay committed to.";
+TFLV_Upgrade_Overdrive_TT = "Each kill adds 1 charge (max @maxstacks) to this weapon. While charged, this weapon deals @perdmg more damage per charge; at max charge: @damage. Charge holds for @window after a kill, then fades one charge every @decay. The charge stays on the weapon if you switch away and back. Works best on weapons you stay committed to.";

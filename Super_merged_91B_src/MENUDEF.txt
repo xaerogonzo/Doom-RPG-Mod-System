@@ -1165,11 +1165,13 @@ OptionMenu "GunBonsaiStatWeapon"
   Slider "Rapid Fire (speed multiplier)", "bonsai_stat_rapid_fire", 0.0, 3.0, 0.5, 2
   TFLV_Tooltip "Scales Rapid Fire's effective level (integer-truncated). Steps of 0.5 are the smallest meaningful increment — e.g. at upgrade level 2, stat 0.5 gives effective level 1 (1.5x), stat 1.0 gives effective level 2 (2x). Values between steps have no additional effect. Default 1.0."
   Slider "Overdrive - Damage Per Stack (%)",   "bonsai_stat_overdrive_damage",     0.01, 0.30, 0.01, 2
-  TFLV_Tooltip "Damage multiplier added per charge stack. Default 0.08 = +8% per stack. At max stacks (level 3 default 5): +40% total."
-  Slider "Overdrive - Streak Window (secs)",   "bonsai_stat_overdrive_window",     0.5,  8.0,  0.5,  1
-  TFLV_Tooltip "Seconds between kills before the streak resets. Syncs with Doom Points streak window if Doom Points is active. Default 3.0."
-  Slider "Overdrive - Max Stacks",             "bonsai_stat_overdrive_max_stacks", 1,    12,   1,    0
-  TFLV_Tooltip "Maximum charge stacks at level 3+. Level 1 hard-caps at 3, level 2 at 5 regardless of this setting. Default 5."
+  TFLV_Tooltip "Damage multiplier added per charge. Default 0.08 = +8% per charge. At full charge on level 1 (4 charges): +32%."
+  Slider "Overdrive - Hold Time (secs)",       "bonsai_stat_overdrive_window",     0.5,  8.0,  0.5,  1
+  TFLV_Tooltip "Seconds after a kill before the charge starts to fade. Not tied to Doom Points. Default 3.0."
+  Slider "Overdrive - Fade (secs per charge)", "bonsai_stat_overdrive_decay",      0.1,  3.0,  0.1,  1
+  TFLV_Tooltip "Once the hold time is over, the weapon loses one charge every this many seconds. Default 0.5."
+  Slider "Overdrive - Max Charge",             "bonsai_stat_overdrive_max_stacks", 1,    12,   1,    0
+  TFLV_Tooltip "Highest charge at any level. The weapon gets 2 + 2 per level up to this. Default 10."
 
   StaticText ""
   StaticText "Any Ranged (Hitscan + Projectile)", GOLD
@@ -1738,9 +1740,9 @@ OptionMenu dp_KillsMenu
   Option "Health Multiplier",          "dp_health_multiplier", "OnOff"
   TFLV_Tooltip "Multiplies kill score by the enemy's remaining health percentage. Killing a full-health enemy scores more than finishing off a wounded one. Rewards aggressive play."
   Option "Kill Streak Bonus",          "dp_timer_bonus",       "OnOff"
-  TFLV_Tooltip "Adds bonus points per kill when kills happen within the Streak Window. Also drives the Overdrive upgrade's kill streak counter and VUAS achievement milestones."
+  TFLV_Tooltip "Adds bonus points per kill when kills happen within the Streak Window. Also drives the VUAS achievement milestones."
   Slider "Streak Window (seconds)",    "dp_bonus_countdown",   1.0, 10.0, 0.5
-  TFLV_Tooltip "Time in seconds you have to chain kills before the streak resets. Also controls the Overdrive upgrade's charge window. Default 3.0."
+  TFLV_Tooltip "Time in seconds you have to chain kills before the streak resets. Default 3.0."
   Slider "Streak Bonus Per Kill",      "dp_streak_bonus_step", 1, 100, 1
   TFLV_Tooltip "Points added to the streak bonus each time you kill within the window. Bonus accumulates across the streak. Default 10."
   Slider "Streak Bonus Maximum",       "dp_streak_max_bonus",  0, 2000, 50

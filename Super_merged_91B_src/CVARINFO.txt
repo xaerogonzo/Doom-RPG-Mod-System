@@ -291,8 +291,9 @@ server float bonsai_stat_homing_cone = 15.0;        // degrees around the aim a 
 
 // Overdrive - kill streak damage charge upgrade
 server float bonsai_stat_overdrive_damage  = 0.08; // damage multiplier added per charge stack (+8% default)
-server float bonsai_stat_overdrive_window  = 3.0;  // streak window in seconds (syncs with dp_bonus_countdown if dp is enabled)
-server int   bonsai_stat_overdrive_max_stacks = 10; // hard ceiling on charge stacks; formula gives Lv1→3, Lv2→5, Lv3→7, … (+2/level)
+server float bonsai_stat_overdrive_window  = 3.0;  // seconds after a kill before charge starts to decay
+server float bonsai_stat_overdrive_decay   = 0.5;  // seconds per charge lost once decay starts
+server int   bonsai_stat_overdrive_max_stacks = 10; // hard ceiling on charge; formula gives Lv1->4, Lv2->6, Lv3->8, ... (+2/level)
 user   int   bonsai_upg_overdrive = 4;             // 0=Disabled 1=VeryRare 2=Rare 3=Uncommon 4=Common 5=Favored
 
 // Gun Bonsai - Progression Controls

@@ -73,4 +73,4 @@ TFLV_TOGGLE_ELEMENTALBLAST = "Projectile only. A blast that copies all elemental
 TFLV_TOGGLE_ELEMENTALWAVE = "Melee only. A wave that copies all elemental effects to enemies near you. Requires two elemental masteries on one weapon.";
 TFLV_TOGGLE_COMPANIONS = "Friendly monsters spawn at map start to fight alongside you. Requires Companions integration mode to be enabled, or companion count set above 0 in standalone mode.";
 
-TFLV_TOGGLE_OVERDRIVE = "Kill streaks charge this weapon for a damage bonus. Each kill within the streak window adds 1 charge (capped per upgrade level). Charges expire if you stop killing. Per-weapon — switching weapons resets nothing, but you start building charge fresh on the new weapon.";
+TFLV_TOGGLE_OVERDRIVE = "Kills charge this weapon for a damage bonus. Each kill adds 1 charge (capped per upgrade level). Charge holds for a short window after a kill, then fades one charge at a time. The charge belongs to the weapon: switch away and back and it is still there, unless it has faded. Independent of Doom Points.";
