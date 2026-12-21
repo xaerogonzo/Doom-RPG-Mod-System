@@ -2,8 +2,9 @@
 //
 // APPRENTICE: SANGUINE INSCRIPTION
 // Applies a blood DoT whose damage per tick is proportional to the enemy's
-// CURRENT health. Strongest on fresh, tanky targets — fades naturally as HP
-// drops. Each tick heals the player for a fraction of damage dealt.
+// CURRENT health, but never more than bonsai_stat_blood_tick_cap per tick per
+// level (5 ticks a second). Without that cap a single pistol shot took a third
+// of a boss's health. Each tick heals the player for a fraction of damage dealt.
 // Strategic role: anti-tank opener with lifesteal sustain.
 //
 // JOURNEYMAN: VITAL DRAIN
@@ -35,6 +36,7 @@ class TFLV_Upgrade_SanguineShots : TFLV_Upgrade_ElementalUpgrade {
     fields.insert("heal",   string.format("%.0f%%", bonsai_stat_blood_heal_ratio * 100.0));
     fields.insert("stacks", string.format("%.1f", bonsai_stat_blood_stacks_per_damage));
     fields.insert("cap",    string.format("%.0f", level * bonsai_stat_blood_softcap));
+    fields.insert("tickcap", string.format("%.0f", bonsai_stat_blood_tick_cap * level * 5.0));
   }
 }
 
@@ -108,6 +110,8 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
   override double GetDamage() {
     if (!owner || stacks <= 0) return 0;
     double dmg = double(owner.health) * bonsai_stat_blood_drain_pct * level;
+    // Never more than a fixed amount per level, so bosses are not melted by one shot.
+    dmg = min(dmg, double(bonsai_stat_blood_tick_cap) * level);
     stacks -= bonsai_stat_blood_stack_drain_rate;
     return max(0.5, dmg); // floor keeps it from truly zeroing on low-HP targets
   }

@@ -168,7 +168,7 @@ TFLV_Upgrade_SaveGate_TT = "Save Gate (@unlocked) @cap";
 // Blood tree
 TFLV_Upgrade_SanguineShots_Name = "\c[RED]Sanguine Inscription";
 TFLV_Upgrade_SanguineShots_Desc = "Attacks bleed enemies. Damage scales with their current health; each tick heals you.";
-TFLV_Upgrade_SanguineShots_TT = "Applies @stacks stacks per point of damage (softcap @cap). Each tick deals @drain of the target's CURRENT health per level — strongest at full HP, fades as they weaken. You heal @heal of all blood damage dealt. Blood damage cannot kill on its own; stacks drain at a fixed rate.";
+TFLV_Upgrade_SanguineShots_TT = "Applies @stacks stacks per point of damage (softcap @cap). Each tick deals @drain of the target's CURRENT health per level — strongest at full HP, fades as they weaken — but never more than @tickcap damage per second in total, so bosses are not melted by a single shot. You heal @heal of all blood damage dealt. Stacks drain at a fixed rate.";
 TFLV_Upgrade_VitalDrain_Name = "\c[RED]Vital Drain";
 TFLV_Upgrade_VitalDrain_Desc = "Improves lifesteal and restores armour while the target is weakened.";
 TFLV_Upgrade_VitalDrain_TT = "Lifesteal ratio @heal-bonus. While the target is below 50% HP, each tick also restores 1 armour.";

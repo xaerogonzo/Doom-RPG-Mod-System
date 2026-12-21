@@ -1556,6 +1556,8 @@ OptionMenu "GunBonsaiStatBlood"
 
   Slider "  Drain per Tick (% of current HP x level)", "bonsai_stat_blood_drain_pct", 0.001, 0.05, 0.001, 3
   TFLV_Tooltip "Fraction of enemy's current HP dealt as damage per DoT tick, multiplied by upgrade level. Default 0.015 (1.5%/level). Anti-tank: damage fades naturally as HP drops."
+  Slider "  Tick Cap (damage x level)", "bonsai_stat_blood_tick_cap", 0.2, 10.0, 0.2, 1
+  TFLV_Tooltip "Most damage one bleed tick can deal, per upgrade level (5 ticks a second). Stops one shot from melting a boss. Default 2.0 = 10 damage/second per level."
   Slider "  Heal Ratio", "bonsai_stat_blood_heal_ratio", 0.0, 1.0, 0.05, 2
   TFLV_Tooltip "Fraction of damage dealt per tick returned to the player as health. Default 0.4 (40%)."
   Slider "  Stacks per Damage Point", "bonsai_stat_blood_stacks_per_damage", 0.1, 2.0, 0.05, 2

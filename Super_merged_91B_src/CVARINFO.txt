@@ -561,6 +561,7 @@ server float bonsai_stat_blood_mult = 1.0;
 server float bonsai_stat_blood_stacks_per_damage = 0.5;  // stacks applied per point of damage dealt
 server float bonsai_stat_blood_softcap = 20.0;           // softcap = level * this
 // BloodDot behaviour
+server float bonsai_stat_blood_tick_cap = 2.0;          // most a bleed tick can deal per upgrade level (5 ticks/sec, so 10 damage/sec per level)
 server float bonsai_stat_blood_drain_pct = 0.015;        // damage dealt = current_hp * drain_pct * level per tick
 server float bonsai_stat_blood_stack_drain_rate = 0.2;   // stacks consumed per tick (5 ticks/sec = 1/sec)
 server float bonsai_stat_blood_heal_ratio = 0.4;         // player healed as a fraction of damage dealt per tick
