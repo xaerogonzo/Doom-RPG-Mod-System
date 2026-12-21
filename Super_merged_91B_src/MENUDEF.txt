@@ -1238,7 +1238,7 @@ OptionMenu "GunBonsaiStatWeapon"
   Slider "Homing - Aim Cone (level 1)",             "bonsai_stat_homing_cone", 5, 45, 5, 0
   TFLV_Tooltip "A homing shot locks onto the enemy closest to where it was aimed, if that is within this many degrees of its heading. Each level adds 5, up to 60. Nothing in the cone: it flies straight. Default 15."
   Slider "Piercing Shots - Damage Per Hit (%)",      "bonsai_stat_piercing_damage", 0.10, 0.90, 0.05, 2
-  TFLV_Tooltip "Share of damage kept for each enemy a shot has already passed, at level 1. Higher levels lose less (level 2 keeps 80%, level 3 keeps 87% at the default). The first enemy always takes full damage. Default 0.60."
+  TFLV_Tooltip "Share of damage kept for each enemy a shot has already passed. The first enemy always takes full damage. The same at every level: higher levels pass more enemies, not harder hits. Default 0.60."
   Slider "Piercing Shots - Extra Enemies Per Level", "bonsai_stat_piercing_extra_hits", 0, 4, 1, 0
   TFLV_Tooltip "A piercing shot passes 1 + level x this many enemies, hits each one once, then stops. Stops at the first boss. Default 1."
   Slider "Decoy Flares - Base Distraction Range",    "bonsai_stat_flare_base_range", 128, 2048, 128, 0

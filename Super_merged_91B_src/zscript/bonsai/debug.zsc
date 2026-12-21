@@ -386,8 +386,8 @@ class TFLV_Debug : Object play {
       // Test helper: what weapon type the inference has settled on for the weapon in hand.
       let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
       let info = stats ? stats.GetInfoForCurrentWeapon() : null;
-      if (info) console.printf("BONSAI w-type wpn=%s melee=%d hitscans=%.0f projectiles=%.0f total=%.0f hit=%d proj=%d flags=%d",
-        info.wpn ? info.wpn.GetClassName() : 'none', info.IsMelee(), info.hitscans, info.projectiles, info.total, info.IsHitscan(), info.IsProjectile(), info.typeflags);
+      if (info) console.printf("BONSAI w-type wpn=%s melee=%d hitscans=%.0f projectiles=%.0f total=%.0f hit=%d proj=%d flags=%d expl=%d explosions=%.0f",
+        info.wpn ? info.wpn.GetClassName() : 'none', info.IsMelee(), info.hitscans, info.projectiles, info.total, info.IsHitscan(), info.IsProjectile(), info.typeflags, info.IsExplosive(), info.explosions);
       else console.printf("BONSAI w-type none");
     } else if (argv[1] == "lim-info") {
       // Test helper: progression of the current weapon as one line.

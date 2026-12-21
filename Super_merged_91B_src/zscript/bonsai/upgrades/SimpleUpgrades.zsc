@@ -78,11 +78,10 @@ class TFLV_Upgrade_FastShots : TFLV_Upgrade_BaseUpgrade {
 // on each enemy it has already passed, and stops at the first boss. Per-enemy memory
 // lives on a small item attached to the projectile.
 class TFLV_Upgrade_PiercingShots : TFLV_Upgrade_BaseUpgrade {
-  // Share of damage kept for each enemy already passed. Level 1 uses
-  // bonsai_stat_piercing_damage; higher levels lose less (1 - (1 - base) / level).
+  // Share of damage kept for each enemy already passed (bonsai_stat_piercing_damage). The same at
+  // every level: levels add reach (more enemies), not damage.
   static double Retain(uint lvl) {
-    double base = clamp(double(bonsai_stat_piercing_damage), 0.0, 1.0);
-    return 1.0 - (1.0 - base) / double(max(1, lvl));
+    return clamp(double(bonsai_stat_piercing_damage), 0.0, 1.0);
   }
 
   static int MaxHits(uint lvl) {
@@ -117,6 +116,7 @@ class TFLV_Upgrade_PiercingShots : TFLV_Upgrade_BaseUpgrade {
     return info.IsProjectile()
       && !info.IsRipper()
       && !info.IsBouncer()
+      && !info.IsExplosive()
       && info.upgrades.Level("TFLV_Upgrade_FragmentationShots") == 0;
   }
 

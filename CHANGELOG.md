@@ -8,8 +8,9 @@ Third-party components (Gun Bonsai, Hyper-V, VUAS, Indestructible, Doom Points, 
 ## [Unreleased]
 
 ### Added
+- **Explosive weapons are recognised.** Weapon type inference now counts damage a missile deals after it explodes (rocket splash) as an explosion instead of as a hitscan hit, so a rocket launcher is no longer misread as partly hitscan, and `IsExplosive` is available to upgrades.
 - **Piercing, Homing and Ricochet Shots reworked.**
-  - **Piercing Shots** hurt each enemy once per shot (they used to hurt it on every tic they overlapped it), pass 1 + level enemies and then stop, and stop at the first boss. Each enemy already passed cuts the damage, and higher levels lose less. New setting: extra enemies per level.
+  - **Piercing Shots** hurt each enemy once per shot (they used to hurt it on every tic they overlapped it), pass 1 + level enemies and then stop, and stop at the first boss. Each enemy already passed cuts the damage by the same share at every level (higher levels pass more enemies, they do not hit harder), and weapons whose shots explode (rockets, grenades) are no longer offered Piercing. New setting: extra enemies per level.
   - **Homing Shots** lock once, when fired, onto the enemy closest to where you aimed (inside an aim cone of 15 degrees at level 1, +5 per level) instead of re-searching for the nearest enemy every other tic. A shot with nothing in the cone flies straight. New setting: aim cone. Also cheaper: one search per projectile.
   - **Ricochet Shots** bounce sideways off the front of the enemy hit, on your side of it, never behind it, and never hit the same enemy twice in a chain. The arc is 70 degrees at level 1 and grows 10 per level up to 120 (three new settings). One chain per tic, so a shotgun volley is not one chain per pellet. The railgun beam is gone: a short spark trail replaces it.
 - **Weapon level caps in the harder profiles.** Balanced stops weapons at level 20, Challenging at 16 and Punishing at 13. Default and the Brutal profiles keep no cap. Chosen from save data (top weapons 15 to 17, median 8 after about 30 minutes), so the caps only bite on a weapon's late-game growth.

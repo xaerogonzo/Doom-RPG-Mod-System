@@ -38,6 +38,8 @@ extend class TFLV_WeaponInfo {
   double bouncers;
   double seekers;
   double rippers;
+  // Hits dealt by a missile that has already blown up (rocket splash and the like).
+  double explosions;
   // Burstfire tracking.
   // TODO: write this. Probably something like:
   // - if last_tic != tic, set last_tic = tic and reset burst counter
@@ -48,7 +50,7 @@ extend class TFLV_WeaponInfo {
   void ResetTypeInference() {
     total = 0.01; // avoid division by zero because gzdoom traps if that happens
     hitscans = projectiles = melees = 0;
-    fastprojectiles = bouncers = seekers = rippers = 0;
+    fastprojectiles = bouncers = seekers = rippers = explosions = 0;
   }
 
   void InfoLine(string title, double count) {
@@ -58,7 +60,7 @@ extend class TFLV_WeaponInfo {
   void DumpTypeInfo() {
     console.printf("Weapon type inference:");
     console.printf("%12s %04X", "BONSAIRC", typeflags);
-    console.printf("%12s%s%s%s%s%s%s%s%s%s", "inferences",
+    console.printf("%12s%s%s%s%s%s%s%s%s%s%s", "inferences",
       IsHitscan() ? " hitscan":"",
       IsProjectile() ? " projectile":"",
       IsMelee() ? " melee":"",
@@ -67,7 +69,8 @@ extend class TFLV_WeaponInfo {
       IsSlowProjectile() ? " slowproj":"",
       IsRipper() ? " ripper":"",
       IsSeeker() ? " seeker":"",
-      IsBouncer() ? " bouncer":"");
+      IsBouncer() ? " bouncer":"",
+      IsExplosive() ? " explosive":"");
     console.printf("%12s %f", "total", total);
     InfoLine("hitscan", hitscans);
     InfoLine("projectile", projectiles);
@@ -76,6 +79,7 @@ extend class TFLV_WeaponInfo {
     InfoLine("bouncer", bouncers);
     InfoLine("ripper", rippers);
     InfoLine("seeker", seekers);
+    InfoLine("explosion", explosions);
     // TODO: burstfire
   }
 
@@ -112,6 +116,14 @@ extend class TFLV_WeaponInfo {
     return false;
   }
 
+  // A missile that has already hit something and is blowing up: it has stopped, or it is in its Death
+  // states (the engine leaves the MISSILE flag on while the splash damage is dealt).
+  static bool IsExploded(Actor shot) {
+    if (shot.vel.Length() < 0.01) return true;
+    State death = shot.FindState("Death");
+    return death && shot.InStateSequence(shot.CurState, death);
+  }
+
   // For now, only shots that actually hit something get recorded.
   void InferWeaponTypeFromDamage(Actor player, Actor shot, Actor target) {
     // Don't record mod projectiles.
@@ -132,6 +144,12 @@ extend class TFLV_WeaponInfo {
       console.printf("BONSAI type-hit wpn=%s shot=%s missile=%d speed=%.0f as=%s", wc, sc,
         shot && shot.bMISSILE ? 1 : 0, shot ? shot.speed : 0.0,
         (shot && shot.bMISSILE && shot.speed > 0 && shot.speed < minSpeed) ? "projectile" : "hitscan");
+    }
+    // Damage dealt by a missile after it exploded (rocket splash): count it as an explosion, not as a
+    // projectile or hitscan hit. The direct hit that came first is already counted as the projectile.
+    if (shot && shot.default.bMISSILE && IsExploded(shot)) {
+      ++explosions;
+      return;
     }
     if (shot && shot.bMISSILE && shot.speed > 0 && shot.speed < minSpeed) {
       InferWeaponTypeFromProjectile(shot);
@@ -165,6 +183,11 @@ extend class TFLV_WeaponInfo {
   bool IsProjectile() const {
     if (typeflags) return typeflags & TFLV_TYPE_PROJECTILE;
     return projectiles/total > 0.33;
+  }
+  // Shots that blow up (rockets, grenades): at least two splash hits and a third or more of all
+  // projectile-type hits. Learned from play like the other types, so a new weapon is unknown at first.
+  bool IsExplosive() const {
+    return explosions >= 2 && explosions / (explosions + projectiles + 0.01) > 0.33;
   }
   bool IsMelee() const {
     if (typeflags) return typeflags & TFLV_TYPE_MELEE;
