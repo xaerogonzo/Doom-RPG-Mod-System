@@ -276,6 +276,7 @@ user   int bonsai_upg_lightning_all = 4;  // 0=Disabled 1=VeryRare 2=Rare 3=Unco
 // Ricochet Shots - hitscan ricochet upgrade
 server float bonsai_stat_ricochet_damage = 0.50; // damage fraction per bounce (stacks: dmg * this^bounces)
 server int   bonsai_stat_ricochet_range       = 512;  // max range per bounce in map units (~4 metres)
+server int   bonsai_stat_ricochet_sprays      = 3;    // most chains one volley (e.g. a shotgun blast) can start; the pooled damage is split between them
 server float bonsai_stat_ricochet_spread      = 25.0; // base spread in degrees at level 1
 server float bonsai_stat_ricochet_spread_step = 1.5;  // divisor applied per level above 1 (1.5 = 25->17->11->7...)
 server float bonsai_stat_ricochet_bounces     = 1.0;  // bounce multiplier: floor(level * this), min 1

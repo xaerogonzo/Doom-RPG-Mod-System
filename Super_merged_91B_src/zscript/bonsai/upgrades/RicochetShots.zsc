@@ -21,12 +21,18 @@
 // starts at 90 degrees from the line of fire and extends half the cone width
 // toward the shooter. The cone widens with level (bonsai_stat_ricochet_cone,
 // +bonsai_stat_ricochet_cone_step per level, up to bonsai_stat_ricochet_cone_max).
-// A monster already hit in the chain is never chosen again. One chain per tic,
-// so a shotgun volley does not start one chain per pellet.
+// A monster already hit in the chain is never chosen again.
+//
+// Volleys: everything that hits in the same tic (all the pellets of a shotgun) is
+// pooled. The pool is bonsai_stat_ricochet_damage of the total damage dealt, split
+// between up to bonsai_stat_ricochet_sprays chains, each leaving a different enemy
+// and aiming at different targets. A pistol shot is a volley of one: one chain.
+// Every weapon so gets the same extra damage, about half of what it dealt.
 // =============================================================================
 
 class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
-  int lastChainTic;
+  int volleyTic;
+  TFLV_Upgrade_RicochetShots_Volley volley;
 
   override TFLV_Upgrade_UpgradePriority Priority() { return TFLV_Upgrade_PRI_EXPLOSIVE; }
 
@@ -54,23 +60,23 @@ class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
     if (!shot || !target) return;
     if (!CheckPriority(shot)) return;
-    if (lastChainTic == gametic) return;
-    lastChainTic = gametic;
 
-    let ricochet = TFLV_Upgrade_RicochetShots_Arc(
-        pawn.Spawn("TFLV_Upgrade_RicochetShots_Arc", shot.pos));
-    if (!ricochet) return;
-    ricochet.weaponspecial = Priority();
-    ricochet.target   = pawn;
-    ricochet.tracer   = target;
-    ricochet.damage   = max(1, int(damage * bonsai_stat_ricochet_damage));
-    ricochet.bounces  = EffectiveBounces();
-    ricochet.spread   = EffectiveSpread();  // computed once from level, not bounces
-    ricochet.range    = bonsai_stat_ricochet_range;
-    ricochet.cone     = ConeWidth(level);
-    ricochet.hitList.Push(target);
-    ricochet.angle    = pawn.AngleTo(target);
-    ricochet.pitch    = pawn.PitchTo(target);
+    // Same tic as an earlier hit: it belongs to the same volley.
+    if (volley && volleyTic == gametic) {
+      volley.Add(target, damage, shot.pos.z);
+      return;
+    }
+    volleyTic = gametic;
+    volley = TFLV_Upgrade_RicochetShots_Volley(pawn.Spawn("TFLV_Upgrade_RicochetShots_Volley", shot.pos));
+    if (!volley) return;
+    volley.weaponspecial = Priority();
+    volley.target  = pawn;
+    volley.bounces = EffectiveBounces();
+    volley.spread  = EffectiveSpread();  // computed once from level, not bounces
+    volley.range   = bonsai_stat_ricochet_range;
+    volley.cone    = ConeWidth(level);
+    volley.sprays  = max(1, int(bonsai_stat_ricochet_sprays));
+    volley.Add(target, damage, shot.pos.z);
   }
 
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) const {
@@ -88,6 +94,77 @@ class TFLV_Upgrade_RicochetShots : TFLV_Upgrade_BaseUpgrade {
     fields.insert("range",   AsMeters(bonsai_stat_ricochet_range));
     fields.insert("spread",  string.format("%.0f", sp) .. "deg");
     fields.insert("cone",    string.format("%.0f", ConeWidth(level)) .. "deg");
+    fields.insert("sprays",  ""..max(1, int(bonsai_stat_ricochet_sprays)));
+  }
+}
+
+// =============================================================================
+// Volley: collects every hit of one tic, then starts the chains.
+// =============================================================================
+
+class TFLV_Upgrade_RicochetShots_Volley : Actor {
+  Array<Actor>  hits;    // distinct enemies hit this tic
+  Array<int>    dmg;     // damage each of them took
+  Array<double> hitZ;    // height of the hit
+  Array<Actor>  claimed; // enemies some chain of this volley already chose
+  int    hitCount;       // all hits, pellets included
+  int    bounces;
+  int    range;
+  int    sprays;
+  double spread;
+  double cone;
+
+  Default {
+    +NOBLOCKMAP;
+    +NOGRAVITY;
+    +NOINTERACTION;
+    RenderStyle "None";
+  }
+
+  States {
+    Spawn:
+      TNT1 A 1;
+      TNT1 A 0 Launch();
+      TNT1 A 40; // stays around while the chains run, so they can share 'claimed'
+      STOP;
+  }
+
+  void Add(Actor victim, int amount, double z) {
+    ++hitCount;
+    int i = hits.Find(victim);
+    if (i != hits.Size()) { dmg[i] += amount; return; }
+    hits.Push(victim);
+    dmg.Push(amount);
+    hitZ.Push(z);
+  }
+
+  void Launch() {
+    int n = hits.Size();
+    if (n == 0 || !target) return;
+    int total = 0;
+    for (int i = 0; i < n; ++i) total += dmg[i];
+    int chains = max(1, min(sprays, hitCount));
+    int each = max(1, int(total * bonsai_stat_ricochet_damage / chains));
+    for (int k = 0; k < chains; ++k) {
+      int i = k % n;
+      let from = hits[i];
+      if (!from) continue;
+      let arc = TFLV_Upgrade_RicochetShots_Arc(Spawn("TFLV_Upgrade_RicochetShots_Arc", (from.pos.x, from.pos.y, hitZ[i])));
+      if (!arc) continue;
+      arc.weaponspecial = weaponspecial;
+      arc.target  = target;
+      arc.tracer  = from;
+      arc.damage  = each;
+      arc.bounces = bounces;
+      arc.spread  = spread;
+      arc.range   = range;
+      arc.cone    = cone;
+      arc.volley  = self;
+      // Nothing that this volley hit gets hit again by a bounce.
+      for (int j = 0; j < n; ++j) arc.hitList.Push(hits[j]);
+      arc.angle   = target.AngleTo(from);
+      arc.pitch   = target.PitchTo(from);
+    }
   }
 }
 
@@ -103,6 +180,7 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
   double spread;   // degrees
   double cone;      // full width in degrees of the accepted bounce arc
   Array<Actor> hitList; // monsters already hit in this chain
+  TFLV_Upgrade_RicochetShots_Volley volley; // chains of one volley do not pick the same enemy
   int    chainHits; // total targets hit so far in this ricochet chain — computed from level in OnDamageDealt, not from bounces
 
   Default {
@@ -135,6 +213,7 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
       let candidate = candidates[i];
       if (candidate.health <= 0) continue;
       if (hitList.Find(candidate) != hitList.Size()) continue;
+      if (volley && volley.claimed.Find(candidate) != volley.claimed.Size()) continue;
       double off = abs(deltaangle(angle, tracer ? tracer.AngleTo(candidate) : AngleTo(candidate)));
       if (off < lo || off > hi) continue;
       double dist = Distance3D(candidate);
@@ -145,6 +224,7 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
     }
 
     if (!best) return;
+    if (volley) volley.claimed.Push(best);
 
     // Aim at the middle of the target, then apply spread (computed once from the
     // upgrade level and kept for the whole chain).
@@ -201,6 +281,7 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
         next.spread   = spread;
         next.range    = range;
         next.cone     = cone;
+        next.volley   = volley;
         next.hitList.Copy(hitList);
         next.hitList.Push(best);
         // The line of fire into the next enemy is this bounce's direction.

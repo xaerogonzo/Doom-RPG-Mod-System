@@ -8,6 +8,7 @@ Third-party components (Gun Bonsai, Hyper-V, VUAS, Indestructible, Doom Points, 
 ## [Unreleased]
 
 ### Added
+- **Ricochet Shots pool a volley and spray it.** Every hit of one tic (all pellets of a shotgun blast) is added up; the ricochet damage is the usual fraction (50%) of that total, split between up to 3 chains (new setting `bonsai_stat_ricochet_sprays`) that leave from different enemies and pick different targets. A pistol or chaingun bullet is a volley of one: one chain. So shotguns, pistols and chainguns get about the same extra share of what they deal, instead of a shotgun getting a single bounce worth about a seventh of that.
 - **Ricochet Shots have their own look and sound.** Each bounce sends a small yellow spark to the next enemy and ends in a burst of thin orange rays; a short metallic ping (three variants) plays with it. Made with the Doom Creator Toolkit (`assets/fx/gen_ricochet.py`, CC0). The spark is visual only and follows the existing "Ricochet hit particles" setting (Full). Also fixes a bug where a bounce could strike the enemy it had just left, on diagonal bounces.
 - **Explosive weapons are recognised.** Weapon type inference now counts damage a missile deals after it explodes (rocket splash) as an explosion instead of as a hitscan hit, so a rocket launcher is no longer misread as partly hitscan, and `IsExplosive` is available to upgrades.
 - **Piercing, Homing and Ricochet Shots reworked.**
