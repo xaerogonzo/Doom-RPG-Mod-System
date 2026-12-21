@@ -373,6 +373,29 @@ class TFLV_Debug : Object play {
         [mn, mx] = TFLV_VitalPool.MainPool(pawn);
         console.printf("BONSAI %s got=%d health=%d armour=%d clothing=%d pool=%d/%d", argv[1], got, pawn.health, ar ? ar.Amount : 0, TFLV_VitalPool.IsClothingPlayer(pawn) ? 1 : 0, mn, mx);
       }
+    } else if (argv[1] == "ltg-nude") {
+      // Test helper (La Tailor Girl): lose the outfit, as if it had been destroyed.
+      let pawn = players[player].mo;
+      if (pawn) {
+        string dressedName = "IsDressed";
+        class<Inventory> dressed = dressedName;
+        if (dressed) pawn.TakeInventory(dressed, 99);
+        let ar = BasicArmor(pawn.FindInventory("BasicArmor"));
+        if (ar) ar.Amount = 0;
+        int left = -1;
+        if (dressed) left = pawn.CountInv(dressed);
+        string wn = "none";
+        if (players[player].ReadyWeapon) wn = players[player].ReadyWeapon.GetClassName();
+        console.printf("BONSAI ltg-nude dressed=%d armour=%d wpn=%s", left, ar ? ar.Amount : -1, wn);
+      }
+    } else if (argv[1] == "cycle") {
+      // Test helper: fire the weapon in hand once and report how many tics until it is Ready again.
+      let pl = players[player];
+      let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
+      if (h && pl.ReadyWeapon) {
+        let st = pl.ReadyWeapon.GetAtkState(false);
+        if (st) { h.dbgCycleStart = gametic; pl.SetPsprite(PSP_WEAPON, st); }
+      }
     } else if (argv[1] == "tg-clear") {
       let it = ThinkerIterator.Create("Actor");
       Actor a;

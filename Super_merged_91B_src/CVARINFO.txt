@@ -425,6 +425,7 @@ server float bonsai_stat_tough_as_nails = 0.90;
 server float bonsai_stat_blast_shaping = 0.50;
 // RapidFire - tics removed per 2 levels (default 1.0 = 1 tic per 2 levels)
 server float bonsai_stat_rapid_fire = 1.0;
+server float bonsai_stat_rapid_fire_slowed = 0.35; // share of Rapid Fire that applies while another mod slows the weapon (La Tailor Girl without an outfit)
 // Explosive Shots - damage % per level and base radius
 server float bonsai_stat_explosive_damage = 0.10;
 server int bonsai_stat_explosive_radius = 64;
@@ -1034,5 +1035,6 @@ server int bonsai_savegate_cap_per_level = 1;     // extra items you can hold pe
 // Favored by default so a player who locked saving behind it is offered it reasonably soon.
 server int bonsai_upg_savegate = 5;
 // Automated tests only: do not open the level-up menu (an open menu pauses the game); tests answer with bonsai_dbg.
+nosave server bool bonsai_test_force_slowed = false; // test only: pretend another mod is slowing the weapon
 nosave server bool bonsai_test_no_menu = false;
 nosave server bool bonsai_test_xplog = false; // test only: log every XP award with its source (damage, hit score, kill score, tick)

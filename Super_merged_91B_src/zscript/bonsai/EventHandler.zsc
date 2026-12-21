@@ -227,8 +227,30 @@ class TFLV_EventHandler : StaticEventHandler {
   // Per-tick updates
   // =========================================================================
 
+  // Test helper: how many tics one attack takes from the first firing frame back to Ready (debug.zsc "cycle").
+  int dbgCycleStart;
+  State dbgLastState;
+  void DbgCycleTick() {
+    let pl = players[0];
+    if (!pl || !pl.mo || !pl.ReadyWeapon) { dbgCycleStart = 0; return; }
+    let psp = pl.GetPSprite(PSP_WEAPON);
+    let rdy = pl.ReadyWeapon.FindState("Ready");
+    if (psp && psp.CurState && psp.CurState != dbgLastState) {
+      dbgLastState = psp.CurState;
+      console.printf("BONSAI cyc t=%d spr=%s tics=%d", gametic - dbgCycleStart, TexMan.GetName(psp.CurState.GetSpriteTexture(0)), psp.tics);
+    }
+    if (gametic - dbgCycleStart > 2 && psp && psp.CurState && rdy && psp.CurState.InStateSequence(rdy)) {
+      console.printf("BONSAI cycle tics=%d wpn=%s", gametic - dbgCycleStart, pl.ReadyWeapon.GetClassName());
+      dbgCycleStart = 0;
+    } else if (gametic - dbgCycleStart > 400) {
+      console.printf("BONSAI cycle timeout");
+      dbgCycleStart = 0;
+    }
+  }
+
   override void WorldTick() {
     chainDepth = 0;
+    if (dbgCycleStart > 0) DbgCycleTick();
     ArtifactSecretsTick();
     if (DoomPointsEnabled())
       scoring.WorldTick();

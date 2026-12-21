@@ -19,8 +19,29 @@ class TFLV_Upgrade_RapidFire : TFLV_Upgrade_BaseUpgrade {
     }
   }
 
+  double speedAcc; // fractional speed-up carried between tics (used while the weapon is slowed by another mod)
+
+  // Is this weapon being deliberately slowed by another mod right now? Rapid Fire then only applies part of its
+  // bonus, so the slowdown is reduced rather than cancelled. Add other mods here as they turn up.
+  //   La Tailor Girl: with the outfit gone, weapons fire from a much slower state sequence ("FireNude") so that
+  //   the player has to find a new outfit.
+  static bool SlowedByMod(Actor owner) {
+    if (bonsai_test_force_slowed) return true;
+    let pp = PlayerPawn(owner);
+    if (pp && TFLV_VitalPool.IsClothingPlayer(pp) && !TFLV_VitalPool.HasItem(pp, "IsDressed")) return true;
+    return false;
+  }
+
   override void Tick(Actor owner) {
     let psp = owner.player.GetPSprite(PSP_WEAPON);
+    if (psp.tics != -1 && SlowedByMod(owner)) {
+      // Fractional bonus: the usual speed-up (level * stat / 2 extra tics per tic) scaled by bonsai_stat_rapid_fire_slowed.
+      speedAcc += double(level) * bonsai_stat_rapid_fire * bonsai_stat_rapid_fire_slowed / 2.0;
+      int n = int(speedAcc);
+      speedAcc -= n;
+      if (n > 0) SpeedUp(owner.player.readyweapon, psp, n);
+      return;
+    }
     if (psp.tics != -1) {
       // Scale effective level by the stat CVar.
       // Default 1.0 = normal. 0.5 = half speed gain. 2.0 = double speed gain.
@@ -47,6 +68,7 @@ class TFLV_Upgrade_RapidFire : TFLV_Upgrade_BaseUpgrade {
     fields.insert("speedup", string.format("x%.2f", speedup));
     int effective_level = int(level * bonsai_stat_rapid_fire);
     fields.insert("effective-level", ""..effective_level);
+    fields.insert("slowed", string.format("%.0f%%", bonsai_stat_rapid_fire_slowed * 100.0));
   }
 }
 

@@ -1164,6 +1164,8 @@ OptionMenu "GunBonsaiStatWeapon"
   TFLV_Tooltip "Bonus damage percentage per level for this weapon only. Default 0.20 = +20%/level."
   Slider "Rapid Fire (speed multiplier)", "bonsai_stat_rapid_fire", 0.0, 3.0, 0.5, 2
   TFLV_Tooltip "Scales Rapid Fire's effective level (integer-truncated). Steps of 0.5 are the smallest meaningful increment — e.g. at upgrade level 2, stat 0.5 gives effective level 1 (1.5x), stat 1.0 gives effective level 2 (2x). Values between steps have no additional effect. Default 1.0."
+  Slider "Rapid Fire while slowed by a mod (%)", "bonsai_stat_rapid_fire_slowed", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "Some mods slow your weapon on purpose (La Tailor Girl: much slower fire once your outfit is gone). Rapid Fire's full bonus would cancel that slowdown, so while it applies only this share of the bonus is used. 1.0 = full Rapid Fire, 0 = none. Default 0.35."
   Slider "Overdrive - Damage Per Stack (%)",   "bonsai_stat_overdrive_damage",     0.01, 0.30, 0.01, 2
   TFLV_Tooltip "Damage multiplier added per charge. Default 0.08 = +8% per charge. At full charge on level 1 (4 charges): +32%."
   Slider "Overdrive - Hold Time (secs)",       "bonsai_stat_overdrive_window",     0.5,  8.0,  0.5,  1
