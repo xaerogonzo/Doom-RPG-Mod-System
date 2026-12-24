@@ -74,6 +74,8 @@ class TFLV_Upgrade_Exsanguinate : TFLV_Upgrade_ElementalUpgrade {
     int mainNow, mainMax;
     [mainNow, mainMax] = TFLV_VitalPool.MainPool(player);
     burstHeal = clamp(burstHeal, 1, max(1, int(mainMax * bonsai_stat_blood_burst_cap * level)));
+    // La Tailor Girl: the outfit is a large pool, so the burst is scaled like the bleed lifesteal.
+    burstHeal = max(1, int(burstHeal * TFLV_VitalPool.LifestealScale(player)));
     if (TFLV_VitalPool.Restore(player, burstHeal) <= 0) return;
     TFLV_Upgrade_Dot.ElementCue(target, player, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/exsanguinate", 20);
   }
@@ -112,7 +114,6 @@ class TFLV_Upgrade_BloodPact : TFLV_Upgrade_DotModifier {
 // =============================================================================
 class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
   uint level;
-  double healBuf;  // fractional lifesteal carried between ticks (only used when lifesteal is scaled below 1)
   uint vitalDrain; // level of VitalDrain modifier on this dot (0 = not active)
   uint bloodPact;  // level of Blood Pact on this dot (0 = not active)
 
@@ -165,26 +166,21 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
         double healRatio = bonsai_stat_blood_heal_ratio;
         if (vitalDrain > 0)
           healRatio += bonsai_stat_blood_vitaldrain_bonus * vitalDrain;
+        // Scaled down (La Tailor Girl): each tick only heals with this probability, so a crowd of bleeding enemies
+        // heals in bursts instead of a steady stream.
         double scale = TFLV_VitalPool.LifestealScale(plr);
-        int healAmt;
-        if (scale >= 1.0) {
-          healAmt = max(1, int(dealt * healRatio));
-        } else {
-          // Scaled down (La Tailor Girl): the usual minimum of 1 point per tick would hide the scaling, so carry fractions.
-          healBuf += dealt * healRatio * scale;
-          healAmt = int(healBuf);
-          healBuf -= healAmt;
-        }
-        int took = TFLV_VitalPool.Restore(plr, healAmt);
+        bool proc = scale >= 1.0 || frandom[BloodHeal](0.0, 1.0) < scale;
+        int healAmt = max(1, int(dealt * healRatio));
+        int took = proc ? TFLV_VitalPool.Restore(plr, healAmt) : 0;
         // Blood Pact: what the main pool could not take becomes armour.
-        if (bloodPact > 0 && took < healAmt) {
+        if (proc && bloodPact > 0 && took < healAmt) {
           int pact = TFLV_VitalPool.Shield(plr, int((healAmt - took) * bonsai_stat_blood_pact_ratio),
                                            int(bonsai_stat_blood_pact_cap * bloodPact));
           if (pact > 0) ElementCue(plr, plr, "bonsai_sfx_blood", TFLV_PerPlayerStats.ELEM_BLOOD, "blood/vitaldrain", 40);
         }
 
         // VitalDrain: while target is below 50% HP, also trickle-restore armour.
-        if (vitalDrain > 0) {
+        if (vitalDrain > 0 && proc) {
           double hpFrac = double(owner.health) / max(1, owner.SpawnHealth());
           if (hpFrac <= 0.5) {
             // Doom: one point of armour. La Tailor Girl: one point of outfit repair.

@@ -1044,7 +1044,7 @@ OptionMenu "GunBonsaiStatHyperV"
   Slider "Cooldown reduction per level (s)","bonsai_hyperv_tp_cd_per_level", 0.0, 2.0, 0.05, 2
   TFLV_Tooltip "Seconds removed from teleport cooldown per level above 1. Default 0.75."
   Slider "Min cooldown (s)",          "bonsai_hyperv_tp_cd_min",       0.05, 2.0, 0.05, 2
-  TFLV_Tooltip "Minimum teleport cooldown floor — scaling cannot push it below this. Default 0.25."
+  TFLV_Tooltip "Minimum teleport cooldown floor — scaling cannot push it below this. Default 0.15."
 
   StaticText ""
   Command ">> Reset Hyper-V Upgrades to Defaults", "resetcvar bonsai_hyperv_mobility_max_level; resetcvar bonsai_hyperv_melee_max_level; resetcvar bonsai_hyperv_slomo_max_level; resetcvar bonsai_hyperv_hregen_max_level; resetcvar bonsai_hyperv_aregen_max_level; resetcvar bonsai_hyperv_ammoregen_max_level; resetcvar bonsai_hyperv_agility_max_level; resetcvar bonsai_hyperv_hook_max_level; resetcvar bonsai_hyperv_tp_max_level; resetcvar bonsai_hyperv_mobility_base_cooldown; resetcvar bonsai_hyperv_mobility_min_cooldown; resetcvar bonsai_hyperv_mobility_cd_per_level; resetcvar bonsai_hyperv_melee_base_dmg_min; resetcvar bonsai_hyperv_melee_base_dmg_max; resetcvar bonsai_hyperv_melee_base_tics; resetcvar bonsai_hyperv_melee_base_crit; resetcvar bonsai_hyperv_melee_base_parry; resetcvar bonsai_hyperv_melee_dmg_per_level; resetcvar bonsai_hyperv_melee_cd_per_level; resetcvar bonsai_hyperv_melee_crit_per_level; resetcvar bonsai_hyperv_melee_parry_per_level; resetcvar bonsai_hyperv_slomo_pts_base; resetcvar bonsai_hyperv_slomo_base_depth; resetcvar bonsai_hyperv_slomo_any_weapon; resetcvar bonsai_hyperv_slomo_pts_per_level; resetcvar bonsai_hyperv_slomo_depth_per_level; resetcvar bonsai_hyperv_hregen_amount; resetcvar bonsai_hyperv_hregen_cap_base; resetcvar bonsai_hyperv_hregen_tick_base; resetcvar bonsai_hyperv_hregen_min_tick; resetcvar bonsai_hyperv_hregen_cap_per_level; resetcvar bonsai_hyperv_hregen_tick_per_level; resetcvar bonsai_hyperv_aregen_amount; resetcvar bonsai_hyperv_aregen_cap_base; resetcvar bonsai_hyperv_aregen_tick_base; resetcvar bonsai_hyperv_aregen_min_tick; resetcvar bonsai_hyperv_aregen_cap_per_level; resetcvar bonsai_hyperv_aregen_tick_per_level; resetcvar bonsai_hyperv_ammoregen_tick_base; resetcvar bonsai_hyperv_ammoregen_min_tick; resetcvar bonsai_hyperv_ammoregen_tick_per_level; resetcvar bonsai_hyperv_agility_base_speed; resetcvar bonsai_hyperv_agility_base_jump; resetcvar bonsai_hyperv_agility_speed_per_level; resetcvar bonsai_hyperv_agility_jump_per_level; resetcvar bonsai_hyperv_hook_stun_min_base; resetcvar bonsai_hyperv_hook_stun_max_base; resetcvar bonsai_hyperv_hook_stun_min_per_level; resetcvar bonsai_hyperv_hook_stun_max_per_level; resetcvar bonsai_hyperv_tp_range_base; resetcvar bonsai_hyperv_tp_range_per_level; resetcvar bonsai_hyperv_tp_cd_base; resetcvar bonsai_hyperv_tp_cd_per_level; resetcvar bonsai_hyperv_tp_cd_min"
@@ -1263,7 +1263,7 @@ OptionMenu "GunBonsaiStatWeapon"
   Slider "Sweep - Damage Decay Rate",                "bonsai_stat_sweep_decay", 0.10, 0.90, 0.05, 2
   TFLV_Tooltip "Decay in formula. Default 0.60. Lower = more splash per level."
   Slider "Cleave - Overkill Bonus/Level",            "bonsai_stat_cleave_overkill", 0.05, 1.0, 0.05, 2
-  TFLV_Tooltip "Overkill multiplier per level. Default 0.25. At lv4: 2.0x overkill."
+  TFLV_Tooltip "Overkill multiplier per level. Default 0.15. At lv4: 2.0x overkill."
   Slider "Cleave - Health Contribution Cap",         "bonsai_stat_cleave_health_cap", 0.10, 1.0, 0.05, 2
   TFLV_Tooltip "Max fraction of next enemy's spawn HP contributing to cleave. Default 0.50."
   Slider "Thorns - Min Range per Level",             "bonsai_stat_thorns_min_range", 32, 512, 32, 0
@@ -1562,8 +1562,8 @@ OptionMenu "GunBonsaiStatBlood"
   TFLV_Tooltip "Most damage one bleed tick can deal, per upgrade level (5 ticks a second). Stops one shot from melting a boss. Default 2.0 = 10 damage/second per level."
   Slider "  Heal Ratio", "bonsai_stat_blood_heal_ratio", 0.0, 1.0, 0.05, 2
   TFLV_Tooltip "Fraction of damage dealt per tick returned to the player as health. Default 0.4 (40%)."
-  Slider "  Lifesteal with La Tailor Girl (x)", "bonsai_stat_blood_clothing_heal", 0.1, 1.0, 0.05, 2
-  TFLV_Tooltip "Multiplier on bleed lifesteal while playing La Tailor Girl, whose outfit is a large health pool that every bleeding enemy repairs. 1.0 = same as normal Doom. Default 0.5."
+  Slider "  La Tailor Girl heal chance", "bonsai_stat_blood_clothing_heal", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "La Tailor Girl only: the chance that a bleed tick heals you at all (also gates the Vital Drain armour trickle and Blood Pact), and the scale of Exsanguinate's burst. Her outfit is a large pool, so the full effect refilled it very fast. 1.0 = same as normal Doom. Default 0.15."
   Slider "  Stacks per Damage Point", "bonsai_stat_blood_stacks_per_damage", 0.1, 2.0, 0.05, 2
   TFLV_Tooltip "Blood stacks applied per point of damage dealt on hit. Default 0.5."
   Slider "  Softcap (x level)", "bonsai_stat_blood_softcap", 1.0, 50.0, 1.0, 0
