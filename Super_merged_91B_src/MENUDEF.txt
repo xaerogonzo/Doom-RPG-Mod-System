@@ -1562,6 +1562,8 @@ OptionMenu "GunBonsaiStatBlood"
   TFLV_Tooltip "Most damage one bleed tick can deal, per upgrade level (5 ticks a second). Stops one shot from melting a boss. Default 2.0 = 10 damage/second per level."
   Slider "  Heal Ratio", "bonsai_stat_blood_heal_ratio", 0.0, 1.0, 0.05, 2
   TFLV_Tooltip "Fraction of damage dealt per tick returned to the player as health. Default 0.4 (40%)."
+  Slider "  Lifesteal with La Tailor Girl (x)", "bonsai_stat_blood_clothing_heal", 0.1, 1.0, 0.05, 2
+  TFLV_Tooltip "Multiplier on bleed lifesteal while playing La Tailor Girl, whose outfit is a large health pool that every bleeding enemy repairs. 1.0 = same as normal Doom. Default 0.5."
   Slider "  Stacks per Damage Point", "bonsai_stat_blood_stacks_per_damage", 0.1, 2.0, 0.05, 2
   TFLV_Tooltip "Blood stacks applied per point of damage dealt on hit. Default 0.5."
   Slider "  Softcap (x level)", "bonsai_stat_blood_softcap", 1.0, 50.0, 1.0, 0
@@ -1596,7 +1598,7 @@ OptionMenu "GunBonsaiStatBlood"
 
   StaticText ""
   StaticText "Reset", CYAN
-  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio; resetcvar bonsai_stat_blood_burst_cap; resetcvar bonsai_stat_blood_pact_ratio; resetcvar bonsai_stat_blood_pact_cap; resetcvar bonsai_stat_blood_tick_cap"
+  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio; resetcvar bonsai_stat_blood_clothing_heal; resetcvar bonsai_stat_blood_burst_cap; resetcvar bonsai_stat_blood_pact_ratio; resetcvar bonsai_stat_blood_pact_cap; resetcvar bonsai_stat_blood_tick_cap"
 }
 
 // =============================================================================

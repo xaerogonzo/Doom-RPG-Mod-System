@@ -570,6 +570,7 @@ server float bonsai_stat_blood_heal_ratio = 0.4;         // player healed as a f
 server float bonsai_stat_blood_vitaldrain_bonus = 0.5;   // added to heal_ratio per VitalDrain level
 // Exsanguinate (master)
 server float bonsai_stat_blood_burst_ratio = 0.02;       // burst heal = spawn_health * burst_ratio * level on kill
+server float bonsai_stat_blood_clothing_heal = 0.5;     // lifesteal multiplier for La Tailor Girl (her outfit is a large pool that every bleeding enemy repairs)
 server float bonsai_stat_blood_burst_cap = 0.10;         // Exsanguinate heals at most this share of your maximum per level
 server float bonsai_stat_blood_pact_ratio = 0.5;         // Blood Pact: share of unusable lifesteal turned into armour
 server float bonsai_stat_blood_pact_cap = 25.0;          // Blood Pact: armour cap per level

@@ -112,6 +112,7 @@ class TFLV_Upgrade_BloodPact : TFLV_Upgrade_DotModifier {
 // =============================================================================
 class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
   uint level;
+  double healBuf;  // fractional lifesteal carried between ticks (only used when lifesteal is scaled below 1)
   uint vitalDrain; // level of VitalDrain modifier on this dot (0 = not active)
   uint bloodPact;  // level of Blood Pact on this dot (0 = not active)
 
@@ -164,8 +165,16 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
         double healRatio = bonsai_stat_blood_heal_ratio;
         if (vitalDrain > 0)
           healRatio += bonsai_stat_blood_vitaldrain_bonus * vitalDrain;
-
-        int healAmt = max(1, int(dealt * healRatio));
+        double scale = TFLV_VitalPool.LifestealScale(plr);
+        int healAmt;
+        if (scale >= 1.0) {
+          healAmt = max(1, int(dealt * healRatio));
+        } else {
+          // Scaled down (La Tailor Girl): the usual minimum of 1 point per tick would hide the scaling, so carry fractions.
+          healBuf += dealt * healRatio * scale;
+          healAmt = int(healBuf);
+          healBuf -= healAmt;
+        }
         int took = TFLV_VitalPool.Restore(plr, healAmt);
         // Blood Pact: what the main pool could not take becomes armour.
         if (bloodPact > 0 && took < healAmt) {

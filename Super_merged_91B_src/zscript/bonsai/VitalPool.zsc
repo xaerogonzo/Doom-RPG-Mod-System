@@ -45,6 +45,15 @@ class TFLV_VitalPool play {
     return a;
   }
 
+  // How strong lifesteal is for this player, as a multiplier. Mods whose health pool makes lifesteal much stronger than in
+  // normal Doom are scaled down here (one place to add them).
+  //   La Tailor Girl: the outfit is a big pool that absorbs everything, and every bleeding enemy repairs it,
+  //   so a crowd of bleeding enemies refilled it far faster than health ever refills.
+  static double LifestealScale(PlayerPawn p) {
+    if (IsClothingPlayer(p)) return bonsai_stat_blood_clothing_heal;
+    return 1.0;
+  }
+
   // (current, max) of the main pool.
   static int, int MainPool(PlayerPawn p) {
     let outfit = RepairableOutfit(p);
