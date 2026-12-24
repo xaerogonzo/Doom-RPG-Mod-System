@@ -1562,8 +1562,10 @@ OptionMenu "GunBonsaiStatBlood"
   TFLV_Tooltip "Most damage one bleed tick can deal, per upgrade level (5 ticks a second). Stops one shot from melting a boss. Default 2.0 = 10 damage/second per level."
   Slider "  Heal Ratio", "bonsai_stat_blood_heal_ratio", 0.0, 1.0, 0.05, 2
   TFLV_Tooltip "Fraction of damage dealt per tick returned to the player as health. Default 0.4 (40%)."
+  Slider "  Heal Chance per Tick", "bonsai_stat_blood_heal_chance", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "Chance that a bleed tick heals you at all (it then heals the full amount). 1.0 = every tick, the old behaviour. Also gates the Vital Drain armour trickle and Blood Pact. Lower it for rarer, burstier healing. Default 1.0."
   Slider "  La Tailor Girl heal chance", "bonsai_stat_blood_clothing_heal", 0.0, 1.0, 0.05, 2
-  TFLV_Tooltip "La Tailor Girl only: the chance that a bleed tick heals you at all (also gates the Vital Drain armour trickle and Blood Pact), and the scale of Exsanguinate's burst. Her outfit is a large pool, so the full effect refilled it very fast. 1.0 = same as normal Doom. Default 0.15."
+  TFLV_Tooltip "La Tailor Girl only, multiplied with Heal Chance per Tick: the chance that a bleed tick heals you at all, and the scale of Exsanguinate's burst. Her outfit is a large pool, so the full effect refilled it very fast. 1.0 = same as normal Doom. Default 0.15."
   Slider "  Stacks per Damage Point", "bonsai_stat_blood_stacks_per_damage", 0.1, 2.0, 0.05, 2
   TFLV_Tooltip "Blood stacks applied per point of damage dealt on hit. Default 0.5."
   Slider "  Softcap (x level)", "bonsai_stat_blood_softcap", 1.0, 50.0, 1.0, 0
@@ -1598,7 +1600,7 @@ OptionMenu "GunBonsaiStatBlood"
 
   StaticText ""
   StaticText "Reset", CYAN
-  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio; resetcvar bonsai_stat_blood_clothing_heal; resetcvar bonsai_stat_blood_burst_cap; resetcvar bonsai_stat_blood_pact_ratio; resetcvar bonsai_stat_blood_pact_cap; resetcvar bonsai_stat_blood_tick_cap"
+  Command ">> Reset Blood to Defaults", "resetcvar bonsai_stat_blood_mult; resetcvar bonsai_stat_blood_drain_pct; resetcvar bonsai_stat_blood_heal_ratio; resetcvar bonsai_stat_blood_stacks_per_damage; resetcvar bonsai_stat_blood_softcap; resetcvar bonsai_stat_blood_stack_drain_rate; resetcvar bonsai_stat_blood_vitaldrain_bonus; resetcvar bonsai_stat_blood_burst_ratio; resetcvar bonsai_stat_blood_clothing_heal; resetcvar bonsai_stat_blood_heal_chance; resetcvar bonsai_stat_blood_burst_cap; resetcvar bonsai_stat_blood_pact_ratio; resetcvar bonsai_stat_blood_pact_cap; resetcvar bonsai_stat_blood_tick_cap"
 }
 
 // =============================================================================

@@ -168,8 +168,9 @@ class TFLV_Upgrade_BloodDot : TFLV_Upgrade_Dot {
           healRatio += bonsai_stat_blood_vitaldrain_bonus * vitalDrain;
         // Scaled down (La Tailor Girl): each tick only heals with this probability, so a crowd of bleeding enemies
         // heals in bursts instead of a steady stream.
-        double scale = TFLV_VitalPool.LifestealScale(plr);
-        bool proc = scale >= 1.0 || frandom[BloodHeal](0.0, 1.0) < scale;
+        // bonsai_stat_blood_heal_chance applies to everyone; the La Tailor Girl chance stacks on top of it.
+        double chance = bonsai_stat_blood_heal_chance * TFLV_VitalPool.LifestealScale(plr);
+        bool proc = chance >= 1.0 || frandom[BloodHeal](0.0, 1.0) < chance;
         int healAmt = max(1, int(dealt * healRatio));
         int took = proc ? TFLV_VitalPool.Restore(plr, healAmt) : 0;
         // Blood Pact: what the main pool could not take becomes armour.
