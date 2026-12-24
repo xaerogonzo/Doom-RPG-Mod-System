@@ -417,6 +417,7 @@ class TFLV_Debug : Object play {
         pawn.A_Face(mon, 0, 0);
         double dz = (mon.pos.z + mon.height * 0.5) - (pawn.pos.z + players[player].viewheight);
         pawn.pitch = -VectorAngle(pawn.Distance2D(mon), dz);
+        if (argv.size() >= 3) pawn.angle += argv[2].ToDouble(); // optional aim offset in degrees: tg-shoot/<offset>
         let w = players[player].ReadyWeapon;
         let st = w.GetAtkState(false);
         if (st) players[player].SetPsprite(PSP_WEAPON, st);

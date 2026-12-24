@@ -1236,11 +1236,11 @@ OptionMenu "GunBonsaiStatWeapon"
   Slider "Fragmentation - Spread Arc",               "bonsai_stat_frag_arc", 0.05, 1.0, 0.05, 2
   TFLV_Tooltip "1.0 = full 360 ring. 0.5 = 180 forward cone. 0.25 = 90 tight cone."
   Slider "Homing - Base Lock-On Range",              "bonsai_stat_homing_base_range", 16, 256, 16, 0
-  TFLV_Tooltip "Base lock-on range in map units. Default 64. Also added per level."
+  TFLV_Tooltip "Lock-on and steering range is this x (6 + 2 per level), up to 1024 units. Default 64: level 1 = 512 units, level 5 = 1024. The shot steers from the moment it is fired."
   Slider "Homing - Terminal Turn Rate",              "bonsai_stat_homing_turn_rate", 0.25, 3.0, 0.25, 2
-  TFLV_Tooltip "Multiplier on homing turn speed. Default 1.0 = level deg/tic."
+  TFLV_Tooltip "Multiplier on homing turn speed. Default 1.0 = (2 + level) degrees per tic."
   Slider "Homing - Aim Cone (level 1)",             "bonsai_stat_homing_cone", 5, 45, 5, 0
-  TFLV_Tooltip "A homing shot locks onto the enemy closest to where it was aimed, if that is within this many degrees of its heading. Each level adds 5, up to 60. Nothing in the cone: it flies straight. Default 15."
+  TFLV_Tooltip "A homing shot locks onto the enemy closest to where it was aimed, if that is within this many degrees of its heading. Each level adds 5, up to 75. Nothing in the cone: it flies straight. Default 30."
   Slider "Piercing Shots - Damage Per Hit (%)",      "bonsai_stat_piercing_damage", 0.10, 0.90, 0.05, 2
   TFLV_Tooltip "Share of damage kept for each enemy a shot has already passed. The first enemy always takes full damage. The same at every level: higher levels pass more enemies, not harder hits. Default 0.60."
   Slider "Piercing Shots - Extra Enemies Per Level", "bonsai_stat_piercing_extra_hits", 0, 4, 1, 0

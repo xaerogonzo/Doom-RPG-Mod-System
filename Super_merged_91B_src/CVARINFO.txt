@@ -287,7 +287,7 @@ server float bonsai_stat_ricochet_cone_max    = 120.0; // widest the cone gets
 // Piercing Shots - damage fraction per hit (lower = less damage each pass)
 server float bonsai_stat_piercing_damage = 0.60;  // damage kept per enemy already passed, at level 1 (higher levels keep more)
 server int   bonsai_stat_piercing_extra_hits = 1;     // enemies a shot passes = 1 + level * this
-server float bonsai_stat_homing_cone = 15.0;        // degrees around the aim a homing shot may lock onto, at level 1 (+5 per level, up to 60)
+server float bonsai_stat_homing_cone = 30.0;        // degrees around the aim a homing shot may lock onto, at level 1 (+5 per level, up to 75)
 
 // Overdrive - kill streak damage charge upgrade
 server float bonsai_stat_overdrive_damage  = 0.08; // damage multiplier added per charge stack (+8% default)

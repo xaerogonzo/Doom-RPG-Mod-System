@@ -4,15 +4,25 @@
 class TFLV_Upgrade_HomingShots : TFLV_Upgrade_BaseUpgrade {
   // Degrees around the shot's heading in which a target can be locked.
   static double LockCone(uint lvl) {
-    return min(60.0, double(bonsai_stat_homing_cone) + 5.0 * double(max(1, lvl) - 1));
+    return min(75.0, double(bonsai_stat_homing_cone) + 5.0 * double(max(1, lvl) - 1));
+  }
+
+  // How far away a shot can lock on and keep steering, in map units. Steering starts at launch, so this is also
+  // the distance over which a shot can bend toward its target.
+  static double HomingRange(uint lvl) {
+    return double(bonsai_stat_homing_base_range) * (6.0 + 2.0 * double(max(1, lvl)));
+  }
+
+  // Degrees per tic the shot can turn.
+  static double TurnPerTic(uint lvl) {
+    return (2.0 + double(min(lvl, 40))) * double(bonsai_stat_homing_turn_rate);
   }
 
   // Picks the monster closest to where the shot is pointing (by angle, not by
   // distance), once, at launch. Nothing inside the cone means no lock and the
   // shot flies straight.
   static Actor PickTarget(Actor shot, uint lvl) {
-    double range = double(bonsai_stat_homing_base_range) + lvl * double(bonsai_stat_homing_base_range);
-    double search = min(ceil(range / 128.0), 8) * 128;
+    double search = min(ceil(HomingRange(lvl) / 128.0), 8) * 128;
     double cone = LockCone(lvl);
     Array<Actor> found;
     TFLV_Util.MonstersInRadius(shot, search, found);
@@ -47,11 +57,9 @@ class TFLV_Upgrade_HomingShots : TFLV_Upgrade_BaseUpgrade {
   }
 
   override void GetTooltipFields(Dictionary fields, uint level) {
-    uint range_per_level = bonsai_stat_homing_base_range;
-    uint base = bonsai_stat_homing_base_range;
-    fields.insert("lock-range", AsMeters(min(ceil((base + level*range_per_level)/128.0), 8)*128));
-    fields.insert("homing-range", AsMeters(base+level*range_per_level));
-    fields.insert("dps", string.format("%d", ceil(min(level, 90) * bonsai_stat_homing_turn_rate)*35/2));
+    fields.insert("lock-range", AsMeters(min(ceil(HomingRange(level)/128.0), 8)*128));
+    fields.insert("homing-range", AsMeters(min(HomingRange(level), 1024)));
+    fields.insert("dps", string.format("%d", int(TurnPerTic(level) * 35)));
     fields.insert("cone", string.format("%.0f", LockCone(level)));
   }
 }
@@ -62,7 +70,7 @@ class TFLV_Upgrade_HomingShots_Aux : Inventory {
   States {
     Homing:
       TNT1 A 0 DoHoming();
-      TNT1 A 2;
+      TNT1 A 1;
       LOOP;
   }
 
@@ -79,12 +87,12 @@ class TFLV_Upgrade_HomingShots_Aux : Inventory {
       Destroy();
       return;
     }
-    double range = double(bonsai_stat_homing_base_range) + level * double(bonsai_stat_homing_base_range);
-    if (owner.Distance3D(t) > range) return;
+    if (owner.Distance3D(t) > min(TFLV_Upgrade_HomingShots.HomingRange(level), 1024.0)) return;
     if (!owner.CheckSight(t)) return;
+    double turn = TFLV_Upgrade_HomingShots.TurnPerTic(level);
     owner.A_SeekerMissile(
       0,
-      ceil(min(level, 90) * bonsai_stat_homing_turn_rate),
+      int(ceil(turn)),
       SMF_PRECISE | SMF_CURSPEED);
   }
 }
