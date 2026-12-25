@@ -849,6 +849,8 @@ user bool	vmm_perm_weaponlevel2		= false;
 // =============================================================================
 server bool hyperv_gb_mobility     = true;   // Gate dash/jump/crouch/ledge/doublejump behind upgrade
 server bool hyperv_gb_melee        = true;   // Gate auto-melee/combo/parry behind upgrade
+nosave server int  hyperv_gb_slomo_depth_cap = 100;  // set by the Bullet Time upgrade: highest slowdown depth % its level allows (your menu value is a ceiling under it)
+nosave server int  hyperv_gb_slomo_pts_cap   = 0;    // set by the Bullet Time upgrade: highest slomo point pool its level allows (0 = no cap)
 server bool hyperv_gb_slomo        = true;   // Gate bullet time behind upgrade (also disables Swiftness)
 server bool hyperv_gb_health_regen = true;   // Gate health regen behind upgrade
 server bool hyperv_gb_armor_regen  = true;   // Gate armor regen behind upgrade

@@ -74,6 +74,7 @@ class TFLV_HyperV_IntegrationHandler : EventHandler
         SetI("hyperv_gb_lvl_armor_regen",  int(lvArmorRegen));
         SetI("hyperv_gb_lvl_ammo_regen",   int(lvAmmoRegen));
         SetI("hyperv_gb_lvl_slomo",        int(lvSlomo));
+        TFLV_Upgrade_HyperV_BulletTime.ApplyCaps(lvSlomo);
         SetI("hyperv_gb_lvl_hook",         int(lvHook));
         SetI("hyperv_gb_lvl_teleporter",   int(lvTeleporter));
 
@@ -326,13 +327,20 @@ class TFLV_Upgrade_HyperV_BulletTime : TFLV_Upgrade_BaseUpgrade
     {
         uint lv = info.upgrades.Level("TFLV_Upgrade_HyperV_BulletTime");
         TFLV_HyperV_IntegrationHandler.SetI("hyperv_gb_lvl_slomo", int(lv));
+        ApplyCaps(lv);
+    }
+    // What the upgrade level allows goes into cap cvars. The player's own Slowdown Depth and point pool settings
+    // (Hyper-V menu) are never written, so they save normally and act as a ceiling under these caps.
+    static void ApplyCaps(uint lv)
+    {
+        if (lv < 1) return;
         int scaleLvs = max(0, int(lv) - 1);
         int pts   = CVar.FindCVar("bonsai_hyperv_slomo_pts_base").GetInt()
                     + scaleLvs * CVar.FindCVar("bonsai_hyperv_slomo_pts_per_level").GetInt();
         int depth = CVar.FindCVar("bonsai_hyperv_slomo_base_depth").GetInt()
                     + scaleLvs * CVar.FindCVar("bonsai_hyperv_slomo_depth_per_level").GetInt();
-        TFLV_HyperV_IntegrationHandler.SetI("sm_totalslomopoints", pts);
-        TFLV_HyperV_IntegrationHandler.SetI("sm_slowdown_depth",   min(100, depth));
+        TFLV_HyperV_IntegrationHandler.SetI("hyperv_gb_slomo_pts_cap",   pts);
+        TFLV_HyperV_IntegrationHandler.SetI("hyperv_gb_slomo_depth_cap", min(100, depth));
     }
     override void OnDeactivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
     {

@@ -444,7 +444,10 @@ class SlomoHandler : EventHandler
 		showMinReadyMsg         = GetBool("sm_minimumpointreadymsg");
 		slomoCooldownReadyAtStart = GetBool("sm_cooldownreadyatstart");
 
+		// The menu value is a ceiling: the Gun Bonsai Bullet Time upgrade can only lower it (it no longer overwrites it).
 		totalSlomoPoints        = GetInt("sm_totalslomopoints");
+		int ptsCap              = GetInt("hyperv_gb_slomo_pts_cap");
+		if (ptsCap > 0) totalSlomoPoints = min(totalSlomoPoints, ptsCap);
 		minimumSlomoPoints      = GetInt("sm_minimumslomopoints");
 		slomoCooldownTime       = GetInt("sm_slomocooldownticks");
 		slomoPointRecharge      = GetInt("sm_slomorechargedelay");
@@ -460,7 +463,8 @@ class SlomoHandler : EventHandler
 		invulnDepth             = GetInt("sm_invuln_depth");
 		invulnInfinite          = GetBool("sm_invuln_infinite");
 		invulnZeroCooldown      = GetBool("sm_invuln_zero_cooldown");
-		slowdownDepth           = clamp(GetInt("sm_slowdown_depth"), 1, 100);
+		int depthCap            = GetInt("hyperv_gb_slomo_depth_cap");
+		slowdownDepth           = clamp(min(GetInt("sm_slowdown_depth"), depthCap > 0 ? depthCap : 100), 1, 100);
 	}
 
 	private static bool GetBool(String name)
