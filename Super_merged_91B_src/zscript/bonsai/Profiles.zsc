@@ -312,7 +312,7 @@ class TFLV_Profiles play
   // END GENERATED HYPERV LIST
 
   // BEGIN GENERATED COMPANION LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
-  // 41 Companions server settings (bool/int/float/color). Left out: companions_enabled (master switch), companions_compat (game setup).
+  // 44 Companions server settings (bool/int/float/color). Left out: companions_enabled (master switch), companions_compat (game setup).
   // types: 0 bool, 1 int, 2 float, 3 color
   static void GetCompanionCVars(out Array<String> n, out Array<int> t)
   {
@@ -357,6 +357,9 @@ class TFLV_Profiles play
     n.Push("F_ReviveSpeed"); t.Push(2);
     n.Push("F_ReviveWarmup"); t.Push(1);
     n.Push("F_ReviveLimit"); t.Push(1);
+    n.Push("F_ReviveRange"); t.Push(1);
+    n.Push("F_ReviveHealthCap"); t.Push(1);
+    n.Push("F_ReviveMaxSeconds"); t.Push(1);
   }
   // END GENERATED COMPANION LIST
 
@@ -572,9 +575,14 @@ class TFLV_Profiles play
     n.Push("bonsai_hyperv_unlock_slomo");
     n.Push("bonsai_hyperv_unlock_slomo_extended");
     n.Push("bonsai_synthesis_one_element");
-    n.Push("bonsai_elem_both_masters");
     n.Push("bonsai_artifact_synthesis");
     n.Push("bonsai_xp_hp_normalize");
+    // Companion resurrection (appended last): time cut per level, time floor, revive health, max health lost per revive, max health floor
+    n.Push("bonsai_companions_revive_time_per_level");
+    n.Push("bonsai_companions_revive_time_min");
+    n.Push("bonsai_companions_revive_hp_start");
+    n.Push("bonsai_companions_revive_hp_loss");
+    n.Push("bonsai_companions_revive_hp_min");
     // NOTE: bonsai_upg_hyperv_* rarity CVars are also excluded here,
     // same reason as the bonsai_upg_* block above.
   }
@@ -901,6 +909,8 @@ class TFLV_Profiles play
     v.Push(0); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(0);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(12); v.Push(45); v.Push(60); v.Push(10); v.Push(50);
   }
 
   static void BalancedInts(out Array<int> v)
@@ -929,6 +939,8 @@ class TFLV_Profiles play
     v.Push(1); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(0);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(10); v.Push(50); v.Push(50); v.Push(15); v.Push(40);
   }
 
   static void ChallengingInts(out Array<int> v)
@@ -957,6 +969,8 @@ class TFLV_Profiles play
     v.Push(0); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(0);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(8); v.Push(55); v.Push(40); v.Push(20); v.Push(35);
   }
 
   static void PunishingInts(out Array<int> v)
@@ -985,6 +999,8 @@ class TFLV_Profiles play
     v.Push(0); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(0);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(5); v.Push(60); v.Push(30); v.Push(25); v.Push(30);
   }
 
   static void BrutalInts(out Array<int> v)
@@ -1013,6 +1029,8 @@ class TFLV_Profiles play
     v.Push(0); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(1);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(10); v.Push(50); v.Push(50); v.Push(15); v.Push(40);
   }
 
   static void BrutalHardInts(out Array<int> v)
@@ -1041,6 +1059,8 @@ class TFLV_Profiles play
     v.Push(0); v.Push(1);
     // XP scaling for tough monsters: on for the Brutal Doom profile
     v.Push(1);
+    // Companion resurrection: time cut per level, time floor, revive health, max health lost per revive, max health floor (percent)
+    v.Push(5); v.Push(60); v.Push(30); v.Push(25); v.Push(30);
   }
 
 // =============================================================================

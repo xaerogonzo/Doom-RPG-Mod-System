@@ -396,6 +396,29 @@ class TFLV_Debug : Object play {
         let st = pl.ReadyWeapon.GetAtkState(false);
         if (st) { h.dbgCycleStart = gametic; pl.SetPsprite(PSP_WEAPON, st); }
       }
+    } else if (argv[1] == "comp-add" && argv.size() >= 3) {
+      // Test helper: spawn a companion (friendly monster with the Companions enhancer) in front of the player.
+      let pawn = players[player].mo;
+      if (pawn) {
+        let m = Actor.Spawn(argv[2], pawn.pos + (cos(pawn.angle) * 120, sin(pawn.angle) * 120, 0));
+        if (m) {
+          m.bFRIENDLY = true;
+          m.ChangeTID(9300 + arg);
+          m.GiveInventory("TFCO_FriendEnhancer", 1);
+        }
+      }
+    } else if (argv[1] == "comp-kill") {
+      Actor a;
+      let it = ThinkerIterator.Create("Actor");
+      while (a = Actor(it.Next())) if (a.tid == 9300 + arg && a.health > 0) a.DamageMobj(null, null, 999999, "None", DMG_FORCED);
+    } else if (argv[1] == "comp-dump") {
+      // Test helper: state of test companion number arg (health, resurrection progress).
+      let it = ThinkerIterator.Create("Actor");
+      Actor a;
+      while (a = Actor(it.Next())) if (a.tid == 9300 + arg) {
+        let fe = TFCO_FriendEnhancer(a.FindInventory("TFCO_FriendEnhancer"));
+        console.printf("BONSAI comp%s hp=%d start=%d goal=%d reviving=%d count=%d", argv.size() >= 3 ? argv[2] : "", a.health, a.StartHealth, fe ? fe.RevivingGoal : -1, fe ? fe.Reviving : -1, fe ? fe.ReviveCount : -1);
+      }
     } else if (argv[1] == "tg-clear") {
       let it = ThinkerIterator.Create("Actor");
       Actor a;

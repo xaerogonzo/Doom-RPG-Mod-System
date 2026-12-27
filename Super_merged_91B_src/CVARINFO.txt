@@ -344,6 +344,11 @@ server int  bonsai_companions_boss_min_level      = 3;  // upgrade level to unlo
 server int  bonsai_companions_archvile_min_level  = 2;  // upgrade level to unlock archvile (0=disabled)
 server int  bonsai_companions_base_revives        = 1;  // resurrections at level 1
 server int  bonsai_companions_revives_per_level   = 1;  // additional resurrections per level
+server int  bonsai_companions_revive_time_per_level = 10; // % cut from the resurrection time per upgrade level above 1
+server int  bonsai_companions_revive_time_min     = 50; // resurrection time never drops below this % of the base time
+server int  bonsai_companions_revive_hp_start     = 50; // % of its max health a companion comes back with
+server int  bonsai_companions_revive_hp_loss      = 15; // % of max health a companion permanently loses per resurrection
+server int  bonsai_companions_revive_hp_min       = 40; // max health never drops below this % of normal
 
 // Behavior — tunable regardless of mode
 server bool  F_Targetting      = true;
@@ -380,6 +385,9 @@ server bool  F_Revive          = true;
 server bool  F_ReviveMsg       = true;
 server float F_ReviveSpeed     = 1.0;
 server int   F_ReviveWarmup    = 70;
+server int   F_ReviveRange     = 320; // map units from the corpse you can be while it revives (about 10 m); was a fixed 78
+server int   F_ReviveHealthCap = 4000; // monsters above this health revive like one with exactly this much
+server int   F_ReviveMaxSeconds = 30; // revive time at speed 1.0 for a monster at the health cap (a weak one takes about 4 s)
 server int   F_ReviveLimit     = 0;   // used in standalone mode only (upgrade mode uses bonsai_companions_*)
 
 // =============================================================================

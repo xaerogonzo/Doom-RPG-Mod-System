@@ -1142,10 +1142,20 @@ OptionMenu "GunBonsaiStatCompanions"
   TFLV_Tooltip "Resurrection count per companion at upgrade level 1. 0 = unlimited resurrections. Default 1."
   Slider "Additional Resurrections/Level", "bonsai_companions_revives_per_level",   0, 5,  1, 0
   TFLV_Tooltip "Extra resurrections per companion gained per upgrade level. Default 1."
+  Slider "Revive Time Cut per Level (%)",  "bonsai_companions_revive_time_per_level", 0, 25, 1, 0
+  TFLV_Tooltip "Each upgrade level above 1 cuts the resurrection time by this percent of the base time. Default 10 (profiles vary)."
+  Slider "Revive Time Floor (%)",          "bonsai_companions_revive_time_min",     10, 100, 5, 0
+  TFLV_Tooltip "The resurrection time never drops below this percent of the base time, however high the level. Default 50."
+  Slider "Health on Revive (%)",           "bonsai_companions_revive_hp_start",     10, 100, 5, 0
+  TFLV_Tooltip "A resurrected companion comes back with this percent of its max health; standing near it heals it back up. Default 50."
+  Slider "Max Health Lost per Revive (%)", "bonsai_companions_revive_hp_loss",      0, 50, 1, 0
+  TFLV_Tooltip "Each resurrection permanently cuts the companion's max health by this percent of normal. This is the main price of a revive. Default 15."
+  Slider "Max Health Floor (%)",           "bonsai_companions_revive_hp_min",       10, 100, 5, 0
+  TFLV_Tooltip "Repeated revives never take max health below this percent of normal. Default 40."
 
   StaticText ""
   StaticText "Reset", GOLD
-  Command ">> Reset Companions Integration to Defaults", "resetcvar bonsai_companions_max_level; resetcvar bonsai_companions_base_allies; resetcvar bonsai_companions_allies_per_level; resetcvar bonsai_companions_max_allies; resetcvar bonsai_companions_boss_min_level; resetcvar bonsai_companions_archvile_min_level; resetcvar bonsai_companions_base_revives; resetcvar bonsai_companions_revives_per_level"
+  Command ">> Reset Companions Integration to Defaults", "resetcvar bonsai_companions_max_level; resetcvar bonsai_companions_base_allies; resetcvar bonsai_companions_allies_per_level; resetcvar bonsai_companions_max_allies; resetcvar bonsai_companions_boss_min_level; resetcvar bonsai_companions_archvile_min_level; resetcvar bonsai_companions_base_revives; resetcvar bonsai_companions_revives_per_level; resetcvar bonsai_companions_revive_time_per_level; resetcvar bonsai_companions_revive_time_min; resetcvar bonsai_companions_revive_hp_start; resetcvar bonsai_companions_revive_hp_loss; resetcvar bonsai_companions_revive_hp_min"
 }
 
 // -----------------------------------------------------------------------------
@@ -2065,7 +2075,13 @@ OptionMenu "CompanionsResurrection"
   Option "Death and revival announcements","F_ReviveMsg",   "YesNo"
   TFLV_Tooltip "Print console messages when a companion dies or is revived."
   Slider "Resurrection speed",             "F_ReviveSpeed", 0.25, 4.0, 0.25, 2
-  TFLV_Tooltip "Multiplier on resurrection time. Lower = faster. Default 1.0."
+  TFLV_Tooltip "How fast a companion is revived. Higher = faster (2.0 takes half the time). Default 1.0. Before this release the number worked the other way round."
+  Slider "Resurrection time at the health cap (s)", "F_ReviveMaxSeconds", 5, 120, 5, 0
+  TFLV_Tooltip "Revive time at speed 1.0 for a monster at or above the health cap below. Weaker monsters take less (about 4 seconds at the low end). Default 30."
+  Slider "Health cap for revive time",     "F_ReviveHealthCap", 500, 10000, 500, 0
+  TFLV_Tooltip "Monsters with more health than this revive in the same time as one with exactly this much. Default 4000, about a Cyberdemon."
+  Slider "Revive range (map units)",       "F_ReviveRange", 78, 640, 2, 0
+  TFLV_Tooltip "How close you must be to a corpse for it to revive. 78 is the old hug-the-corpse range. 320 (default) is about 10 m, so you can fight nearby while it revives."
   Slider "Warmup time (ticks)",            "F_ReviveWarmup", 0, 210, 35, 0
   TFLV_Tooltip "How long you must stand near the corpse before the process begins. 35 ticks = 1 second."
   Option "Resurrection limit (standalone)","F_ReviveLimit", "CompanionsRevLimit"
@@ -2073,7 +2089,8 @@ OptionMenu "CompanionsResurrection"
   StaticText ""
   StaticText "Resurrection process: stand near a dead", DARKGRAY
   StaticText "companion's corpse. Bigger monsters take", DARKGRAY
-  StaticText "longer. Stepping away stalls progress.", DARKGRAY
+  StaticText "longer (up to the health cap). Moving out of", DARKGRAY
+  StaticText "range stalls progress.", DARKGRAY
 }
 
 OptionValue "CompanionsCompat"  { 0, "Ultimate Doom"  1, "Doom 2"  2, "Heretic"  3, "Hexen"  4, "Chex Quest 3"  5, "Strife" }

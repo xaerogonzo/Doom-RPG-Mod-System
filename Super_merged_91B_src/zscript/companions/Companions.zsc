@@ -384,6 +384,36 @@ class TFCO_CompanionsSystem play {
     return (bonsai_companions_archvile_min_level > 0 && upglvl >= bonsai_companions_archvile_min_level);
   }
 
+  // Resurrection time. Seconds = 4 + (F_ReviveMaxSeconds - 4) * sqrt(health / F_ReviveHealthCap), so a weak monster
+  // takes a few seconds and one at or above the cap takes F_ReviveMaxSeconds, however much more health it has.
+  // Divided by F_ReviveSpeed (higher = faster) and cut by the Companions upgrade level (Gun Bonsai mode).
+  // Progress adds about one point every 2.4 tics, so 14.6 points per second.
+  static int ReviveGoal(Actor act, Actor master) {
+    double cap  = max(1, F_ReviveHealthCap);
+    double hp   = min(double(act.default.health), cap);
+    double most = max(4.0, double(F_ReviveMaxSeconds));
+    double secs = 4.0 + (most - 4.0) * sqrt(hp / cap);
+    secs *= frandom(0.85, 1.15) * ReviveTimeFactor(master) / max(0.05, F_ReviveSpeed);
+    return max(10, int(secs * 14.6));
+  }
+
+  // Share of the base resurrection time left at the player's Companions upgrade level.
+  static double ReviveTimeFactor(Actor master) {
+    if (!companions_gun_bonsai_mode) return 1.0;
+    let pp = PlayerPawn(master);
+    if (!pp) return 1.0;
+    let stats = TFLV_PerPlayerStats.GetStatsFor(pp);
+    int lvl = stats ? stats.upgrades.Level("TFLV_Upgrade_Companions") : 0;
+    double cut = max(0, lvl - 1) * double(bonsai_companions_revive_time_per_level);
+    return max(double(bonsai_companions_revive_time_min), 100.0 - cut) / 100.0;
+  }
+
+  // Share of its normal max health a companion has after it was resurrected 'count' times.
+  static double ReviveMaxHPFactor(int count) {
+    if (!companions_gun_bonsai_mode || count <= 0) return 1.0;
+    return max(double(bonsai_companions_revive_hp_min), 100.0 - double(bonsai_companions_revive_hp_loss) * count) / 100.0;
+  }
+
   // Max resurrections for a companion — from upgrade level or flat CVar.
   static int GetReviveLimit(int playerNumber) {
     if (!companions_gun_bonsai_mode)
@@ -728,7 +758,7 @@ class TFCO_FriendEnhancer : Inventory {
 
   // Per-tic passive healing, gated by F_Healing mode and proximity to master.
   private void TickHealing(Actor act, double distToMaster, bool canSeeMaster) {
-    int maxHP = int(act.default.health * F_HPMult);
+    int maxHP = int(act.default.health * F_HPMult * TFCO_CompanionsSystem.ReviveMaxHPFactor(ReviveCount));
     if (act.health >= maxHP || (level.time % F_HealRate) != 0) return;
 
     bool doHeal = (F_Healing == 1)
@@ -783,9 +813,7 @@ class TFCO_FriendEnhancer : Inventory {
   //       ReviveMessage, ReviveMessage2, ReviveExhaustedMsg.
   private void TickResurrection(Actor act) {
     if (!RevValue) {
-      RevivingGoal = int((5 + act.default.health * 0.5
-        + random(act.default.health / 4, act.default.health / 2))
-        * F_ReviveSpeed);
+      RevivingGoal = TFCO_CompanionsSystem.ReviveGoal(act, act.master);
       RevValue = true;
     }
 
@@ -817,7 +845,7 @@ class TFCO_FriendEnhancer : Inventory {
     double distToMaster = act.Distance3D(master);
 
     // Blue particles pulse around corpse while awaiting revival.
-    if ((level.time % 5) == 0 && distToMaster > 78 + act.radius)
+    if ((level.time % 5) == 0 && distToMaster > F_ReviveRange + act.radius)
       act.A_SpawnParticle("#2b84ff", SPF_RELATIVE | SPF_NOTIMEFREEZE | SPF_FULLBRIGHT,
         10, frandom(1, 6), 0,
         random(-act.radius + 5, act.radius + 5),
@@ -826,7 +854,7 @@ class TFCO_FriendEnhancer : Inventory {
         0, 0, frandom(0.5, 2.1), 0, 0, 0, 1, 0.1, 0.05);
 
     int warmup = F_ReviveWarmup;
-    if (distToMaster > 78 + act.radius) {
+    if (distToMaster > F_ReviveRange + act.radius) {
       // Player walked away — decay revival progress.
       if ((level.time % 4) == 0 && Reviving > 0) --Reviving;
       if (Reviving < 0) Reviving = 0;
@@ -875,9 +903,7 @@ class TFCO_FriendEnhancer : Inventory {
     ++ReviveCount;
     TFCO_CompanionsSystem.NotifyCompanionResurrect(); // VUAS achievement hook
     Reviving = 0; RevivingProcess = 0;
-    RevivingGoal = int((5 + act.default.health * 0.5
-      + random(act.default.health / 4, act.default.health / 2))
-      * F_ReviveSpeed);
+    RevivingGoal = TFCO_CompanionsSystem.ReviveGoal(act, master);
     act.A_Quake(3, 18, 0, 1024, "");
     act.A_StartSound("f_ally/revive", CHAN_5, CHANF_OVERLAP);
     master.A_SetBlend("#f51111", 0.4, 12);
@@ -907,6 +933,15 @@ class TFCO_FriendEnhancer : Inventory {
       act.A_SetSize(act.default.radius, act.default.height);
       act.A_SpawnItemEx("ArchvileFire", 0, 0, 32);
       act.SetStateLabel("Spawn");
+    }
+    // Gun Bonsai mode: it comes back weaker (part of its health) and permanently loses some max health.
+    double hpf = TFCO_CompanionsSystem.ReviveMaxHPFactor(ReviveCount);
+    if (companions_gun_bonsai_mode) {
+      int maxHP = max(1, int(act.default.health * F_HPMult * hpf));
+      act.StartHealth = maxHP;
+      act.health = clamp(int(maxHP * bonsai_companions_revive_hp_start / 100.0), 1, maxHP);
+      if (hpf < 1.0)
+        Console.PrintF("\cJ  Max health is now \cR%d%%\cJ of normal.", int(hpf * 100));
     }
     act.bFRIENDLY  = true;
     ReviveMessage  = false;
