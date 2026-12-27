@@ -418,6 +418,7 @@ class TFLV_Debug : Object play {
       while (a = Actor(it.Next())) if (a.tid == 9300 + arg) {
         let fe = TFCO_FriendEnhancer(a.FindInventory("TFCO_FriendEnhancer"));
         console.printf("BONSAI comp%s hp=%d start=%d goal=%d reviving=%d count=%d", argv.size() >= 3 ? argv[2] : "", a.health, a.StartHealth, fe ? fe.RevivingGoal : -1, fe ? fe.Reviving : -1, fe ? fe.ReviveCount : -1);
+        console.printf("BONSAI compstate%s cls=%s spr=%s inDeath=%d corpse=%d shootable=%d h=%.0f speed=%.1f", argv.size() >= 3 ? argv[2] : "", a.GetClassName(), TexMan.GetName(a.CurState.GetSpriteTexture(0)), a.InStateSequence(a.CurState, a.FindState("Death")) || a.InStateSequence(a.CurState, a.FindState("XDeath")), a.bCORPSE, a.bSHOOTABLE, a.height, a.speed);
       }
     } else if (argv[1] == "tg-clear") {
       let it = ThinkerIterator.Create("Actor");

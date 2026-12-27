@@ -934,6 +934,12 @@ class TFCO_FriendEnhancer : Inventory {
       act.A_SpawnItemEx("ArchvileFire", 0, 0, 32);
       act.SetStateLabel("Spawn");
     }
+    // A monster without a Raise state (Archvile, some mod monsters) is put back by hand, and death leaves it
+    // flagged as a corpse and not solid: it walked around as a "moving corpse" that other monsters could revive.
+    act.bCORPSE   = false;
+    act.bSOLID    = act.default.bSOLID;
+    act.bSHOOTABLE = true;
+    act.bISMONSTER = act.default.bISMONSTER;
     // Gun Bonsai mode: it comes back weaker (part of its health) and permanently loses some max health.
     double hpf = TFCO_CompanionsSystem.ReviveMaxHPFactor(ReviveCount);
     if (companions_gun_bonsai_mode) {
