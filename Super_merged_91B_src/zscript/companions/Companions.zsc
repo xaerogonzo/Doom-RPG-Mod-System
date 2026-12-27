@@ -940,6 +940,8 @@ class TFCO_FriendEnhancer : Inventory {
     act.bSOLID    = act.default.bSOLID;
     act.bSHOOTABLE = true;
     act.bISMONSTER = act.default.bISMONSTER;
+    // A_RaiseSelf(RF_NOCHECKPOSITION) leaves the corpse height (8), so a Colourful Hell Archvile stood up as a flat body.
+    act.A_SetSize(act.default.radius, act.default.height);
     // Gun Bonsai mode: it comes back weaker (part of its health) and permanently loses some max health.
     double hpf = TFCO_CompanionsSystem.ReviveMaxHPFactor(ReviveCount);
     if (companions_gun_bonsai_mode) {
