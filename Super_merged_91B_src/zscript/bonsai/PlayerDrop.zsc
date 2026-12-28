@@ -1,7 +1,8 @@
 // Player upgrade drop: a pickup that gives ONE free player upgrade choice. It costs no XP and does not change the
 // player's level.
 //
-// While any "feature" upgrade can still unlock something, the drop offers only those. Once none can, it offers any
+// While any "feature" upgrade can still unlock something, the drop offers only those. Companions and Indestructible
+// are deliberately not features: they are strong enough to stay at their ordinary (rare) odds. Once none can, it offers any
 // player upgrade and appears far less often (bonsai_pdrop_unlocked_rate). Nothing is remembered about this: it is
 // worked out at each roll and each pickup, so switching a feature on or off mid-game takes effect at once.
 //
@@ -14,17 +15,10 @@ class TFLV_PlayerDropRules : Object play {
   static int FeatureLevel(string cls) {
     if (cls == "TFLV_Upgrade_HyperV_Mobility") return TFLV_HyperV_UpgradeHelper.MobilityFinal();
     if (cls == "TFLV_Upgrade_HyperV_Melee") return TFLV_HyperV_UpgradeHelper.MeleeFinal();
-    if (cls == "TFLV_Upgrade_HyperV_HealthRegen") return 1;
-    if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return 1;
-    if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return 2; // level 2 adds the backpack
+    if (cls == "TFLV_Upgrade_HyperV_HealthRegen") return bonsai_pdrop_regens ? 1 : 0;
+    if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return bonsai_pdrop_regens ? 1 : 0;
+    if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return bonsai_pdrop_regens ? 2 : 0; // level 2 adds the backpack
     if (cls == "TFLV_Upgrade_SaveGate") return 1;
-    if (cls == "TFLV_Upgrade_Companions") {
-      // Boss and Archvile companions unlock at their own levels (0 = that kind is off).
-      return max(1, max(bonsai_companions_boss_min_level, bonsai_companions_archvile_min_level));
-    }
-    if (cls == "TFLV_Upgrade_Indestructible") {
-      return bonsai_indestructible_lives_on_boss ? max(1, bonsai_indestructible_boss_kill_level) : 1;
-    }
     return 0;
   }
 
@@ -33,8 +27,7 @@ class TFLV_PlayerDropRules : Object play {
   static void LockedUpgrades(TFLV_PerPlayerStats stats, Array<TFLV_Upgrade_BaseUpgrade> found, Array<int> weights) {
     static const string FEATURES[] = {
       "TFLV_Upgrade_HyperV_Mobility", "TFLV_Upgrade_HyperV_Melee", "TFLV_Upgrade_HyperV_HealthRegen",
-      "TFLV_Upgrade_HyperV_ArmorRegen", "TFLV_Upgrade_HyperV_AmmoRegen", "TFLV_Upgrade_SaveGate",
-      "TFLV_Upgrade_Companions", "TFLV_Upgrade_Indestructible"
+      "TFLV_Upgrade_HyperV_ArmorRegen", "TFLV_Upgrade_HyperV_AmmoRegen", "TFLV_Upgrade_SaveGate"
     };
     found.Clear();
     weights.Clear();

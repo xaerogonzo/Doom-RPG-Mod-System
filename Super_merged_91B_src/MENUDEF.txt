@@ -3170,7 +3170,9 @@ OptionMenu "GunBonsaiRareFinds"
   StaticText "Player upgrade drops (blue gem) give one free player upgrade.", DARKGRAY
   StaticText "While a feature is still locked they only offer unlocks.", DARKGRAY
   Option "Player upgrade drops", "bonsai_pdrop_enabled", "OnOff"
-  TFLV_Tooltip "A blue gem with one free player upgrade, no XP cost. While any feature upgrade (Mobility, Combat Training, the regens, Companions, Indestructible, Save Gate) can still unlock something, it offers only those. After that it offers any player upgrade, much more rarely."
+  TFLV_Tooltip "A blue gem with one free player upgrade, no XP cost. While any feature upgrade (Mobility, Combat Training, the regens, Save Gate) can still unlock something, it offers only those. After that it offers any player upgrade, much more rarely."
+  Option "Regens count as unlocks", "bonsai_pdrop_regens", "OnOff"
+  TFLV_Tooltip "On: health, armor and ammo regen are among the unlocks the gem offers first. Off: they are treated like any other upgrade."
   Slider "Monster kill chance (%)", "bonsai_pdrop_kill_chance", 0, 20, 0.1, 1
   TFLV_Tooltip "Chance that any killed monster drops one, while something is still locked. 0 = never."
   Slider "Elite kill chance (%)", "bonsai_pdrop_elite_chance", 0, 100, 1, 0
