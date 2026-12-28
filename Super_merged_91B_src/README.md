@@ -125,7 +125,7 @@ Six saveable profile slots each capture all balance tuning, XP pacing, rarity ti
 
 Save, Apply, and Reset all require an active game session.
 
-**Exporting profiles:** Open the Profiles menu and click **Export All Saved Profiles to Console** to print each saved slot as a ready-to-paste console command. Import by pasting `bonsai_profile_N "their-string-here"` into the console and clicking Apply.
+**Exporting profiles:** Open the Profiles menu and click **Export All Saved Profiles to Console** to print each saved slot as a ready-to-paste console command. Import by pasting `bonsai_profile_N "their-string-here"` into the console and clicking Apply. Saved strings use a compact form starting `~1,`; older `name=value` strings still import, but compact ones need this version or newer.
 
 ### Weapon Types and Wimpy Weapons
 

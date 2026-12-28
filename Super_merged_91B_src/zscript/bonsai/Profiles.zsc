@@ -10,8 +10,10 @@
 //   5 = Brutal Doom Easy (was Brutal Mode)
 //   6 = Brutal Doom Hard
 //
-// Storage: one Dictionary-string CVar per slot (bonsai_profile_0 .. _5).
-//   Format: ZScript Dictionary.toString() — self-describing key=value pairs.
+// Storage: one string CVar per slot (bonsai_profile_0 .. _6).
+//   Format: "~1," then one entry per setting: a 4-character code of the CVar name
+//   followed by the value, comma separated (see NameCode). Older saves are plain
+//   "name=value,..." and still load; Expand() turns the short form back into that.
 //   Unknown keys on load are silently skipped (forward-compatible).
 //   Missing keys fall back to the slot's hardcoded defaults (backward-compatible).
 //
@@ -26,6 +28,68 @@
 //   bonsai-profile-save-N    N = 0-5
 //   bonsai-profile-reset-N   N = 0-5
 // =============================================================================
+
+// Spreads a large Apply / Reset over several tics. Every changed setting is sent as its own network
+// message, and too many in one tic abort the engine ("Attempted to write past end of stream").
+// Apply / Reset make the same Set calls in the same order every time, so a pass writes a limited
+// number of values, remembers where it stopped, and is run again from there on the next tic.
+// The next pass is asked for from UiTick, which also runs while a menu pauses the game.
+class TFLV_ProfileWriter : StaticEventHandler
+{
+  const MAX_WRITES = 120; // per tic; about 6000 bytes, well under the engine's limit
+  enum EOp { OP_NONE, OP_APPLY, OP_RESET }
+
+  private int op, slot, player, pnum;
+  private int call, resume, written;
+  private bool cut;
+
+  static TFLV_ProfileWriter Get()
+  {
+    return TFLV_ProfileWriter(StaticEventHandler.Find("TFLV_ProfileWriter"));
+  }
+
+  // A new Apply / Reset (replaces one still in progress).
+  void Start(int newop, int newslot, int newpnum)
+  {
+    op = newop; slot = newslot; pnum = newpnum;
+    player = newpnum < 0 ? consolePlayer : newpnum;
+    resume = 0;
+    BeginPass();
+  }
+
+  void BeginPass() { call = 0; written = 0; cut = false; }
+
+  // Called for every setting, changed or not. True if this one is to be written now.
+  bool Allow(bool differs)
+  {
+    int i = call++;
+    if (cut || i < resume || !differs) return false;
+    if (written >= MAX_WRITES) { cut = true; resume = i; return false; }
+    ++written;
+    return true;
+  }
+
+  // Ends a pass. True when nothing is left to write.
+  bool EndPass()
+  {
+    if (cut) return false;
+    op = OP_NONE;
+    return true;
+  }
+
+  override void UiTick()
+  {
+    if (op != OP_NONE && player == consolePlayer) EventHandler.SendNetworkEvent("bonsai-pwrite");
+  }
+
+  override void NetworkProcess(ConsoleEvent evt)
+  {
+    if (evt.name != "bonsai-pwrite" || op == OP_NONE) return;
+    BeginPass();
+    if (op == OP_APPLY) TFLV_Profiles.ApplyPass(slot, pnum);
+    else TFLV_Profiles.ResetPass(slot, pnum);
+  }
+}
 
 class TFLV_Profiles play
 {
@@ -1094,13 +1158,20 @@ class TFLV_Profiles play
   // pnum: player whose Hyper-V (vmm_*) settings are read/written; -1 = the console player.
   static void Apply(int profile, int pnum = -1)
   {
+    TFLV_ProfileWriter.Get().Start(TFLV_ProfileWriter.OP_APPLY, profile, pnum);
+    ApplyPass(profile, pnum);
+  }
+
+  // One tic's worth of an Apply (see TFLV_ProfileWriter).
+  static void ApplyPass(int profile, int pnum)
+  {
     Array<String> floatNames, intNames;
     Array<double> floatVals;
     Array<int>    intVals;
     GetFloatCVarNames(floatNames);
     GetIntCVarNames(intNames);
 
-    String stored = GetStoredString(profile);
+    String stored = Expand(GetStoredString(profile));
     // Sanity-check the stored string: valid saves contain "=" separators.
     // The old buggy format used Dictionary.ToString() which produces JSON-like
     // output incompatible with our parser — detect and discard it gracefully.
@@ -1133,6 +1204,8 @@ class TFLV_Profiles play
     if (validStored && stored.IndexOf("vmm_") >= 0) ApplyHyperVStored(stored, hp);
     else ApplyHyperVOverrides(profile, hp);
 
+    if (!TFLV_ProfileWriter.Get().EndPass()) return; // the rest follows on the next tics
+
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
     };
@@ -1152,6 +1225,80 @@ class TFLV_Profiles play
     while (n > 1 && s.ByteAt(n - 1) == 48) --n; // '0'
     if (n > 1 && s.ByteAt(n - 1) == 46) --n;    // '.'
     return s.Left(n);
+  }
+
+  // ---- Compact storage ---------------------------------------------------------------------
+  // Setting names are about two thirds of a "name=value" string, so each is stored as a
+  // 4-character code of the name. A code of the name (not its position) means lists can be
+  // reordered or extended without breaking saved profiles. Renaming a CVar drops its saved value.
+
+  const PACKED_MARK = "~1,";
+
+  // FNV-1a of the name, written as 4 base-62 characters.
+  private static String NameCode(String name)
+  {
+    static const String DIGITS[] = {
+      "0","1","2","3","4","5","6","7","8","9",
+      "a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",
+      "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"
+    };
+    uint h = 0x811C9DC5;
+    for (int i = 0; i < name.Length(); ++i) h = (h ^ name.ByteAt(i)) * 0x01000193;
+    String code = "";
+    int v = int(h & 0x7FFFFFFF); // ZScript divides a uint as signed
+    for (int i = 0; i < 4; ++i) { code = code .. DIGITS[v % 62]; v /= 62; }
+    return code;
+  }
+
+  // code -> name for every setting a profile can hold. On a clash the first name keeps the code
+  // and the later one is stored in full.
+  private static Dictionary NameCodes()
+  {
+    Array<String> all, part;
+    Array<int> types, scopes;
+    GetFloatCVarNames(all);
+    GetIntCVarNames(part);              all.Append(part); part.Clear();
+    GetHyperVCVars(part, types);        all.Append(part); part.Clear(); types.Clear();
+    GetCompanionCVars(part, types);     all.Append(part); part.Clear(); types.Clear();
+    GetRulesCVars(part, types, scopes); all.Append(part);
+
+    Dictionary codes = Dictionary.Create();
+    for (int i = 0; i < all.Size(); ++i)
+    {
+      String code = NameCode(all[i]);
+      if (codes.At(code).Length() == 0) codes.Insert(code, all[i]);
+    }
+    return codes;
+  }
+
+  private static String Entry(Dictionary codes, String name, String val)
+  {
+    String code = NameCode(name);
+    if (codes.At(code) == name) return code .. val;
+    return name .. "=" .. val;
+  }
+
+  // Any stored string as "name=value,...". Old-format strings come back unchanged.
+  static String Expand(String stored)
+  {
+    if (stored.IndexOf(PACKED_MARK) != 0) return stored;
+    Dictionary codes = NameCodes();
+    Array<String> entries;
+    stored.Mid(PACKED_MARK.Length()).Split(entries, ",");
+    String full = "";
+    for (int i = 0; i < entries.Size(); ++i)
+    {
+      String entry = entries[i];
+      if (entry.IndexOf("=") < 0)
+      {
+        String name = codes.At(entry.Left(4));
+        if (name.Length() == 0) continue; // a setting this version does not have
+        entry = name .. "=" .. entry.Mid(4);
+      }
+      if (full.Length() > 0) full = full .. ",";
+      full = full .. entry;
+    }
+    return full;
   }
 
   static void Save(int profile, int pnum = -1)
@@ -1177,22 +1324,22 @@ class TFLV_Profiles play
     GetFloatCVarNames(floatNames);
     GetIntCVarNames(intNames);
 
-    // Serialize as "key=value,key=value,..." — no JSON dependency, safe to parse
-    // back with simple split. Comma separator; values never contain commas.
+    // Comma separator; values never contain commas.
+    Dictionary codes = NameCodes();
     String serial = "";
     for (int i = 0; i < floatNames.Size(); ++i)
     {
       CVar cv = CVar.FindCVar(floatNames[i]);
       if (!cv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
-      serial = serial .. floatNames[i] .. "=" .. Num(cv.GetFloat());
+      serial = serial .. Entry(codes, floatNames[i], Num(cv.GetFloat()));
     }
     for (int i = 0; i < intNames.Size(); ++i)
     {
       CVar cv = CVar.FindCVar(intNames[i]);
       if (!cv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
-      serial = serial .. intNames[i] .. "=" .. String.Format("%d", cv.GetInt());
+      serial = serial .. Entry(codes, intNames[i], String.Format("%d", cv.GetInt()));
     }
 
     // Hyper-V settings of the saving player (shared string; the last save wins).
@@ -1206,7 +1353,7 @@ class TFLV_Profiles play
         String hv = ReadHyperV(hn[i], ht[i], hp);
         if (hv == "<missing>") continue;
         if (serial.Length() > 0) serial = serial .. ",";
-        serial = serial .. hn[i] .. "=" .. hv;
+        serial = serial .. Entry(codes, hn[i], hv);
       }
     }
 
@@ -1218,7 +1365,7 @@ class TFLV_Profiles play
       CVar ccv = CVar.FindCVar(cn[i]);
       if (!ccv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
-      serial = serial .. cn[i] .. "=" .. ReadTyped(ccv, ct[i]);
+      serial = serial .. Entry(codes, cn[i], ReadTyped(ccv, ct[i]));
     }
 
     // Indestructible and Doom Points settings (server ones as they are, user ones of the saving player).
@@ -1229,8 +1376,10 @@ class TFLV_Profiles play
       CVar rcv = (rs[i] == 1 && hp >= 0) ? CVar.GetCVar(rn[i], players[hp]) : CVar.FindCVar(rn[i]);
       if (!rcv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
-      serial = serial .. rn[i] .. "=" .. ReadTyped(rcv, rt[i]);
+      serial = serial .. Entry(codes, rn[i], ReadTyped(rcv, rt[i]));
     }
+
+    serial = PACKED_MARK .. serial;
 
     // The engine sends this as one network message and aborts near 14000 bytes, so refuse rather than crash.
     if (serial.Length() > SERIAL_LIMIT)
@@ -1248,6 +1397,12 @@ class TFLV_Profiles play
 
   static void Reset(int profile, int pnum = -1)
   {
+    TFLV_ProfileWriter.Get().Start(TFLV_ProfileWriter.OP_RESET, profile, pnum);
+    ResetPass(profile, pnum);
+  }
+
+  static void ResetPass(int profile, int pnum)
+  {
     if (profile >= 0 && profile <= 6)
       SetStoredString(profile, "");
 
@@ -1260,6 +1415,8 @@ class TFLV_Profiles play
     GetHardcodedInts(profile, intVals);
     ApplyAllCVars(floatNames, floatVals, intNames, intVals);
     ApplyHyperVOverrides(profile, ResolvePlayer(pnum));
+
+    if (!TFLV_ProfileWriter.Get().EndPass()) return;
 
     static const String NAMES[] = {
       "Default", "Balanced", "Challenging", "Punishing", "Custom", "Brutal Doom Easy", "Brutal Doom Hard"
@@ -1312,8 +1469,14 @@ class TFLV_Profiles play
 
   // Only values that differ are written: every write is sent as a network message, and writing the whole profile at
   // once overflows the engine's buffer ("Attempted to write past end of stream").
-  private static void SetInt(CVar cv, int val) { if (cv.GetInt() != val) cv.SetInt(val); }
-  private static void SetFloat(CVar cv, double val) { if (abs(cv.GetFloat() - val) > 0.00001) cv.SetFloat(val); }
+  private static void SetInt(CVar cv, int val)
+  {
+    if (TFLV_ProfileWriter.Get().Allow(cv.GetInt() != val)) cv.SetInt(val);
+  }
+  private static void SetFloat(CVar cv, double val)
+  {
+    if (TFLV_ProfileWriter.Get().Allow(abs(cv.GetFloat() - val) > 0.00001)) cv.SetFloat(val);
+  }
 
   private static void SetHyperV(CVar cv, int type, String val)
   {
@@ -1323,7 +1486,7 @@ class TFLV_Profiles play
       case 0:  SetInt(cv, val.ToInt() != 0 ? 1 : 0); break;
       case 1:  SetInt(cv, val.ToInt()); break;
       case 2:  SetFloat(cv, val.ToDouble()); break;
-      default: if (cv.GetString() != val) cv.SetString(val); break;
+      default: if (TFLV_ProfileWriter.Get().Allow(cv.GetString() != val)) cv.SetString(val); break;
     }
   }
 
