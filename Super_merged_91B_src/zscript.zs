@@ -44,7 +44,7 @@ version "2.5"
 #include "zscript/bonsai/menu/StatusDisplay.zsc"
 #include "zscript/bonsai/menu/WeaponLevelUpMenu.zsc"
 #include "zscript/bonsai/menu/ManualLevelMenu.zsc"
-#include "zscript/bonsai/menu/DropPriorityMenu.zsc"
+#include "zscript/bonsai/menu/PlayerDropsMenu.zsc"
 
 // --- Gun Bonsai upgrades ---
 #include "zscript/bonsai/upgrades/BaseUpgrade.zsc"

@@ -85,6 +85,8 @@ OptionMenu "GunBonsaiOptions"
   TFLV_Tooltip "Turn Gun Bonsai sound cues off, essential-only or full, and override single cues. The weapon level-up sound keeps its own option above. Hyper-V movement sounds are in the Hyper-V options."
   TFLV_AnimatedSubmenu "Rare finds",                      "GunBonsaiRareFinds"
   TFLV_Tooltip "A rare artifact that gives your equipped weapon one free upgrade choice. It can appear beside power-ups (each kind has its own chance) and drop from bosses. Set a chance to 0 to turn that source off."
+  TFLV_AnimatedSubmenu "Player upgrade drops",            "GunBonsaiPlayerDrops"
+  TFLV_Tooltip "The blue gem: how often it drops, and which feature unlocks it offers first."
   TFLV_AnimatedSubmenu "Save Gate (Simple Saving)",      "GunBonsaiSaveGate"
   TFLV_Tooltip "Lock Simple Saving's quicksave and save items until you take the Save Gate upgrade. Only has an effect when Simple Saving is loaded. Saved and applied with the balance profiles."
   Option "$TFLV_OPT_NAME_LEVELUP_FLASH", "bonsai_levelup_flash", "OnOff"
@@ -3140,18 +3142,44 @@ OptionMenu "GunBonsaiHyperVUnlocks"
   TFLV_Tooltip "Level at which Bullet Time also works during berserk and invulnerability. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
 }
 
-OptionMenu "GunBonsaiDropPriority"
+OptionMenu "GunBonsaiPlayerDrops"
 {
-  class TFLV_Menu_DropPriority
-  Title "Unlock priority"
+  class TFLV_Menu_PlayerDrops
+  Title "Player upgrade drops"
   TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
   TFLV_TooltipAppearance "", "", "tfttbg"
 
-  StaticText "While one of these is below its level, the blue gem offers only those.", DARKGRAY
-  StaticText "0 = not prioritised. Each slider stops at the upgrade's max level.", DARKGRAY
+  StaticText "A blue gem gives one free player upgrade, with no XP cost.", DARKGRAY
   StaticText ""
+  Option "Player upgrade drops", "bonsai_pdrop_enabled", "OnOff"
+  TFLV_Tooltip "Master switch. Off: none appear and any on the floor cannot be used."
+  Slider "Most drops per map", "bonsai_pdrop_map_cap", 0, 5, 1, 0
+  TFLV_Tooltip "0 = no limit."
+
+  StaticText ""
+  StaticText "Chances while there is an unlock to offer", GOLD
+  Slider "Monster kill (%)", "bonsai_pdrop_kill_chance", 0, 20, 0.05, 2
+  TFLV_Tooltip "Chance that any killed monster drops one. 0 = never."
+  Slider "Elite kill (%)", "bonsai_pdrop_elite_chance", 0, 100, 0.5, 1
+  TFLV_Tooltip "Used instead for bosses and elite monsters (Elite health threshold under Rare finds)."
+  Slider "Secret found (%)", "bonsai_pdrop_secret_chance", 0, 100, 0.5, 1
+  TFLV_Tooltip "Chance that finding a secret leaves one."
+
+  StaticText ""
+  StaticText "Chances afterwards, or with priority off", GOLD
+  Slider "Monster kill (%)", "bonsai_pdrop_any_kill_chance", 0, 20, 0.05, 2
+  TFLV_Tooltip "Used when every prioritised upgrade has reached its level, or priority is off. 0 = never."
+  Slider "Elite kill (%)", "bonsai_pdrop_any_elite_chance", 0, 100, 0.5, 1
+  TFLV_Tooltip "The same, for bosses and elite monsters."
+  Slider "Secret found (%)", "bonsai_pdrop_any_secret_chance", 0, 100, 0.5, 1
+  TFLV_Tooltip "The same, for secrets."
+
+  StaticText ""
+  StaticText "Unlock priority", GOLD
+  StaticText "While one of these is below its level, the gem offers only those.", DARKGRAY
+  StaticText "0 = not prioritised. Each slider stops at the upgrade's max level.", DARKGRAY
   Option "Offer unlocks first", "bonsai_pdrop_priority", "OnOff"
-  TFLV_Tooltip "Off: the gem offers any player upgrade, at the any-upgrade drop rate."
+  TFLV_Tooltip "Off: the gem offers any player upgrade, with the second set of chances."
   StaticText ""
   Slider "Mobility up to level", "bonsai_pdrop_upto_mobility", 0, 10, 1, 0
   TFLV_Tooltip "Jump, crouch, dash, ledge grab and double jump."
@@ -3193,23 +3221,6 @@ OptionMenu "GunBonsaiRareFinds"
   StaticText ""
   Slider "Most per map", "bonsai_artifact_map_cap", 0, 5, 1, 0
   TFLV_Tooltip "The most artifacts that can appear on one map, all sources together. 0 = no limit."
-  StaticText ""
-  StaticText "Player upgrade drops (blue gem) give one free player upgrade.", DARKGRAY
-  StaticText "They can offer feature unlocks first: see Unlock priority.", DARKGRAY
-  Option "Player upgrade drops", "bonsai_pdrop_enabled", "OnOff"
-  TFLV_Tooltip "A blue gem with one free player upgrade, no XP cost."
-  TFLV_AnimatedSubmenu "Unlock priority", "GunBonsaiDropPriority"
-  TFLV_Tooltip "Choose whether the gem offers feature unlocks first, and up to which level for each."
-  Slider "Monster kill chance (%)", "bonsai_pdrop_kill_chance", 0, 20, 0.1, 1
-  TFLV_Tooltip "Chance that any killed monster drops one, while something is still locked. 0 = never."
-  Slider "Elite kill chance (%)", "bonsai_pdrop_elite_chance", 0, 100, 1, 0
-  TFLV_Tooltip "Chance used instead for bosses and elite monsters (Elite health threshold above)."
-  Slider "Secret chance (%)", "bonsai_pdrop_secret_chance", 0, 100, 1, 0
-  TFLV_Tooltip "Chance that finding a secret leaves one."
-  Slider "Any-upgrade drop rate (%)", "bonsai_pdrop_unlocked_rate", 0, 100, 1, 0
-  TFLV_Tooltip "When the gem has no unlock to offer (all done, or priority off), the three chances are multiplied by this. 100 = no change, 0 = no more drops."
-  Slider "Most drops per map", "bonsai_pdrop_map_cap", 0, 5, 1, 0
-  TFLV_Tooltip "0 = no limit."
 }
 
 OptionMenu "GunBonsaiSaveGate"

@@ -364,7 +364,7 @@ class TFLV_Profiles play
   // END GENERATED COMPANION LIST
 
   // BEGIN GENERATED RULES LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
-  // 67 Indestructible, Doom Points and player upgrade drop settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
+  // 69 Indestructible, Doom Points and player upgrade drop settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
   // types: 0 bool, 1 int, 2 float, 3 color; scope: 0 server cvar, 1 per-player user cvar
   static void GetRulesCVars(out Array<String> n, out Array<int> t, out Array<int> s)
   {
@@ -426,7 +426,9 @@ class TFLV_Profiles play
     n.Push("bonsai_pdrop_kill_chance"); t.Push(2); s.Push(0);
     n.Push("bonsai_pdrop_elite_chance"); t.Push(2); s.Push(0);
     n.Push("bonsai_pdrop_secret_chance"); t.Push(2); s.Push(0);
-    n.Push("bonsai_pdrop_unlocked_rate"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_any_kill_chance"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_any_elite_chance"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_any_secret_chance"); t.Push(2); s.Push(0);
     n.Push("bonsai_pdrop_map_cap"); t.Push(1); s.Push(0);
     n.Push("bonsai_pdrop_priority"); t.Push(0); s.Push(0);
     n.Push("bonsai_pdrop_upto_mobility"); t.Push(1); s.Push(0);

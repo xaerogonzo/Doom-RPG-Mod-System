@@ -1030,12 +1030,14 @@ server bool bonsai_synthesis_one_element = false; // Elemental Synthesis needs o
 server bool bonsai_elem_both_masters = false; // a weapon may take both masters of an element (default: one or the other)
 server bool bonsai_artifact_synthesis = true;   // the rare artifact may offer Elemental Synthesis with any one elemental upgrade
 // Player upgrade drop: one free player upgrade. Offers only upgrades that still unlock a feature; when none are left
-// (or with priority off) it offers any player upgrade, at bonsai_pdrop_unlocked_rate percent of these chances.
+// (or with priority off) it offers any player upgrade, with the bonsai_pdrop_any_* chances.
 server bool bonsai_pdrop_enabled = true;
 server float bonsai_pdrop_kill_chance = 1.0;       // % per monster killed; 0 = off
 server float bonsai_pdrop_elite_chance = 25.0;     // % per elite (see bonsai_artifact_elite_health); 0 = off
 server float bonsai_pdrop_secret_chance = 10.0;    // % per secret found; 0 = off
-server float bonsai_pdrop_unlocked_rate = 15.0;    // % of the chances above once every feature is unlocked
+server float bonsai_pdrop_any_kill_chance = 0.15;  // the same three once there is no unlock to offer
+server float bonsai_pdrop_any_elite_chance = 4.0;
+server float bonsai_pdrop_any_secret_chance = 1.5;
 server int bonsai_pdrop_map_cap = 1;               // most per map (0 = no limit)
 server bool bonsai_pdrop_priority = true;          // offer unlocks first; off = any player upgrade
 server int bonsai_pdrop_upto_mobility = 3;         // unlock priority lasts up to this level (0 = not prioritised)

@@ -3,7 +3,7 @@
 //
 // While any "feature" upgrade can still unlock something, the drop offers only those. Companions and Indestructible
 // are deliberately not features: they are strong enough to stay at their ordinary (rare) odds. Once none can, it offers any
-// player upgrade and appears far less often (bonsai_pdrop_unlocked_rate). Nothing is remembered about this: it is
+// player upgrade, with its own (much lower) chances, bonsai_pdrop_any_*. Nothing is remembered about this: it is
 // worked out at each roll and each pickup, so switching a feature on or off mid-game takes effect at once.
 //
 // Sources, each rolled once when it happens: a monster kill, an elite kill (its own chance) and a found secret.
@@ -56,13 +56,12 @@ class TFLV_PlayerDropRules : Object play {
     return false;
   }
 
-  // Roll once for one source. 'chance' is the percentage while something is still locked.
-  static void Roll(Actor at, double chance) {
+  // Roll once for one source: 'unlockChance' applies while there is an unlock to offer, 'anyChance' otherwise.
+  static void Roll(Actor at, double unlockChance, double anyChance) {
     let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
-    if (!at || !h || !h.BonsaiEnabled() || !bonsai_pdrop_enabled || chance <= 0 || !h.DropCapOpen()) return;
-    bool locked = AnyLocked();
-    if (locked) chance *= h.DropLuck();
-    else chance *= bonsai_pdrop_unlocked_rate / 100.0;
+    if (!at || !h || !h.BonsaiEnabled() || !bonsai_pdrop_enabled || !h.DropCapOpen()) return;
+    // The bad-luck bonus is only for unlocks.
+    double chance = AnyLocked() ? unlockChance * h.DropLuck() : anyChance;
     if (chance <= 0) return;
     if (chance < 100.0 && frandom[TFLV_Upgrade_RNG_PlayerDrop](0, 100) >= chance) return;
     double ang = random[TFLV_Upgrade_RNG_PlayerDrop](0, 359);

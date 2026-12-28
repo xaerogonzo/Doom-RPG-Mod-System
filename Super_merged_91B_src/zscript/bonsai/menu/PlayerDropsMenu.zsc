@@ -1,6 +1,6 @@
-// The "Unlock priority" page. Its sliders are declared in MENUDEF with a generic range; on opening, each one is cut
+// The "Player upgrade drops" page. Its unlock sliders are declared in MENUDEF with a generic range; on opening, each one is cut
 // to the highest level its upgrade can currently reach (the max-level settings can be changed in play).
-class TFLV_Menu_DropPriority : TFLV_TooltipOptionMenu {
+class TFLV_Menu_PlayerDrops : TFLV_TooltipOptionMenu {
   override void Init(Menu parent, OptionMenuDescriptor desc) {
     super.Init(parent, desc);
     for (int i = 0; i < mDesc.mItems.size(); ++i) {

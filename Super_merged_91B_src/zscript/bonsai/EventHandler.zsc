@@ -335,7 +335,7 @@ class TFLV_EventHandler : StaticEventHandler {
       int fresh = sc - artifact_seen_secrets[i];
       artifact_seen_secrets[i] = sc;
       if (fresh > 0 && !artifact_quiet) {
-        for (int n = 0; n < min(fresh, 5); ++n) TFLV_PlayerDropRules.Roll(players[i].mo, bonsai_pdrop_secret_chance);
+        for (int n = 0; n < min(fresh, 5); ++n) TFLV_PlayerDropRules.Roll(players[i].mo, bonsai_pdrop_secret_chance, bonsai_pdrop_any_secret_chance);
       }
       if (fresh <= 0 || !on || artifact_quiet) continue;
       for (int n = 0; n < min(fresh, 5); ++n)
@@ -421,8 +421,9 @@ class TFLV_EventHandler : StaticEventHandler {
     if (!artifact_quiet && BonsaiEnabled() && bonsai_pdrop_enabled && died.bISMONSTER && died.bCOUNTKILL
         && !died.bFRIENDLY && !PlayerPawn(died) && !died.FindInventory("TFLV_DropRolled")) {
       died.GiveInventoryType("TFLV_DropRolled");
-      TFLV_PlayerDropRules.Roll(died,
-          TFLV_RareArtifact.IsElite(died) ? bonsai_pdrop_elite_chance : bonsai_pdrop_kill_chance);
+      bool elite = TFLV_RareArtifact.IsElite(died);
+      TFLV_PlayerDropRules.Roll(died, elite ? bonsai_pdrop_elite_chance : bonsai_pdrop_kill_chance,
+          elite ? bonsai_pdrop_any_elite_chance : bonsai_pdrop_any_kill_chance);
     }
 
     // Track player deaths so WorldLoaded can distinguish a same-map respawn
