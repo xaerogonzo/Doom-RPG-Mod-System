@@ -1046,6 +1046,8 @@ server int bonsai_pdrop_upto_hregen = 1;
 server int bonsai_pdrop_upto_aregen = 1;
 server int bonsai_pdrop_upto_ammoregen = 2;        // level 2 adds the backpack
 server int bonsai_pdrop_upto_savegate = 1;
+server int bonsai_pdrop_upto_hudmap = 3;
+server int bonsai_pdrop_upto_hudspy = 2;
 server bool bonsai_artifact_enabled = true;
 server float bonsai_artifact_item_chance = 1.0;   // % chance beside a big pickup (power-up, big health/armour, or whatever replaces one); 0 = off
 server int bonsai_artifact_secret_odds = 20;       // each secret found: 1 in N chance (higher = rarer), 0 = off
@@ -1063,6 +1065,17 @@ server int bonsai_savegate_cap_per_level = 1;     // extra items you can hold pe
 // Pool rarity of the Save Gate upgrade: 0=Disabled 1=VeryRare 2=Rare 3=Uncommon 4=Common 5=Favored.
 // Favored by default so a player who locked saving behind it is offered it reasonably soon.
 server int bonsai_upg_savegate = 5;
+// HUD upgrades: unlock Target HUD's minimap and Target Spy a piece at a time (needs Target HUD).
+// Each *_level is the upgrade level that gives the feature (0 = free). Saved with the balance profiles.
+server bool bonsai_hudgate_enabled = false;
+server int bonsai_hudgate_map_level = 1;
+server int bonsai_hudgate_friends_level = 1;
+server int bonsai_hudgate_enemies_level = 2;
+server int bonsai_hudgate_secrets_level = 3;     // secret highlights and unexplored lines
+server int bonsai_hudgate_spy_level = 1;         // Target Spy: name and health bar
+server int bonsai_hudgate_spydetail_level = 2;   // numbers, flags, frames, on-target
+server int bonsai_upg_hudminimap = 5;            // pool rarity, 0=Disabled .. 5=Favored
+server int bonsai_upg_hudtargetspy = 5;
 // Automated tests only: do not open the level-up menu (an open menu pauses the game); tests answer with bonsai_dbg.
 nosave server bool bonsai_test_force_slowed = false; // test only: pretend another mod is slowing the weapon
 nosave server bool bonsai_test_no_menu = false;

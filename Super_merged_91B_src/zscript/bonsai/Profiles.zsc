@@ -364,7 +364,7 @@ class TFLV_Profiles play
   // END GENERATED COMPANION LIST
 
   // BEGIN GENERATED RULES LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
-  // 69 Indestructible, Doom Points and player upgrade drop settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
+  // 78 Indestructible, Doom Points and player upgrade drop settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
   // types: 0 bool, 1 int, 2 float, 3 color; scope: 0 server cvar, 1 per-player user cvar
   static void GetRulesCVars(out Array<String> n, out Array<int> t, out Array<int> s)
   {
@@ -437,6 +437,15 @@ class TFLV_Profiles play
     n.Push("bonsai_pdrop_upto_aregen"); t.Push(1); s.Push(0);
     n.Push("bonsai_pdrop_upto_ammoregen"); t.Push(1); s.Push(0);
     n.Push("bonsai_pdrop_upto_savegate"); t.Push(1); s.Push(0);
+    n.Push("bonsai_pdrop_upto_hudmap"); t.Push(1); s.Push(0);
+    n.Push("bonsai_pdrop_upto_hudspy"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_enabled"); t.Push(0); s.Push(0);
+    n.Push("bonsai_hudgate_map_level"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_friends_level"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_enemies_level"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_secrets_level"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_spy_level"); t.Push(1); s.Push(0);
+    n.Push("bonsai_hudgate_spydetail_level"); t.Push(1); s.Push(0);
   }
   // END GENERATED RULES LIST
 
@@ -1133,6 +1142,18 @@ class TFLV_Profiles play
       pname, wasSaved ? "from saved data" : "hardcoded defaults");
   }
 
+  const SERIAL_LIMIT = 13700;
+
+  // A float without its padding zeros ("25.000000" -> "25"): the saved string has a hard size limit.
+  private static String Num(double v)
+  {
+    String s = String.Format("%.6f", v);
+    int n = s.Length();
+    while (n > 1 && s.ByteAt(n - 1) == 48) --n; // '0'
+    if (n > 1 && s.ByteAt(n - 1) == 46) --n;    // '.'
+    return s.Left(n);
+  }
+
   static void Save(int profile, int pnum = -1)
   {
     if (profile < 0 || profile > 6)
@@ -1164,7 +1185,7 @@ class TFLV_Profiles play
       CVar cv = CVar.FindCVar(floatNames[i]);
       if (!cv) continue;
       if (serial.Length() > 0) serial = serial .. ",";
-      serial = serial .. floatNames[i] .. "=" .. String.Format("%.6f", cv.GetFloat());
+      serial = serial .. floatNames[i] .. "=" .. Num(cv.GetFloat());
     }
     for (int i = 0; i < intNames.Size(); ++i)
     {
@@ -1211,6 +1232,12 @@ class TFLV_Profiles play
       serial = serial .. rn[i] .. "=" .. ReadTyped(rcv, rt[i]);
     }
 
+    // The engine sends this as one network message and aborts near 14000 bytes, so refuse rather than crash.
+    if (serial.Length() > SERIAL_LIMIT)
+    {
+      Console.PrintF("\c[RED]Gun Bonsai:\c- Profile NOT saved: %d bytes is over the engine's limit of %d.", serial.Length(), SERIAL_LIMIT);
+      return;
+    }
     storeCv.SetString(serial);
 
     static const String NAMES[] = {
@@ -1270,7 +1297,7 @@ class TFLV_Profiles play
     {
       case 0:  return cv.GetInt() != 0 ? "1" : "0";
       case 1:  return String.Format("%d", cv.GetInt());
-      case 2:  return String.Format("%.6f", cv.GetFloat());
+      case 2:  return Num(cv.GetFloat());
       default: return cv.GetString();
     }
   }

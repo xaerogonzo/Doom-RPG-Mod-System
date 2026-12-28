@@ -164,6 +164,12 @@ TFLV_Upgrade_Companions_TT = "@allies companions. @boss-info @arch-info @revive-
 TFLV_Upgrade_SaveGate_Name = "Save Gate";
 TFLV_Upgrade_SaveGate_Desc = "Unlocks Simple Saving. Lv1: quicksave and save items. Lv2: secrets give saves. Lv3: bosses drop saves. Lv4: saves survive map changes. Every level holds more saves.";
 TFLV_Upgrade_SaveGate_TT = "Save Gate (@unlocked) @cap";
+TFLV_Upgrade_HudMinimap_Name = "Tactical Map";
+TFLV_Upgrade_HudMinimap_Desc = "Unlocks the minimap. Lv1: map and friends. Lv2: enemies. Lv3: secrets and unexplored lines.";
+TFLV_Upgrade_HudMinimap_TT = "Tactical Map (@unlocked)";
+TFLV_Upgrade_HudTargetSpy_Name = "Target Scanner";
+TFLV_Upgrade_HudTargetSpy_Desc = "Unlocks Target Spy. Lv1: name and health bar. Lv2: numbers, flags and frames.";
+TFLV_Upgrade_HudTargetSpy_TT = "Target Scanner (@unlocked)";
 
 // Blood tree
 TFLV_Upgrade_SanguineShots_Name = "\c[RED]Sanguine Inscription";

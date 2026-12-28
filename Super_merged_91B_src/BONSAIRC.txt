@@ -112,6 +112,11 @@ register TFLV_Upgrade_Companions;
 # Only offered when Simple Saving is loaded and its gate is switched on (see SaveGate.zsc).
 register TFLV_Upgrade_SaveGate;
 
+# HUD upgrades - player upgrades that unlock Target HUD's minimap and Target Spy.
+# Only offered when Target HUD is loaded and the HUD gate is switched on (see TargetHudGate.zsc).
+register TFLV_Upgrade_HudMinimap;
+register TFLV_Upgrade_HudTargetSpy;
+
 # Disable Juggler upgrade in Hellrider, since it doesn't work with HR weapon switching.
 ifdef EndieWeapon { unregister TFLV_Upgrade_Juggler; }
 

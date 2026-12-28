@@ -1,0 +1,151 @@
+// =============================================================================
+// HUD upgrades — Gun Bonsai x Target HUD bridge
+//
+// Two player upgrades that unlock Target HUD's minimap and Target Spy a piece at
+// a time. Target HUD does the hiding and knows nothing about levels: it reads one
+// CVar, jgphud_gate_allow (-1 = nothing locked, otherwise the bits below), which
+// TFLV_HudGateHandler works out from the player's levels. Target HUD works
+// without this mod, and the upgrades never show up unless Target HUD is loaded
+// and the gate is on.
+//
+// Which level gives which feature is bonsai_hudgate_*_level (0 = free). Each
+// upgrade has as many levels as the highest of its settings, so there is no
+// separate max-level setting to keep in step.
+// =============================================================================
+
+class TFLV_HudGateHandler : EventHandler
+{
+    const SYNC_PERIOD = 35; // tics
+
+    // Bits of jgphud_gate_allow. Target HUD reads the same numbers.
+    const ALLOW_MAP = 1;
+    const ALLOW_FRIENDS = 2;
+    const ALLOW_ENEMIES = 4;
+    const ALLOW_SECRETS = 8;
+    const ALLOW_SPY = 16;
+    const ALLOW_SPY_DETAIL = 32;
+
+    static bool TargetHudPresent()
+    {
+        return CVar.FindCVar("jgphud_gate_allow") != null;
+    }
+
+    static clearscope int MapMaxLevel()
+    {
+        return max(max(bonsai_hudgate_map_level, bonsai_hudgate_friends_level),
+                   max(bonsai_hudgate_enemies_level, bonsai_hudgate_secrets_level));
+    }
+
+    static clearscope int SpyMaxLevel()
+    {
+        return max(bonsai_hudgate_spy_level, bonsai_hudgate_spydetail_level);
+    }
+
+    // A feature set to level 0 is free, which this also covers.
+    static int Bit(int level, int needed, int flag)
+    {
+        return level >= needed ? flag : 0;
+    }
+
+    static int Mask(int mapLevel, int spyLevel)
+    {
+        return Bit(mapLevel, bonsai_hudgate_map_level, ALLOW_MAP)
+             | Bit(mapLevel, bonsai_hudgate_friends_level, ALLOW_FRIENDS)
+             | Bit(mapLevel, bonsai_hudgate_enemies_level, ALLOW_ENEMIES)
+             | Bit(mapLevel, bonsai_hudgate_secrets_level, ALLOW_SECRETS)
+             | Bit(spyLevel, bonsai_hudgate_spy_level, ALLOW_SPY)
+             | Bit(spyLevel, bonsai_hudgate_spydetail_level, ALLOW_SPY_DETAIL);
+    }
+
+    // Writes the local player's unlocked features into Target HUD. Only the UI reads them.
+    static void Sync()
+    {
+        let cv = CVar.FindCVar("jgphud_gate_allow");
+        if (!cv) return;
+
+        int mask = -1;
+        let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
+        if (bonsai_hudgate_enabled && h && h.BonsaiEnabled())
+        {
+            int mapLevel = 0, spyLevel = 0;
+            if (playeringame[consoleplayer] && players[consoleplayer].mo)
+            {
+                let stats = TFLV_PerPlayerStats.GetStatsFor(players[consoleplayer].mo);
+                if (stats)
+                {
+                    mapLevel = stats.upgrades.Level("TFLV_Upgrade_HudMinimap");
+                    spyLevel = stats.upgrades.Level("TFLV_Upgrade_HudTargetSpy");
+                }
+            }
+            mask = Mask(mapLevel, spyLevel);
+        }
+        // Written only when it changes, so an idle sync costs a few lookups.
+        if (cv.GetInt() != mask)
+            cv.SetInt(mask);
+    }
+
+    override void WorldLoaded(WorldEvent e)       { Sync(); }
+    override void PlayerEntered(PlayerEvent e)    { Sync(); }
+    override void PlayerRespawned(PlayerEvent e)  { Sync(); }
+
+    override void WorldTick()
+    {
+        if (gametic % SYNC_PERIOD == 0)
+            Sync();
+    }
+}
+
+class TFLV_Upgrade_HudMinimap : TFLV_Upgrade_BaseUpgrade
+{
+    override bool IsSuitableForPlayer(TFLV_PerPlayerStats stats) const
+    {
+        if (!bonsai_hudgate_enabled || !TFLV_HudGateHandler.TargetHudPresent()) return false;
+        return int(stats.upgrades.Level("TFLV_Upgrade_HudMinimap")) < TFLV_HudGateHandler.MapMaxLevel();
+    }
+
+    override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
+    {
+        TFLV_HudGateHandler.Sync();
+    }
+
+    static string Add(string list, string item)
+    {
+        return list == "" ? item : list .. ", " .. item;
+    }
+
+    override void GetTooltipFields(Dictionary fields, uint level) const
+    {
+        int mask = TFLV_HudGateHandler.Mask(int(level), 0);
+        string got = "";
+        if (mask & TFLV_HudGateHandler.ALLOW_MAP)     got = Add(got, "map");
+        if (mask & TFLV_HudGateHandler.ALLOW_FRIENDS) got = Add(got, "friends");
+        if (mask & TFLV_HudGateHandler.ALLOW_ENEMIES) got = Add(got, "enemies");
+        if (mask & TFLV_HudGateHandler.ALLOW_SECRETS) got = Add(got, "secrets and unexplored lines");
+        fields.insert("unlocked", got == "" ? "Nothing yet." : got .. ".");
+    }
+}
+
+class TFLV_Upgrade_HudTargetSpy : TFLV_Upgrade_BaseUpgrade
+{
+    override bool IsSuitableForPlayer(TFLV_PerPlayerStats stats) const
+    {
+        if (!bonsai_hudgate_enabled || !TFLV_HudGateHandler.TargetHudPresent()) return false;
+        return int(stats.upgrades.Level("TFLV_Upgrade_HudTargetSpy")) < TFLV_HudGateHandler.SpyMaxLevel();
+    }
+
+    override void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info)
+    {
+        TFLV_HudGateHandler.Sync();
+    }
+
+    override void GetTooltipFields(Dictionary fields, uint level) const
+    {
+        int mask = TFLV_HudGateHandler.Mask(0, int(level));
+        string got = "Nothing yet.";
+        if (mask & TFLV_HudGateHandler.ALLOW_SPY) got = "name and health bar.";
+        if (mask & TFLV_HudGateHandler.ALLOW_SPY_DETAIL)
+            got = (mask & TFLV_HudGateHandler.ALLOW_SPY) ? "name, health bar, numbers, flags and frames."
+                                                         : "numbers, flags and frames.";
+        fields.insert("unlocked", got);
+    }
+}

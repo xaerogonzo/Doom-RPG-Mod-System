@@ -142,6 +142,10 @@ If Legendoom is installed, every N weapon levels (default 3), a qualifying weapo
 
 Two gems can drop, set up under Gun Bonsai Options > Rare finds and Player upgrade drops. The gold gem gives your equipped weapon one free upgrade. The blue gem gives one free player upgrade. By default it offers feature unlocks first (set which, and up to what level, on the Player upgrade drops page); afterwards it drops much more rarely and offers any player upgrade.
 
+## HUD upgrades (needs Target HUD)
+
+Off by default; switch on in Gun Bonsai Options > HUD upgrades. Target HUD's minimap and Target Spy then start hidden and are unlocked by two player upgrades, **Tactical Map** and **Target Scanner**. The level that gives each feature is a slider there.
+
 ## Indestructible
 
 When you would otherwise die, a life is consumed: 50 HP restored, brief invincibility, time slowdown, and a damage bonus.

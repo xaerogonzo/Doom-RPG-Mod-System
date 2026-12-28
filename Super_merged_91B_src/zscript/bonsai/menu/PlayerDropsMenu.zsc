@@ -24,6 +24,8 @@ class TFLV_Menu_PlayerDrops : TFLV_TooltipOptionMenu {
       let cv = CVar.FindCVar("bonsai_savegate_max_level");
       return cv ? max(1, cv.GetInt()) : 4;
     }
+    if (setting == 'bonsai_pdrop_upto_hudmap') return TFLV_HudGateHandler.MapMaxLevel();
+    if (setting == 'bonsai_pdrop_upto_hudspy') return TFLV_HudGateHandler.SpyMaxLevel();
     return 0;
   }
 }

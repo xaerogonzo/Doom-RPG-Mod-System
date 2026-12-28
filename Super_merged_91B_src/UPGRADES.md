@@ -58,6 +58,10 @@ Friendly monsters spawn at map start to fight alongside you. Each level increase
 
 All companion behavior — color tinting, pointer arrows, teleportation, healing mode, idle and follow range — is independently configurable in the Companions Options menu regardless of upgrade level.
 
+### Tactical Map and Target Scanner *(Target HUD only)*
+
+Offered when Target HUD is loaded and `Lock the HUD behind upgrades` is on. Tactical Map unlocks the minimap: Lv1 map and friendlies, Lv2 enemies, Lv3 secrets and unexplored lines. Target Scanner unlocks Target Spy: Lv1 name and health bar, Lv2 numbers, flags and frames. The levels are adjustable (`bonsai_hudgate_*_level`, 0 = free).
+
 ### Save Gate *(Simple Saving only)*
 
 Requires the Simple Saving mod to be loaded and `Lock saving behind the upgrade` to be on (Gun Bonsai Options > Save Gate), or this upgrade will not appear in the pool. It is a player upgrade with 4 levels by default (`bonsai_savegate_max_level`).

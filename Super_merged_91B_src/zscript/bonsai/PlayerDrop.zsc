@@ -20,6 +20,8 @@ class TFLV_PlayerDropRules : Object play {
     if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return bonsai_pdrop_upto_aregen;
     if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return bonsai_pdrop_upto_ammoregen;
     if (cls == "TFLV_Upgrade_SaveGate") return bonsai_pdrop_upto_savegate;
+    if (cls == "TFLV_Upgrade_HudMinimap") return bonsai_pdrop_upto_hudmap;
+    if (cls == "TFLV_Upgrade_HudTargetSpy") return bonsai_pdrop_upto_hudspy;
     return 0;
   }
 
@@ -28,7 +30,8 @@ class TFLV_PlayerDropRules : Object play {
   static void LockedUpgrades(TFLV_PerPlayerStats stats, Array<TFLV_Upgrade_BaseUpgrade> found, Array<int> weights) {
     static const string FEATURES[] = {
       "TFLV_Upgrade_HyperV_Mobility", "TFLV_Upgrade_HyperV_Melee", "TFLV_Upgrade_HyperV_HealthRegen",
-      "TFLV_Upgrade_HyperV_ArmorRegen", "TFLV_Upgrade_HyperV_AmmoRegen", "TFLV_Upgrade_SaveGate"
+      "TFLV_Upgrade_HyperV_ArmorRegen", "TFLV_Upgrade_HyperV_AmmoRegen", "TFLV_Upgrade_SaveGate",
+      "TFLV_Upgrade_HudMinimap", "TFLV_Upgrade_HudTargetSpy"
     };
     found.Clear();
     weights.Clear();

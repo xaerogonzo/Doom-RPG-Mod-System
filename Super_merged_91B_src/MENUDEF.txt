@@ -87,6 +87,8 @@ OptionMenu "GunBonsaiOptions"
   TFLV_Tooltip "A rare artifact that gives your equipped weapon one free upgrade choice. It can appear beside power-ups (each kind has its own chance) and drop from bosses. Set a chance to 0 to turn that source off."
   TFLV_AnimatedSubmenu "Player upgrade drops",            "GunBonsaiPlayerDrops"
   TFLV_Tooltip "The blue gem: how often it drops, and which feature unlocks it offers first."
+  TFLV_AnimatedSubmenu "HUD upgrades (Target HUD)",       "GunBonsaiHudGate"
+  TFLV_Tooltip "Lock Target HUD's minimap and Target Spy until you take their upgrades. Only has an effect when Target HUD is loaded."
   TFLV_AnimatedSubmenu "Save Gate (Simple Saving)",      "GunBonsaiSaveGate"
   TFLV_Tooltip "Lock Simple Saving's quicksave and save items until you take the Save Gate upgrade. Only has an effect when Simple Saving is loaded. Saved and applied with the balance profiles."
   Option "$TFLV_OPT_NAME_LEVELUP_FLASH", "bonsai_levelup_flash", "OnOff"
@@ -333,6 +335,10 @@ OptionMenu "GunBonsaiUpgradeToggles"
   TFLV_Tooltip "$TFLV_TOGGLE_INDESTRUCTIBLE"
   Option "Companions",          "bonsai_upg_companions",      "GunBonsaiUpgradeTier"
   TFLV_Tooltip "$TFLV_TOGGLE_COMPANIONS"
+  Option "Tactical Map (needs Target HUD)", "bonsai_upg_hudminimap", "GunBonsaiUpgradeTier"
+  TFLV_Tooltip "Rarity of the minimap upgrade. Disabled while the HUD gate is on means the minimap stays locked."
+  Option "Target Scanner (needs Target HUD)", "bonsai_upg_hudtargetspy", "GunBonsaiUpgradeTier"
+  TFLV_Tooltip "Rarity of the Target Spy upgrade. Disabled while the HUD gate is on means Target Spy stays locked."
   Option "Save Gate (needs Simple Saving)", "bonsai_upg_savegate", "GunBonsaiUpgradeTier"
   TFLV_Tooltip "Rarity of the Save Gate upgrade, which unlocks Simple Saving. Only offered when Simple Saving is loaded and Lock Saving is on. Default Favored."
 
@@ -3193,6 +3199,10 @@ OptionMenu "GunBonsaiPlayerDrops"
   TFLV_Tooltip "Level 1 starts resupply; level 2 adds the backpack."
   Slider "Save Gate up to level", "bonsai_pdrop_upto_savegate", 0, 6, 1, 0
   TFLV_Tooltip "Needs Simple Saving. Level 1 unlocks saving; by default 2 adds secret saves, 3 boss saves, 4 keeps them between maps."
+  Slider "Tactical Map up to level", "bonsai_pdrop_upto_hudmap", 0, 10, 1, 0
+  TFLV_Tooltip "Needs Target HUD and the HUD upgrades page switched on. The minimap upgrade."
+  Slider "Target Scanner up to level", "bonsai_pdrop_upto_hudspy", 0, 10, 1, 0
+  TFLV_Tooltip "Needs Target HUD and the HUD upgrades page switched on. The Target Spy upgrade."
 }
 
 OptionMenu "GunBonsaiRareFinds"
@@ -3221,6 +3231,36 @@ OptionMenu "GunBonsaiRareFinds"
   StaticText ""
   Slider "Most per map", "bonsai_artifact_map_cap", 0, 5, 1, 0
   TFLV_Tooltip "The most artifacts that can appear on one map, all sources together. 0 = no limit."
+}
+
+OptionMenu "GunBonsaiHudGate"
+{
+  class TFLV_TooltipOptionMenu
+  Title "HUD upgrades (Target HUD)"
+  TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
+  TFLV_TooltipAppearance "", "", "tfttbg"
+
+  StaticText "Two player upgrades unlock Target HUD a piece at a time. Does nothing unless Target HUD is loaded.", DARKGRAY
+  StaticText "Pick the level that gives each feature; 0 means you always have it.", DARKGRAY
+  StaticText ""
+  Option "Lock the HUD behind upgrades", "bonsai_hudgate_enabled", "OnOff"
+  TFLV_Tooltip "Off: Target HUD works as usual and the two upgrades are never offered."
+  StaticText ""
+  StaticText "--- Tactical Map ---", GOLD
+  Slider "Minimap at level", "bonsai_hudgate_map_level", 0, 5, 1, 0
+  TFLV_Tooltip "The minimap itself: the walls you have seen."
+  Slider "Friendlies on the map at level", "bonsai_hudgate_friends_level", 0, 5, 1, 0
+  TFLV_Tooltip "Companions and other friendly monsters on the minimap."
+  Slider "Enemies on the map at level", "bonsai_hudgate_enemies_level", 0, 5, 1, 0
+  TFLV_Tooltip "Enemies on the minimap. Target HUD's own filters still apply."
+  Slider "Secrets on the map at level", "bonsai_hudgate_secrets_level", 0, 5, 1, 0
+  TFLV_Tooltip "Secret highlights and unexplored lines. Until then Target HUD hides them."
+  StaticText ""
+  StaticText "--- Target Scanner ---", GOLD
+  Slider "Target Spy at level", "bonsai_hudgate_spy_level", 0, 5, 1, 0
+  TFLV_Tooltip "Name and health bar of the monster you aim at."
+  Slider "Target Spy details at level", "bonsai_hudgate_spydetail_level", 0, 5, 1, 0
+  TFLV_Tooltip "Health numbers, flags, frames and on-target bars."
 }
 
 OptionMenu "GunBonsaiSaveGate"

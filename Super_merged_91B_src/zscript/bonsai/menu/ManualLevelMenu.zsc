@@ -26,6 +26,8 @@ class TFLV_Menu_ManualLevelMenu : TFLV_Menu_GenericMenu {
     if (c == "TFLV_Upgrade_HazardSuit")            return "bonsai_upg_hazardsuit";
     if (c == "TFLV_Upgrade_Indestructible")        return "bonsai_upg_indestructible";
     if (c == "TFLV_Upgrade_Companions")            return "bonsai_upg_companions";
+    if (c == "TFLV_Upgrade_HudMinimap")            return "bonsai_upg_hudminimap";
+    if (c == "TFLV_Upgrade_HudTargetSpy")          return "bonsai_upg_hudtargetspy";
     if (c == "TFLV_Upgrade_Intuition")             return "bonsai_upg_intuition";
     if (c == "TFLV_Upgrade_Juggler")               return "bonsai_upg_juggler";
     if (c == "TFLV_Upgrade_LifeLeech")             return "bonsai_upg_lifeleech";
