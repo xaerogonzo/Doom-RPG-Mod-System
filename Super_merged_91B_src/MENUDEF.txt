@@ -3140,6 +3140,33 @@ OptionMenu "GunBonsaiHyperVUnlocks"
   TFLV_Tooltip "Level at which Bullet Time also works during berserk and invulnerability. Raising it makes the feature rarer, lowering it makes it come sooner. An upgrade can always reach its highest unlock level."
 }
 
+OptionMenu "GunBonsaiDropPriority"
+{
+  class TFLV_Menu_DropPriority
+  Title "Unlock priority"
+  TFLV_TooltipGeometry 0.0, 0.5, 0.35, 1.0, 0.5
+  TFLV_TooltipAppearance "", "", "tfttbg"
+
+  StaticText "While one of these is below its level, the blue gem offers only those.", DARKGRAY
+  StaticText "0 = not prioritised. Each slider stops at the upgrade's max level.", DARKGRAY
+  StaticText ""
+  Option "Offer unlocks first", "bonsai_pdrop_priority", "OnOff"
+  TFLV_Tooltip "Off: the gem offers any player upgrade, at the any-upgrade drop rate."
+  StaticText ""
+  Slider "Mobility up to level", "bonsai_pdrop_upto_mobility", 0, 10, 1, 0
+  TFLV_Tooltip "Jump, crouch, dash, ledge grab and double jump."
+  Slider "Combat Training up to level", "bonsai_pdrop_upto_melee", 0, 10, 1, 0
+  TFLV_Tooltip "Quick melee, combos and parry."
+  Slider "Health regen up to level", "bonsai_pdrop_upto_hregen", 0, 10, 1, 0
+  TFLV_Tooltip "Level 1 starts regeneration; higher levels raise the cap."
+  Slider "Armor recovery up to level", "bonsai_pdrop_upto_aregen", 0, 10, 1, 0
+  TFLV_Tooltip "Level 1 starts armor recovery; level 2 raises the cap."
+  Slider "Ammo resupply up to level", "bonsai_pdrop_upto_ammoregen", 0, 10, 1, 0
+  TFLV_Tooltip "Level 1 starts resupply; level 2 adds the backpack."
+  Slider "Save Gate up to level", "bonsai_pdrop_upto_savegate", 0, 6, 1, 0
+  TFLV_Tooltip "Needs Simple Saving. Level 1 unlocks saving; by default 2 adds secret saves, 3 boss saves, 4 keeps them between maps."
+}
+
 OptionMenu "GunBonsaiRareFinds"
 {
   class TFLV_TooltipOptionMenu
@@ -3168,19 +3195,19 @@ OptionMenu "GunBonsaiRareFinds"
   TFLV_Tooltip "The most artifacts that can appear on one map, all sources together. 0 = no limit."
   StaticText ""
   StaticText "Player upgrade drops (blue gem) give one free player upgrade.", DARKGRAY
-  StaticText "While a feature is still locked they only offer unlocks.", DARKGRAY
+  StaticText "They can offer feature unlocks first: see Unlock priority.", DARKGRAY
   Option "Player upgrade drops", "bonsai_pdrop_enabled", "OnOff"
-  TFLV_Tooltip "A blue gem with one free player upgrade, no XP cost. While any feature upgrade (Mobility, Combat Training, the regens, Save Gate) can still unlock something, it offers only those. After that it offers any player upgrade, much more rarely."
-  Option "Regens count as unlocks", "bonsai_pdrop_regens", "OnOff"
-  TFLV_Tooltip "On: health, armor and ammo regen are among the unlocks the gem offers first. Off: they are treated like any other upgrade."
+  TFLV_Tooltip "A blue gem with one free player upgrade, no XP cost."
+  TFLV_AnimatedSubmenu "Unlock priority", "GunBonsaiDropPriority"
+  TFLV_Tooltip "Choose whether the gem offers feature unlocks first, and up to which level for each."
   Slider "Monster kill chance (%)", "bonsai_pdrop_kill_chance", 0, 20, 0.1, 1
   TFLV_Tooltip "Chance that any killed monster drops one, while something is still locked. 0 = never."
   Slider "Elite kill chance (%)", "bonsai_pdrop_elite_chance", 0, 100, 1, 0
   TFLV_Tooltip "Chance used instead for bosses and elite monsters (Elite health threshold above)."
   Slider "Secret chance (%)", "bonsai_pdrop_secret_chance", 0, 100, 1, 0
   TFLV_Tooltip "Chance that finding a secret leaves one."
-  Slider "Rate once all unlocked (%)", "bonsai_pdrop_unlocked_rate", 0, 100, 1, 0
-  TFLV_Tooltip "When nothing is left to unlock, the three chances are multiplied by this. 100 = no change, 0 = no more drops. Turning a new feature on brings the full chances back."
+  Slider "Any-upgrade drop rate (%)", "bonsai_pdrop_unlocked_rate", 0, 100, 1, 0
+  TFLV_Tooltip "When the gem has no unlock to offer (all done, or priority off), the three chances are multiplied by this. 100 = no change, 0 = no more drops."
   Slider "Most drops per map", "bonsai_pdrop_map_cap", 0, 5, 1, 0
   TFLV_Tooltip "0 = no limit."
 }

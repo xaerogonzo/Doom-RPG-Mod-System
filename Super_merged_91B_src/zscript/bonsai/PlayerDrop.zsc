@@ -10,15 +10,16 @@
 // #namespace TFLV;
 
 class TFLV_PlayerDropRules : Object play {
-  // The level at which an upgrade unlocks its last new feature; 0 = it gates nothing (it only makes numbers bigger,
-  // like Agility). Levels past this are scaling, so the drop stops pushing the upgrade there.
+  // Up to which level an upgrade counts as locked, set on the Unlock priority page. 0 = the drop ignores it. Only
+  // upgrades that gate another mod's feature are listed. A value above the upgrade's max changes nothing, because
+  // IsSuitableForPlayer already refuses a maxed upgrade.
   static int FeatureLevel(string cls) {
-    if (cls == "TFLV_Upgrade_HyperV_Mobility") return TFLV_HyperV_UpgradeHelper.MobilityFinal();
-    if (cls == "TFLV_Upgrade_HyperV_Melee") return TFLV_HyperV_UpgradeHelper.MeleeFinal();
-    if (cls == "TFLV_Upgrade_HyperV_HealthRegen") return bonsai_pdrop_regens ? 1 : 0;
-    if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return bonsai_pdrop_regens ? 1 : 0;
-    if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return bonsai_pdrop_regens ? 2 : 0; // level 2 adds the backpack
-    if (cls == "TFLV_Upgrade_SaveGate") return 1;
+    if (cls == "TFLV_Upgrade_HyperV_Mobility") return bonsai_pdrop_upto_mobility;
+    if (cls == "TFLV_Upgrade_HyperV_Melee") return bonsai_pdrop_upto_melee;
+    if (cls == "TFLV_Upgrade_HyperV_HealthRegen") return bonsai_pdrop_upto_hregen;
+    if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return bonsai_pdrop_upto_aregen;
+    if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return bonsai_pdrop_upto_ammoregen;
+    if (cls == "TFLV_Upgrade_SaveGate") return bonsai_pdrop_upto_savegate;
     return 0;
   }
 
@@ -31,7 +32,7 @@ class TFLV_PlayerDropRules : Object play {
     };
     found.Clear();
     weights.Clear();
-    if (!stats) return;
+    if (!stats || !bonsai_pdrop_priority) return;
     let reg = TFLV_Upgrade_Registry.GetRegistry();
     for (int i = 0; i < FEATURES.size(); ++i) {
       let u = reg.FindUpgrade(FEATURES[i]);

@@ -1030,14 +1030,20 @@ server bool bonsai_synthesis_one_element = false; // Elemental Synthesis needs o
 server bool bonsai_elem_both_masters = false; // a weapon may take both masters of an element (default: one or the other)
 server bool bonsai_artifact_synthesis = true;   // the rare artifact may offer Elemental Synthesis with any one elemental upgrade
 // Player upgrade drop: one free player upgrade. Offers only upgrades that still unlock a feature; when none are left
-// it offers any player upgrade, at bonsai_pdrop_unlocked_rate percent of these chances.
+// (or with priority off) it offers any player upgrade, at bonsai_pdrop_unlocked_rate percent of these chances.
 server bool bonsai_pdrop_enabled = true;
 server float bonsai_pdrop_kill_chance = 1.0;       // % per monster killed; 0 = off
 server float bonsai_pdrop_elite_chance = 25.0;     // % per elite (see bonsai_artifact_elite_health); 0 = off
 server float bonsai_pdrop_secret_chance = 10.0;    // % per secret found; 0 = off
 server float bonsai_pdrop_unlocked_rate = 15.0;    // % of the chances above once every feature is unlocked
 server int bonsai_pdrop_map_cap = 1;               // most per map (0 = no limit)
-server bool bonsai_pdrop_regens = true;            // the three regen upgrades count as unlocks
+server bool bonsai_pdrop_priority = true;          // offer unlocks first; off = any player upgrade
+server int bonsai_pdrop_upto_mobility = 3;         // unlock priority lasts up to this level (0 = not prioritised)
+server int bonsai_pdrop_upto_melee = 3;
+server int bonsai_pdrop_upto_hregen = 1;
+server int bonsai_pdrop_upto_aregen = 1;
+server int bonsai_pdrop_upto_ammoregen = 2;        // level 2 adds the backpack
+server int bonsai_pdrop_upto_savegate = 1;
 server bool bonsai_artifact_enabled = true;
 server float bonsai_artifact_item_chance = 1.0;   // % chance beside a big pickup (power-up, big health/armour, or whatever replaces one); 0 = off
 server int bonsai_artifact_secret_odds = 20;       // each secret found: 1 in N chance (higher = rarer), 0 = off

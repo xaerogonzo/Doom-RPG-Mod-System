@@ -1,0 +1,29 @@
+// The "Unlock priority" page. Its sliders are declared in MENUDEF with a generic range; on opening, each one is cut
+// to the highest level its upgrade can currently reach (the max-level settings can be changed in play).
+class TFLV_Menu_DropPriority : TFLV_TooltipOptionMenu {
+  override void Init(Menu parent, OptionMenuDescriptor desc) {
+    super.Init(parent, desc);
+    for (int i = 0; i < mDesc.mItems.size(); ++i) {
+      let slider = OptionMenuItemSlider(mDesc.mItems[i]);
+      if (!slider) continue;
+      int top = MaxFor(slider.GetAction());
+      if (top > 0) slider.mMax = top;
+    }
+  }
+
+  // Same maxima the upgrades themselves use (their IsSuitableForPlayer).
+  static int MaxFor(Name setting) {
+    if (setting == 'bonsai_pdrop_upto_mobility')
+      return TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_mobility_max_level", TFLV_HyperV_UpgradeHelper.MobilityFinal());
+    if (setting == 'bonsai_pdrop_upto_melee')
+      return TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_melee_max_level", TFLV_HyperV_UpgradeHelper.MeleeFinal());
+    if (setting == 'bonsai_pdrop_upto_hregen') return TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_hregen_max_level", 3);
+    if (setting == 'bonsai_pdrop_upto_aregen') return TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_aregen_max_level", 2);
+    if (setting == 'bonsai_pdrop_upto_ammoregen') return TFLV_HyperV_UpgradeHelper.MaxLevel("bonsai_hyperv_ammoregen_max_level", 2);
+    if (setting == 'bonsai_pdrop_upto_savegate') {
+      let cv = CVar.FindCVar("bonsai_savegate_max_level");
+      return cv ? max(1, cv.GetInt()) : 4;
+    }
+    return 0;
+  }
+}
