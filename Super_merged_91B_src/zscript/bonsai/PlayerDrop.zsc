@@ -1,0 +1,177 @@
+// Player upgrade drop: a pickup that gives ONE free player upgrade choice. It costs no XP and does not change the
+// player's level.
+//
+// While any "feature" upgrade can still unlock something, the drop offers only those. Once none can, it offers any
+// player upgrade and appears far less often (bonsai_pdrop_unlocked_rate). Nothing is remembered about this: it is
+// worked out at each roll and each pickup, so switching a feature on or off mid-game takes effect at once.
+//
+// Sources, each rolled once when it happens: a monster kill, an elite kill (its own chance) and a found secret.
+// #namespace TFLV;
+
+class TFLV_PlayerDropRules : Object play {
+  // The level at which an upgrade unlocks its last new feature; 0 = it gates nothing (it only makes numbers bigger,
+  // like Agility). Levels past this are scaling, so the drop stops pushing the upgrade there.
+  static int FeatureLevel(string cls) {
+    if (cls == "TFLV_Upgrade_HyperV_Mobility") return TFLV_HyperV_UpgradeHelper.MobilityFinal();
+    if (cls == "TFLV_Upgrade_HyperV_Melee") return TFLV_HyperV_UpgradeHelper.MeleeFinal();
+    if (cls == "TFLV_Upgrade_HyperV_HealthRegen") return 1;
+    if (cls == "TFLV_Upgrade_HyperV_ArmorRegen") return 1;
+    if (cls == "TFLV_Upgrade_HyperV_AmmoRegen") return 2; // level 2 adds the backpack
+    if (cls == "TFLV_Upgrade_SaveGate") return 1;
+    if (cls == "TFLV_Upgrade_Companions") {
+      // Boss and Archvile companions unlock at their own levels (0 = that kind is off).
+      return max(1, max(bonsai_companions_boss_min_level, bonsai_companions_archvile_min_level));
+    }
+    if (cls == "TFLV_Upgrade_Indestructible") {
+      return bonsai_indestructible_lives_on_boss ? max(1, bonsai_indestructible_boss_kill_level) : 1;
+    }
+    return 0;
+  }
+
+  // Feature upgrades that are switched on, offered, and not yet at their feature level. IsSuitableForPlayer covers
+  // each feature's own on/off switch and level cap; a rarity tier of "Disabled" (weight 0) removes it too.
+  static void LockedUpgrades(TFLV_PerPlayerStats stats, Array<TFLV_Upgrade_BaseUpgrade> found, Array<int> weights) {
+    static const string FEATURES[] = {
+      "TFLV_Upgrade_HyperV_Mobility", "TFLV_Upgrade_HyperV_Melee", "TFLV_Upgrade_HyperV_HealthRegen",
+      "TFLV_Upgrade_HyperV_ArmorRegen", "TFLV_Upgrade_HyperV_AmmoRegen", "TFLV_Upgrade_SaveGate",
+      "TFLV_Upgrade_Companions", "TFLV_Upgrade_Indestructible"
+    };
+    found.Clear();
+    weights.Clear();
+    if (!stats) return;
+    let reg = TFLV_Upgrade_Registry.GetRegistry();
+    for (int i = 0; i < FEATURES.size(); ++i) {
+      let u = reg.FindUpgrade(FEATURES[i]);
+      if (!u) continue;
+      int w = reg.GetUpgradeWeight(FEATURES[i]);
+      if (w <= 0 || !u.IsSuitableForPlayer(stats)) continue;
+      if (int(stats.upgrades.Level(FEATURES[i])) >= FeatureLevel(FEATURES[i])) continue;
+      found.Push(u);
+      weights.Push(w);
+    }
+  }
+
+  static bool AnyLocked() {
+    for (int i = 0; i < MAXPLAYERS; ++i) {
+      if (!playeringame[i] || !players[i].mo) continue;
+      Array<TFLV_Upgrade_BaseUpgrade> found;
+      Array<int> weights;
+      LockedUpgrades(TFLV_PerPlayerStats.GetStatsFor(players[i].mo), found, weights);
+      if (found.size() > 0) return true;
+    }
+    return false;
+  }
+
+  // Roll once for one source. 'chance' is the percentage while something is still locked.
+  static void Roll(Actor at, double chance) {
+    let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
+    if (!at || !h || !h.BonsaiEnabled() || !bonsai_pdrop_enabled || chance <= 0 || !h.DropCapOpen()) return;
+    bool locked = AnyLocked();
+    if (locked) chance *= h.DropLuck();
+    else chance *= bonsai_pdrop_unlocked_rate / 100.0;
+    if (chance <= 0) return;
+    if (chance < 100.0 && frandom[TFLV_Upgrade_RNG_PlayerDrop](0, 100) >= chance) return;
+    double ang = random[TFLV_Upgrade_RNG_PlayerDrop](0, 359);
+    let a = Actor.Spawn("TFLV_PlayerDrop", at.Vec3Angle(at.radius + 24, ang, 0));
+    if (!a) return;
+    if (!a.TestMobjLocation()) a.SetOrigin(at.pos, false);
+    h.DropCounted();
+  }
+}
+
+// Marks a monster whose kill has been rolled, so a resurrected one cannot be farmed.
+class TFLV_DropRolled : Inventory {}
+
+// Giver for one free player upgrade choice. A PlayerUpgradeGiver, so the ordinary player level-up menu shows it.
+class TFLV_DropUpgradeGiver : TFLV_PlayerUpgradeGiver {
+  // The pickup creates the candidates itself, so that an empty list can refuse it.
+  override void PostBeginPlay() {}
+
+  override void CreateUpgradeCandidates() {
+    Array<TFLV_Upgrade_BaseUpgrade> locked;
+    Array<int> weights;
+    TFLV_PlayerDropRules.LockedUpgrades(stats, locked, weights);
+    if (locked.size() == 0) {
+      super.CreateUpgradeCandidates();
+      return;
+    }
+    candidates.clear();
+    int nrof = bonsai_upgrade_choices_per_player_level;
+    if (nrof < 0) candidates.Append(locked);
+    else TFLV_Upgrade_Registry.GetRegistry().PickWeighted(candidates, locked, weights, max(1, nrof));
+  }
+
+  override void InstallUpgrade(int index) {
+    if (!owner || !stats) { Destroy(); return; }
+    // Declined, or a setting changed while the menu was open: the drop is not lost.
+    if (index < 0 || index >= candidates.size() || !candidates[index].IsSuitableForPlayer(stats)) {
+      TFLV_PlayerDrop.PutBack(owner);
+      Destroy();
+      return;
+    }
+    let u = stats.upgrades.AddUpgrade(TFLV_Upgrade_BaseUpgrade(new(candidates[index].GetClassName())));
+    u.OnActivate(stats, null);
+    owner.A_Log(string.format(StringTable.Localize("$TFLV_MSG_PDROP_GOT"), u.GetName()), true);
+    if (bonsai_autosave_after_level) stats.Autosave();
+    Destroy();
+  }
+}
+
+class TFLV_PlayerDrop : Inventory {
+  int notBefore; // level.time before which touching it does nothing
+  int nextRefuseMsg;
+
+  Default {
+    +Inventory.AlwaysPickup;
+    +Inventory.IgnoreSkill;
+    +NoGravity;
+    +Bright;
+    Radius 16;
+    Height 16;
+    Inventory.PickupMessage "";
+    Inventory.PickupSound "";
+  }
+
+  States {
+    Spawn:
+      BPGM ABCDCB 6 Bright;
+      Loop;
+  }
+
+  // Back at the player's feet, with a pause so the menu does not reopen at once.
+  static void PutBack(Actor who) {
+    let a = TFLV_PlayerDrop(Actor.Spawn("TFLV_PlayerDrop", who.pos));
+    if (a) a.notBefore = level.time + 105;
+  }
+
+  override bool TryPickup(in out Actor toucher) {
+    if (level.time < notBefore) return false;
+    let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
+    let pp = PlayerPawn(toucher);
+    if (!h || !h.BonsaiEnabled() || !bonsai_pdrop_enabled || !pp) return false;
+    let stats = TFLV_PerPlayerStats.GetStatsFor(pp);
+    // One at a time: a second one would offer choices the first may be about to fill.
+    if (!stats || toucher.FindInventory("TFLV_DropUpgradeGiver")) return false;
+
+    let giver = TFLV_DropUpgradeGiver(toucher.GiveInventoryType("TFLV_DropUpgradeGiver"));
+    if (!giver) return false;
+    giver.stats = stats;
+    giver.CreateUpgradeCandidates();
+    if (giver.candidates.size() == 0) {
+      giver.Destroy();
+      if (level.time >= nextRefuseMsg) {
+        nextRefuseMsg = level.time + 70;
+        toucher.A_Log(StringTable.Localize("$TFLV_MSG_PDROP_NONE"), true);
+      }
+      return false;
+    }
+    giver.SetStateLabel("ChooseUpgrade");
+
+    toucher.A_Log(StringTable.Localize("$TFLV_MSG_PDROP_USED"), true);
+    if (TFLV_Settings.levelup_sound() != "") {
+      toucher.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO, CHANF_OVERLAP|CHANF_UI|CHANF_NOPAUSE|CHANF_LOCAL);
+    }
+    GoAwayAndDie();
+    return true;
+  }
+}

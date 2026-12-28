@@ -138,6 +138,10 @@ If Legendoom is installed, every N weapon levels (default 3), a qualifying weapo
 
 ---
 
+## Rare finds
+
+Two gems can drop, both set up under Gun Bonsai Options > Rare finds. The gold gem gives your equipped weapon one free upgrade. The blue gem gives one free player upgrade: while a feature is still locked it offers only unlocks, and afterwards it drops much more rarely and offers any player upgrade.
+
 ## Indestructible
 
 When you would otherwise die, a life is consumed: 50 HP restored, brief invincibility, time slowdown, and a damage bonus.

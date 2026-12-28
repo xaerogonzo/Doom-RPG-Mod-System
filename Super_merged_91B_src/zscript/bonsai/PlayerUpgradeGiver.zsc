@@ -10,7 +10,7 @@ class TFLV_PlayerUpgradeGiver : TFLV_UpgradeGiver {
     TFLV_Upgrade_Registry.GetRegistry().GenerateUpgradesForPlayer(stats, candidates);
   }
 
-  void InstallUpgrade(int index) {
+  virtual void InstallUpgrade(int index) {
     if (index < 0) {
       stats.RejectLevelUp();
     } else if (candidates.size() == 0) {

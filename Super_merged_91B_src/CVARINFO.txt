@@ -1029,6 +1029,14 @@ server float bonsai_hyperv_hook_stun_max_per_level  = 1.0; // Bonus to max stun 
 server bool bonsai_synthesis_one_element = false; // Elemental Synthesis needs one finished element instead of two
 server bool bonsai_elem_both_masters = false; // a weapon may take both masters of an element (default: one or the other)
 server bool bonsai_artifact_synthesis = true;   // the rare artifact may offer Elemental Synthesis with any one elemental upgrade
+// Player upgrade drop: one free player upgrade. Offers only upgrades that still unlock a feature; when none are left
+// it offers any player upgrade, at bonsai_pdrop_unlocked_rate percent of these chances.
+server bool bonsai_pdrop_enabled = true;
+server float bonsai_pdrop_kill_chance = 1.0;       // % per monster killed; 0 = off
+server float bonsai_pdrop_elite_chance = 25.0;     // % per elite (see bonsai_artifact_elite_health); 0 = off
+server float bonsai_pdrop_secret_chance = 10.0;    // % per secret found; 0 = off
+server float bonsai_pdrop_unlocked_rate = 15.0;    // % of the chances above once every feature is unlocked
+server int bonsai_pdrop_map_cap = 1;               // most per map (0 = no limit)
 server bool bonsai_artifact_enabled = true;
 server float bonsai_artifact_item_chance = 1.0;   // % chance beside a big pickup (power-up, big health/armour, or whatever replaces one); 0 = off
 server int bonsai_artifact_secret_odds = 20;       // each secret found: 1 in N chance (higher = rarer), 0 = off

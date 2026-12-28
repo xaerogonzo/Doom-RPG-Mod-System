@@ -356,15 +356,15 @@ class TFLV_Profiles play
     n.Push("F_ReviveMsg"); t.Push(0);
     n.Push("F_ReviveSpeed"); t.Push(2);
     n.Push("F_ReviveWarmup"); t.Push(1);
-    n.Push("F_ReviveLimit"); t.Push(1);
     n.Push("F_ReviveRange"); t.Push(1);
     n.Push("F_ReviveHealthCap"); t.Push(1);
     n.Push("F_ReviveMaxSeconds"); t.Push(1);
+    n.Push("F_ReviveLimit"); t.Push(1);
   }
   // END GENERATED COMPANION LIST
 
   // BEGIN GENERATED RULES LIST (tools/gen_hyperv_profile_list.py; do not edit by hand)
-  // 54 Indestructible and Doom Points settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
+  // 60 Indestructible, Doom Points and player upgrade drop settings. Left out: indestructible_enabled, dp_enabled (master switches), dp_score (nosave score storage).
   // types: 0 bool, 1 int, 2 float, 3 color; scope: 0 server cvar, 1 per-player user cvar
   static void GetRulesCVars(out Array<String> n, out Array<int> t, out Array<int> s)
   {
@@ -422,6 +422,12 @@ class TFLV_Profiles play
     n.Push("dp_allsecrets_bonus"); t.Push(1); s.Push(1);
     n.Push("dp_allitems_bonus"); t.Push(1); s.Push(1);
     n.Push("dp_death_score_penalty"); t.Push(1); s.Push(1);
+    n.Push("bonsai_pdrop_enabled"); t.Push(0); s.Push(0);
+    n.Push("bonsai_pdrop_kill_chance"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_elite_chance"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_secret_chance"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_unlocked_rate"); t.Push(2); s.Push(0);
+    n.Push("bonsai_pdrop_map_cap"); t.Push(1); s.Push(0);
   }
   // END GENERATED RULES LIST
 
@@ -1268,15 +1274,20 @@ class TFLV_Profiles play
     if (pnum == consoleplayer) SetHyperV(CVar.FindCVar(name), type, val);
   }
 
+  // Only values that differ are written: every write is sent as a network message, and writing the whole profile at
+  // once overflows the engine's buffer ("Attempted to write past end of stream").
+  private static void SetInt(CVar cv, int val) { if (cv.GetInt() != val) cv.SetInt(val); }
+  private static void SetFloat(CVar cv, double val) { if (abs(cv.GetFloat() - val) > 0.00001) cv.SetFloat(val); }
+
   private static void SetHyperV(CVar cv, int type, String val)
   {
     if (!cv) return;
     switch (type)
     {
-      case 0:  cv.SetInt(val.ToInt() != 0 ? 1 : 0); break;
-      case 1:  cv.SetInt(val.ToInt()); break;
-      case 2:  cv.SetFloat(val.ToDouble()); break;
-      default: cv.SetString(val); break;
+      case 0:  SetInt(cv, val.ToInt() != 0 ? 1 : 0); break;
+      case 1:  SetInt(cv, val.ToInt()); break;
+      case 2:  SetFloat(cv, val.ToDouble()); break;
+      default: if (cv.GetString() != val) cv.SetString(val); break;
     }
   }
 
@@ -1418,13 +1429,13 @@ class TFLV_Profiles play
     for (int i = 0; i < fNames.Size() && i < fVals.Size(); ++i)
     {
       CVar cv = CVar.FindCVar(fNames[i]);
-      if (cv) cv.SetFloat(fVals[i]);
+      if (cv) SetFloat(cv, fVals[i]);
       else Console.PrintF("\c[RED]Gun Bonsai Profile:\c- float CVar not found: %s", fNames[i]);
     }
     for (int i = 0; i < iNames.Size() && i < iVals.Size(); ++i)
     {
       CVar cv = CVar.FindCVar(iNames[i]);
-      if (cv) cv.SetInt(iVals[i]);
+      if (cv) SetInt(cv, iVals[i]);
       else Console.PrintF("\c[RED]Gun Bonsai Profile:\c- int CVar not found: %s", iNames[i]);
     }
   }

@@ -146,6 +146,7 @@ Never add `_lv1` / `_lv2` / `_lv3` CVars — always use the base+per_level patte
 | `Super_merged_91B_src/LANGUAGE_en-hyperv.txt` | Hyper-V option/tooltip strings |
 | `Super_merged_91B_src/zscript/bonsai/upgrades/ElementalUpgrade.zsc` | `UpgradeElement` enum, `ElementalUpgrade` and `DotModifier` base classes |
 | `Super_merged_91B_src/zscript/bonsai/upgrades/Blood.zsc` | Blood element: `SanguineShots`, `VitalDrain`, `Exsanguinate`, `BloodDot` |
+| `Super_merged_91B_src/zscript/bonsai/PlayerDrop.zsc` | Player upgrade drop: pickup, free giver, and `FeatureLevel` (the level at which each upgrade stops counting as locked; add new feature upgrades here) |
 | `Super_merged_91B_src/zscript/bonsai/upgrades/Overdrive.zsc` | Kill-streak charge upgrade; `GetMaxStacks()` uses `min(1 + level*2, max_stacks)` |
 | `Super_merged_91B_src/zscript/hyperv/HyperV_GunBonsai.zsc` | 9 Hyper-V upgrade bridge classes; all use base+per_level formula |
 | `Super_merged_91B_src/zscript/hyperv/unified_hud.txt` | HUD renderer; slomo bar with CD pip overlay |

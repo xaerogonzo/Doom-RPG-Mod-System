@@ -143,6 +143,7 @@ class TFLV_EventHandler : StaticEventHandler {
     mapWasPlayed      = false; // reset on each new map
     ArtifactSyncMap();
     ArtifactResetSecrets();
+    DropSyncMap();
 
     // Consume the pending deathless check set by the previous WorldUnloaded.
     // Only fire the event if this is a real map transition, not a save load.
@@ -308,6 +309,23 @@ class TFLV_EventHandler : StaticEventHandler {
   void ArtifactCounted() { ++artifact_count; artifact_dry = 0; }
   double ArtifactLuck() { return min(3.0, 1.0 + 0.5 * artifact_dry); }
 
+  // Player upgrade drop: its own per-map cap and bad-luck counter (see PlayerDrop.zsc).
+  string drop_map;
+  int drop_count;
+  int drop_dry;
+  void DropSyncMap() {
+    if (drop_map == level.MapName) return;
+    if (drop_map != "" && drop_count == 0) ++drop_dry;
+    drop_map = level.MapName;
+    drop_count = 0;
+  }
+  bool DropCapOpen() {
+    DropSyncMap();
+    return bonsai_pdrop_map_cap <= 0 || drop_count < bonsai_pdrop_map_cap;
+  }
+  void DropCounted() { ++drop_count; drop_dry = 0; }
+  double DropLuck() { return min(3.0, 1.0 + 0.5 * drop_dry); }
+
   // Secret found (the engine has no event for it, and Doom Points may be off): roll once per new secret, at the finder.
   void ArtifactSecretsTick() {
     bool on = BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_secret_odds > 0;
@@ -316,6 +334,9 @@ class TFLV_EventHandler : StaticEventHandler {
       int sc = players[i].secretcount;
       int fresh = sc - artifact_seen_secrets[i];
       artifact_seen_secrets[i] = sc;
+      if (fresh > 0 && !artifact_quiet) {
+        for (int n = 0; n < min(fresh, 5); ++n) TFLV_PlayerDropRules.Roll(players[i].mo, bonsai_pdrop_secret_chance);
+      }
       if (fresh <= 0 || !on || artifact_quiet) continue;
       for (int n = 0; n < min(fresh, 5); ++n)
         TFLV_RareArtifact.Roll(players[i].mo, 100.0 / bonsai_artifact_secret_odds * ArtifactLuck());
@@ -395,6 +416,14 @@ class TFLV_EventHandler : StaticEventHandler {
     if (!artifact_quiet && BonsaiEnabled() && bonsai_artifact_enabled && bonsai_artifact_boss_enabled
         && TFLV_RareArtifact.IsElite(died))
       TFLV_RareArtifact.Roll(died, bonsai_artifact_boss_chance * ArtifactLuck());
+
+    // Player upgrade drop: one roll per counted monster, elites at their own chance.
+    if (!artifact_quiet && BonsaiEnabled() && bonsai_pdrop_enabled && died.bISMONSTER && died.bCOUNTKILL
+        && !died.bFRIENDLY && !PlayerPawn(died) && !died.FindInventory("TFLV_DropRolled")) {
+      died.GiveInventoryType("TFLV_DropRolled");
+      TFLV_PlayerDropRules.Roll(died,
+          TFLV_RareArtifact.IsElite(died) ? bonsai_pdrop_elite_chance : bonsai_pdrop_kill_chance);
+    }
 
     // Track player deaths so WorldLoaded can distinguish a same-map respawn
     // (where totaltime resets to 0) from a true new game start.
