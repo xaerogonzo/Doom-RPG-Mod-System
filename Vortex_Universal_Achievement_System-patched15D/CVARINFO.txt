@@ -48,5 +48,6 @@ nosave string vuas_maps3 = "";            // Unlock map names CVar 3 (achievemen
 
 // --- System Settings ---
 server bool vuas_encode_data = true;      // Encode achievement data in CVars (Base64+ROT)
+server bool vuas_enabled = true;          // Master switch: off stops tracking and unlocking, progress is kept
 server bool vuas_cheat_detection = true;  // Enable cheat detection for protected achievements
 server bool vuas_debug = false;           // Enable debug output to console (prefixed with "VUAS:")

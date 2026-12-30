@@ -9,6 +9,7 @@ Third-party components (Gun Bonsai, Hyper-V, VUAS, Indestructible, Doom Points, 
 
 ### Added
 
+- **Achievement System switch** (Universal Achievements menu, on by default). Off: nothing is counted, unlocked or paid; earned achievements and part-way progress are kept.
 - **Run quests.** Five goals, each paying one blue gem once per run: 75 monster kills, 3 elite or boss kills, 3 secrets, 2 maps left without dying, 1 map fully cleared. Targets are sliders on the Player upgrade drops page (0 = off), saved in balance profiles; "Show quest progress" prints where you are. Progress is saved with the game and resets when your upgrades do. Gems do not count against the drop's map limit. Does not need VUAS.
 - **Fix (VUAS): loading a save zeroed every achievement's progress**, and saves made after the first map held none.
 - **Fix (VUAS): "Ultraviolent" counted on Hurt Me Plenty.** It now needs Ultra-Violence or Nightmare.

@@ -107,6 +107,9 @@ OptionMenu "UniversalAchievementsMenu"
 	TFLV_TooltipAppearance "", "", "tfttbg"
 	Title "Universal Achievements Settings"
 
+	Option "Achievement System", "vuas_enabled", "OnOff"
+	TFLV_Tooltip "Off: nothing is counted or unlocked and no achievement rewards are paid. What you have already earned and your part-way progress are kept."
+
 	// ---- Toast Notification Settings ----
 	StaticText "Toast Notifications", 1
 	Option "Show Toast Popups", "ach_toast_enabled", "OnOff"

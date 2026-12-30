@@ -128,6 +128,13 @@ class VUAS_AchievementHandler : StaticEventHandler
     // ====================================================================
 
     // Check if debug output is enabled via the cached vuas_debug CVar
+    // The master switch. Off: nothing is counted or unlocked. Saving and loading carry on, so progress is kept.
+    clearscope static bool IsSwitchedOff()
+    {
+        CVar cv = CVar.FindCVar("vuas_enabled");
+        return cv && !cv.GetBool();
+    }
+
     static bool IsDebugEnabled()
     {
         let handler = GetHandler();
@@ -315,6 +322,8 @@ class VUAS_AchievementHandler : StaticEventHandler
     // Used by IncrementProgressByIndex for auto-tracking and by Unlock() for public API
     private void UnlockByIndex(int achIndex)
     {
+        if (IsSwitchedOff()) return;
+
         if (achIndex < 0 || achIndex >= achievements.Size()) return;
 
         let ach = achievements[achIndex];
@@ -384,6 +393,8 @@ class VUAS_AchievementHandler : StaticEventHandler
     // Used by auto-tracking hooks that already have the index from their loop
     void IncrementProgressByIndex(int achIndex, int amount)
     {
+        if (IsSwitchedOff()) return;
+
         if (achIndex < 0 || achIndex >= achievements.Size()) return;
 
         let ach = achievements[achIndex];
@@ -418,6 +429,8 @@ class VUAS_AchievementHandler : StaticEventHandler
     // Set progress to an exact value (useful for polling-based tracking)
     static void UpdateProgress(String id, int newValue)
     {
+        if (IsSwitchedOff()) return;
+
         let handler = GetHandler();
         if (!handler) return;
 
@@ -1019,6 +1032,8 @@ class VUAS_AchievementHandler : StaticEventHandler
     // or HandleThingDied (fallback for non-projectile deaths).
     play void TrackKill(Actor victim)
     {
+        if (IsSwitchedOff()) return;
+
         if (!victim || !victim.bIsMonster) return;
         RefreshTickCache();
 
@@ -1048,6 +1063,8 @@ class VUAS_AchievementHandler : StaticEventHandler
 
     play void HandleThingDied(WorldEvent e)
     {
+        if (IsSwitchedOff()) return;
+
         if (!e.Thing) return;
         // Only used as fallback for deaths not caught by HandleThingDamaged.
         // Projectile-based weapon mods (Brutal Pack etc.) destroy their inflictor
@@ -1078,6 +1095,8 @@ class VUAS_AchievementHandler : StaticEventHandler
 
     play void HandleThingDamaged(WorldEvent e)
     {
+        if (IsSwitchedOff()) return;
+
         if (!e.Thing) return;
 
         // Primary kill counting path — runs while inflictor is still alive.
@@ -1154,6 +1173,18 @@ class VUAS_AchievementHandler : StaticEventHandler
 
     override void WorldTick()
     {
+        if (IsSwitchedOff())
+        {
+            // Keep the baselines current, so turning it back on does not count what was found meanwhile.
+            for (int p = 0; p < MAXPLAYERS; p++)
+            {
+                if (!playeringame[p]) continue;
+                lastSecretCount[p] = players[p].secretcount;
+                lastItemCount[p] = players[p].itemcount;
+            }
+            return;
+        }
+
         RefreshTickCache();
 
         // Cheat detection (BoA pattern: Tracker.zs line 527-528)
@@ -1239,6 +1270,8 @@ class VUAS_AchievementHandler : StaticEventHandler
             currentTime = e.Args[0];
             return;
         }
+
+        if (IsSwitchedOff()) return;
 
         // Custom event tracking (TRACK_CUSTOM_EVENT)
         if (e.Name.Left(11) == "vuas_event:")
