@@ -73,13 +73,17 @@ class VUAS_AchievementSetup : StaticEventHandler
 
                 handler.DeserializeAll();
 
-                // Initialize tracker arrays to the correct size so SyncTrackerAt
-                // can index into them immediately on the first progress update.
-                handler.SaveToTracker();
-
-                // On save load: also restore in-progress counters from PersistentTracker
+                // On save load the tracker holds the saved counters: restore them before
+                // anything writes to it. Sizing it first would overwrite them with zeros.
                 if (e.IsSaveGame)
                     handler.RestoreFromTracker();
+
+                // Size the tracker so SyncTrackerAt can index into it. After a restore
+                // only an incomplete one is rewritten: a second Setup instance must not
+                // truncate counters it has not defined yet.
+                let tracker = VUAS_AchievementHandler.GetTracker();
+                if (!e.IsSaveGame || (tracker && tracker.achievementCounts.Size() < handler.achievements.Size()))
+                    handler.SaveToTracker();
             }
 
             if (VUAS_AchievementHandler.IsDebugEnabled())
@@ -100,6 +104,14 @@ class VUAS_AchievementSetup : StaticEventHandler
                 handler.DeserializeAll();
                 handler.RestoreFromTracker();
             }
+        }
+        else
+        {
+            // Every map has its own, empty PersistentTracker (an EventHandler): fill it,
+            // or a save made on this map would hold no progress.
+            let handler = VUAS_AchievementHandler.GetHandler();
+            if (handler)
+                handler.SaveToTracker();
         }
     }
 

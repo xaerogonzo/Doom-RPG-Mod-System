@@ -575,7 +575,13 @@ class VUAS_AchievementHandler : StaticEventHandler
             handler.achievements[i].invalidated = false;
         }
 
-        // Save all CVars
+        // Wipe first: SerializeAll keeps the slots nothing has defined, and "clear all"
+        // means those too.
+        for (int i = 0; i < NUM_CVARS; i++)
+        {
+            if (handler.recordCVar[i]) handler.recordCVar[i].SetString("");
+            if (handler.mapsCVar[i]) handler.mapsCVar[i].SetString("");
+        }
         handler.SerializeAll();
 
         Console.Printf("VUAS: All achievements cleared");
@@ -632,16 +638,28 @@ class VUAS_AchievementHandler : StaticEventHandler
         int startIdx = cvarIdx * ACHIEVEMENTS_PER_CVAR;
         int endIdx = startIdx + ACHIEVEMENTS_PER_CVAR;
 
+        // Slots no loaded mod defines keep what is stored (see BuildCVarString)
+        Array<String> stored;
+        if (mapsCVar[cvarIdx])
+        {
+            String value = mapsCVar[cvarIdx].GetString();
+            value.Split(stored, "|");
+        }
+
         String bits = "";
         for (int i = startIdx; i < endIdx; i++)
         {
             if (i - startIdx > 0) bits = bits .. "|";
 
-            if (i < achievements.Size() && achievements[i].isUnlocked)
+            if (i >= achievements.Size())
+            {
+                if (i - startIdx < stored.Size()) bits = bits .. stored[i - startIdx];
+            }
+            else if (achievements[i].isUnlocked)
             {
                 bits = bits .. achievements[i].unlockMap;
             }
-            // Empty string for locked or out-of-range slots
+            // Empty string for locked slots
         }
         return bits;
     }
@@ -652,6 +670,17 @@ class VUAS_AchievementHandler : StaticEventHandler
     {
         int startIdx = cvarIdx * ACHIEVEMENTS_PER_CVAR;
         int endIdx = startIdx + ACHIEVEMENTS_PER_CVAR;
+
+        // Records are stored by position. Slots past what is loaded now (the bridge
+        // is missing, say) are copied over, not zeroed, so those unlocks survive.
+        Array<String> stored;
+        if (recordCVar[cvarIdx])
+        {
+            String value = recordCVar[cvarIdx].GetString();
+            if (value.Length() > 0 && value.IndexOf("|") < 0)
+                value = Decode(value, ROT_OFFSET);
+            value.Split(stored, "|");
+        }
 
         String bits = "";
         for (int i = startIdx; i < endIdx; i++)
@@ -665,7 +694,7 @@ class VUAS_AchievementHandler : StaticEventHandler
             }
             else
             {
-                bits = bits .. "0";
+                bits = String.Format("%s%d", bits, i - startIdx < stored.Size() ? stored[i - startIdx].ToInt() : 0);
             }
         }
         return bits;

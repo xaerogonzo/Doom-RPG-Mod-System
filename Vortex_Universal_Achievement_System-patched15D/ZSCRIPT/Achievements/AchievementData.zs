@@ -90,12 +90,17 @@ class VUAS_AchievementData
     // Check if this achievement is valid for the current skill level (mirrors VUOS)
     // Uses SKILLP_SpawnFilter (1-5) rather than SKILLP_ACSReturn because mods like
     // Brutal Pack set ACSReturn to arbitrary values (e.g. 31) for their own ACS
-    // detection, which breaks the 0-4 range check. SpawnFilter always returns 1-5.
-    // Stored minSkillLevel/maxSkillLevel are in 0-4 range, so we subtract 1 to compare.
+    // detection, which breaks the 0-4 range check.
+    // Stored minSkillLevel/maxSkillLevel are in 0-4 range.
     bool IsValidForCurrentSkill(int skill = -1)
     {
-        if (skill < 0) skill = G_SkillPropertyInt(SKILLP_SpawnFilter) - 1; // convert 1-5 to 0-4
-        if (skill < 0) skill = 0; // clamp: SpawnFilter returned 0 on some engines
+        if (skill < 0)
+        {
+            // SpawnFilter is a bit (1, 2, 4, 8, 16), not a number: turn it into 0-4.
+            int filter = G_SkillPropertyInt(SKILLP_SpawnFilter);
+            skill = 0;
+            while (filter > 1) { filter >>= 1; skill++; }
+        }
         if (skill > 4) skill = 4; // clamp: safety net for any future weirdness
         return (skill >= minSkillLevel && skill <= maxSkillLevel);
     }

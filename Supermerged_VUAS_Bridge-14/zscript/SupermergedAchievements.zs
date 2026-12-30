@@ -124,8 +124,10 @@ class SM_Achievements : VUAS_AchievementSetup
         if (ach.isHidden)
             Console.Printf("\c[Gold]*** SECRET ACHIEVEMENT UNLOCKED: %s ***\c-", ach.title);
 
-        // Per-run Doom Points bonus
-        AwardRunBonus(ach);
+        // Per-run Doom Points bonus. VUAS shows the unlock toast itself. Noted as
+        // just sent, so more kills in the same tic do not repeat it.
+        JustSent(ach.achievementID);
+        AwardRunBonus(ach, false);
     }
 
     // Return true if this achievement's run bonus has already been paid,
@@ -146,16 +148,40 @@ class SM_Achievements : VUAS_AchievementSetup
     // Fire the per-run Doom Points bonus for an already-unlocked achievement.
     override void OnAchievementRetriggered(VUAS_AchievementData ach)
     {
-        AwardRunBonus(ach);
+        // Several kills in one tic all arrive here before the first is marked paid.
+        if (!JustSent(ach.achievementID))
+            AwardRunBonus(ach, true);
     }
+
+    // True if this bonus was sent within the last few tics; records it either way.
+    private bool JustSent(String id)
+    {
+        int i = sentIDs.Find(id);
+        if (i == sentIDs.Size())
+        {
+            sentIDs.Push(id);
+            sentAt.Push(level.totaltime);
+            return false;
+        }
+        bool recent = abs(level.totaltime - sentAt[i]) < 5;
+        sentAt[i] = level.totaltime;
+        return recent;
+    }
+
+    private Array<String> sentIDs; // repeat bonuses just sent, and when
+    private Array<int> sentAt;
 
     // Award Doom Points bonus for this achievement.
     // Fires a netevent with the achievement ID and point value.
     // The "already paid this run" check happens in Supermerged's NetworkProcess
     // handler where we have full play context and reliable player access.
     // Per-map achievements always fire (they reset each map naturally).
-    static void AwardRunBonus(VUAS_AchievementData ach)
+    static void AwardRunBonus(VUAS_AchievementData ach, bool repeat)
     {
+        // With the bonus or Doom Points off nothing is paid, so no toast either.
+        CVar enabled = CVar.FindCVar("dp_ach_enabled");
+        CVar points_on = CVar.FindCVar("dp_enabled");
+        if ((enabled && !enabled.GetBool()) || (points_on && !points_on.GetBool())) return;
         String cvarName = GetBonusCVarName(ach.achievementID);
         if (cvarName.Length() == 0) return;
         CVar cv = CVar.FindCVar(cvarName);
@@ -167,7 +193,7 @@ class SM_Achievements : VUAS_AchievementSetup
         // First-ever unlocks show a toast via VUAS's own unlock path automatically.
         // This extra toast fires on repeat runs so the player sees what gave them rewards.
         CVar repeatToast = CVar.FindCVar("dp_ach_repeat_toast");
-        if (repeatToast && repeatToast.GetBool() && ach.isUnlocked)
+        if (repeat && repeatToast && repeatToast.GetBool())
         {
             let handler = VUAS_AchievementHandler.GetHandler();
             if (handler)
