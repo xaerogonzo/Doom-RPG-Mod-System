@@ -25,6 +25,33 @@ class SM_RunProgress : Inventory
 {
     String paidIDs; // comma-delimited list of IDs already paid this run
 
+    // This run's tally for achievements that need more than one (kills etc.).
+    Array<String> countIDs;
+    Array<int> counts;
+
+    // The player's record, created on first use when asked.
+    static SM_RunProgress Get(PlayerPawn plr, bool create)
+    {
+        if (!plr) return null;
+        let progress = SM_RunProgress(plr.FindInventory("SM_RunProgress"));
+        if (progress || !create) return progress;
+        progress = SM_RunProgress(Actor.Spawn("SM_RunProgress"));
+        if (progress && !progress.CallTryPickup(plr)) { progress.Destroy(); return null; }
+        return SM_RunProgress(plr.FindInventory("SM_RunProgress"));
+    }
+
+    // Count one more occurrence this run and return the total.
+    int AddCount(String id)
+    {
+        int i = countIDs.Find(id);
+        if (i == countIDs.Size())
+        {
+            countIDs.Push(id);
+            counts.Push(0);
+        }
+        return ++counts[i];
+    }
+
     Default
     {
         +Inventory.UNDROPPABLE
@@ -57,6 +84,8 @@ class SM_RunProgress : Inventory
     void Reset()
     {
         paidIDs = "";
+        countIDs.Clear();
+        counts.Clear();
         SyncCVar();
     }
 
@@ -148,9 +177,25 @@ class SM_Achievements : VUAS_AchievementSetup
     // Fire the per-run Doom Points bonus for an already-unlocked achievement.
     override void OnAchievementRetriggered(VUAS_AchievementData ach)
     {
+        // "Kill 100" has to be done again this run, not paid on the next kill.
+        if (ach.targetCount > 1 && CountThisRun(ach.achievementID) < ach.targetCount)
+            return;
+
         // Several kills in one tic all arrive here before the first is marked paid.
         if (!JustSent(ach.achievementID))
             AwardRunBonus(ach, true);
+    }
+
+    // Tallied on the first player in game, the same on every machine.
+    private int CountThisRun(String id)
+    {
+        for (int p = 0; p < MAXPLAYERS; p++)
+        {
+            if (!playeringame[p]) continue;
+            let progress = SM_RunProgress.Get(players[p].mo, true);
+            return progress ? progress.AddCount(id) : 0;
+        }
+        return 0;
     }
 
     // True if this bonus was sent within the last few tics; records it either way.
@@ -311,16 +356,7 @@ class SM_RunProgressHandler : EventHandler
             String achID = evt.name.Mid(13);
             if (achID.Length() == 0) return;
 
-            let progress = SM_RunProgress(plr.FindInventory("SM_RunProgress"));
-            if (!progress)
-            {
-                progress = SM_RunProgress(Actor.Spawn("SM_RunProgress"));
-                if (progress)
-                {
-                    if (!progress.CallTryPickup(plr)) { progress.Destroy(); return; }
-                    progress = SM_RunProgress(plr.FindInventory("SM_RunProgress"));
-                }
-            }
+            let progress = SM_RunProgress.Get(plr, true);
             if (progress) progress.MarkPaid(achID);
         }
     }

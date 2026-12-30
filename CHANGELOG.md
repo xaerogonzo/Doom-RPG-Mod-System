@@ -13,6 +13,7 @@ Third-party components (Gun Bonsai, Hyper-V, VUAS, Indestructible, Doom Points, 
 - **Fix (VUAS): loading a save zeroed every achievement's progress**, and saves made after the first map held none.
 - **Fix (VUAS): "Ultraviolent" counted on Hurt Me Plenty.** It now needs Ultra-Violence or Nightmare.
 - **Fix (VUAS): running once without the bridge erased the bridge's unlocks** at the next map change.
+- **Fix (VUAS): a finished kill-count achievement paid its Doom Points bonus again after one kill** on a new run. The count now has to be reached again in that run.
 - **Fix (bridge): the achievement popup showed twice**, and repeated with Doom Points off.
 - **HUD upgrades (bridge to Target HUD).** Two player upgrades, Tactical Map and Target Scanner, unlock Target HUD's minimap (1: map and friendlies, 2: enemies, 3: secrets and unexplored lines) and Target Spy (1: name and health bar, 2: numbers, flags and frames). Each feature's level is a slider on Gun Bonsai Options > HUD upgrades (0 = free), saved with profiles; both upgrades join the blue gem's Unlock priority sliders. Off by default. Needs a Target HUD build with `jgphud_gate_allow`.
 - **Balance profiles have about four times the room.** Saved profiles now store a short code instead of each setting name (a default save went from 13,294 to about 3,240 bytes of the 13,700 allowed). Profiles saved before this still load; a profile saved or exported now cannot be imported into an older version of the mod.
