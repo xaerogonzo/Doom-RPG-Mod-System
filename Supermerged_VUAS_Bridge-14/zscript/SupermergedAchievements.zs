@@ -127,7 +127,7 @@ class SM_Achievements : VUAS_AchievementSetup
         // Combat
         VUAS_AchievementHandler.AddAchievement("total_kills_100","Century","Kill 100 enemies.","combat",100,TRACK_KILLS);
         VUAS_AchievementHandler.AddAchievement("total_kills_1000","Exterminatus","Kill 1000 enemies.","combat",1000,TRACK_KILLS);
-        VUAS_AchievementHandler.AddAchievement("ricochet_chain","Billiards","Land a Ricochet shot that bounces to 3 or more enemies.","combat",1,TRACK_CUSTOM_EVENT);
+        VUAS_AchievementHandler.AddAchievement("ricochet_chain","Billiards","Get Ricochet and Bouncy Shots to level 2, on two different weapons.","combat",1,TRACK_CUSTOM_EVENT);
         VUAS_AchievementHandler.AddAchievement("kill_streak_5","On a Roll","Kill 5 enemies in quick succession.","combat",1,TRACK_CUSTOM_EVENT);
         VUAS_AchievementHandler.AddAchievement("kill_streak_10","Unstoppable","Kill 10 enemies in quick succession.","combat",1,TRACK_CUSTOM_EVENT);
         VUAS_AchievementHandler.AddAchievement("kill_streak_25","Untouchable","Kill 25 enemies in quick succession. How?!","combat",1,TRACK_CUSTOM_EVENT,'',"ACHVMT00",true);

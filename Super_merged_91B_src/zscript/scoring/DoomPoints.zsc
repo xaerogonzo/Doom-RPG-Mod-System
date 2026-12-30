@@ -210,9 +210,9 @@ class dp_Counter
       int t1 = _cv_streak_t1 ? _cv_streak_t1.GetInt() : 5;
       int t2 = _cv_streak_t2 ? _cv_streak_t2.GetInt() : 10;
       int t3 = _cv_streak_t3 ? _cv_streak_t3.GetInt() : 25;
-      if (kc == t1) EventHandler.SendNetworkEvent("dp_streak", kc);
-      if (kc == t2) EventHandler.SendNetworkEvent("dp_streak", kc);
-      if (kc == t3) EventHandler.SendNetworkEvent("dp_streak", kc);
+      if (kc == t1) EventHandler.SendNetworkEvent("dp_streak", kc, 1);
+      if (kc == t2) EventHandler.SendNetworkEvent("dp_streak", kc, 2);
+      if (kc == t3) EventHandler.SendNetworkEvent("dp_streak", kc, 3);
     }
   }
 

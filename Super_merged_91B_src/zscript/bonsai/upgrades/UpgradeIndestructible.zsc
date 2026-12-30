@@ -24,7 +24,6 @@ class TFLV_Upgrade_Indestructible : TFLV_Upgrade_BaseUpgrade {
     if (charge >= damagePerLife) {
       charge -= damagePerLife;
       EventHandler.SendNetworkEvent("indestructible-adjust-lives", 1, 0);
-      EventHandler.SendNetworkEvent("vuas_event:indestructible_used");
       EventHandler.SendNetworkEvent("indestructible-clamp-lives", 0, GetMaxLives(level));
     }
   }

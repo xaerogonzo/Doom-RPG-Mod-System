@@ -224,6 +224,7 @@ class TFIS_IndestructibleForce : Inventory {
 
   void ActivateIndestructability() {
     Message("$TFIS_MSG_ACTIVATED");
+    EventHandler.SendNetworkEvent("vuas_event:indestructible_used"); // a life was spent
 
     let cv = CVar.GetCVar("indestructible_screen_effect", owner.player);
     GiveScreenEffect(cv ? cv.GetInt() : -1);

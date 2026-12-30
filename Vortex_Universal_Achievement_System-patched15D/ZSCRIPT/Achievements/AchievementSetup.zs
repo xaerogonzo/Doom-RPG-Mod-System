@@ -177,8 +177,8 @@ class VUAS_AchievementSetup : StaticEventHandler
         );
         VUAS_AchievementHandler.AddAchievement(
             "hidden_gem", "Hidden Gem",
-            "Discover the hidden achievement", "challenge",
-            1, TRACK_MANUAL,
+            "Pick up an upgrade gem", "challenge",
+            1, TRACK_CUSTOM_EVENT,
             '',         // targetClass
             "ACHVMT00", // icon
             true        // isHidden

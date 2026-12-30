@@ -367,10 +367,6 @@ class TFLV_PerPlayerStats : Object play {
 
   void Fanfare() {
     EventHandler.SendNetworkEvent("bonsai-level-up", 0, self.level+1);
-    // VUAS achievement netevents for player level milestones
-    if (self.level == 1) EventHandler.SendNetworkEvent("vuas_event:player_first_level");
-    if (self.level >= 5) EventHandler.SendNetworkEvent("vuas_event:player_level_5");
-    if (self.level >= 10) EventHandler.SendNetworkEvent("vuas_event:player_level_10");
     let flash = TFLV_Settings.levelup_flash();
     if (flash) {
       owner.A_SetBlend(flash, 0.8, 35);
@@ -416,6 +412,10 @@ class TFLV_PerPlayerStats : Object play {
     let maxXP = bonsai_gun_levels_per_player_level;
     XP -= maxXP;
     ++level;
+    // VUAS level milestones: on reaching the level, not on earning the XP for it
+    if (level >= 1) EventHandler.SendNetworkEvent("vuas_event:player_first_level");
+    if (level >= 5) EventHandler.SendNetworkEvent("vuas_event:player_level_5");
+    if (level >= 10) EventHandler.SendNetworkEvent("vuas_event:player_level_10");
 
     if (upgrade) {
       upgrades.AddUpgrade(upgrade).OnActivate(self, null);

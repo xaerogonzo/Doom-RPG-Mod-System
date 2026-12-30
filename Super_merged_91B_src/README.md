@@ -353,7 +353,7 @@ Supermerged_VUAS_Bridge.pk3
 **Combat**
 - *Century* — Kill 100 enemies
 - *Exterminatus* — Kill 1000 enemies
-- *Billiards* — Land a Ricochet shot that bounces to 3 or more enemies
+- *Billiards* — Get Ricochet and Bouncy Shots to level 2, on two different weapons
 - *On a Roll* — Kill 5 enemies in quick succession
 - *Unstoppable* — Kill 10 enemies in quick succession
 - *Untouchable* *(hidden)* — Kill 25 enemies in quick succession

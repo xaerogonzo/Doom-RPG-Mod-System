@@ -84,7 +84,7 @@ OptionMenu "SM_AchievementBonusMenu"
   TFLV_Tooltip "Bonus points for killing 100 enemies total. Default 250."
   Slider "Exterminatus (1000 kills)",            "dp_ach_kills_1000",     0, 5000, 50, 0
   TFLV_Tooltip "Bonus points for killing 1000 enemies total. Default 1000."
-  Slider "Billiards (ricochet chain 3+)",        "dp_ach_ricochet_chain", 0, 5000, 50, 0
+  Slider "Billiards (both bouncing upgrades)",        "dp_ach_ricochet_chain", 0, 5000, 50, 0
   TFLV_Tooltip "Bonus points for a Ricochet shot that bounces to 3 or more enemies. Default 300."
   Slider "On a Roll (streak 5 kills)",           "dp_ach_kill_streak_5",  0, 5000, 50, 0
   TFLV_Tooltip "Bonus points for killing 5 enemies in quick succession. Default 200."

@@ -195,6 +195,20 @@ class TFLV_WeaponInfo : Object play {
     return 1e9999;
   }
 
+  // Billiards: Ricochet (hitscan) and Bouncy Shots (projectile) both at level 2, so on two different weapons.
+  void CheckBilliardsAchievement() {
+    if (!stats) return;
+    bool ricochet = false;
+    bool bouncy = false;
+    for (int i = 0; i < stats.weapons.Size(); ++i) {
+      let info = stats.weapons[i];
+      if (!info || !info.upgrades) continue;
+      if (info.upgrades.Level("TFLV_Upgrade_RicochetShots") >= 2) ricochet = true;
+      if (info.upgrades.Level("TFLV_Upgrade_BouncyShots") >= 2) bouncy = true;
+    }
+    if (ricochet && bouncy) EventHandler.SendNetworkEvent("vuas_event:ricochet_chain");
+  }
+
   // Fire VUAS elemental master netevent if 4 or more elemental upgrade trees are
   // represented in this weapon's upgrade bag (any combination of the 5 elements).
   void CheckElementalMasterAchievement() {
@@ -324,10 +338,6 @@ class TFLV_WeaponInfo : Object play {
   void Fanfare() {
     if (!CountPendingLevels()) return; // nothing to take (weapon is at its level cap)
     EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
-    // VUAS achievement netevents for weapon level milestones
-    if (self.level == 1) EventHandler.SendNetworkEvent("vuas_event:wpn_first_level");
-    if (self.level >= 5) EventHandler.SendNetworkEvent("vuas_event:wpn_level_5");
-    if (self.level >= 10) EventHandler.SendNetworkEvent("vuas_event:wpn_level_10");
     let flash = TFLV_Settings.levelup_flash();
     if (flash) {
       wpn.owner.A_SetBlend(flash, 0.8, 40);
@@ -434,6 +444,10 @@ class TFLV_WeaponInfo : Object play {
       upgrade = null;
     } else {
       ++level;
+      // VUAS level milestones: on reaching the level, not on earning the XP for it
+      if (level >= 1) EventHandler.SendNetworkEvent("vuas_event:wpn_first_level");
+      if (level >= 5) EventHandler.SendNetworkEvent("vuas_event:wpn_level_5");
+      if (level >= 10) EventHandler.SendNetworkEvent("vuas_event:wpn_level_10");
       TFLV_PerPlayerStats.GetStatsFor(wpn.owner).AddPlayerXP(1);
       maxXP = TotalXPForLevel(level+1);
     }
@@ -459,7 +473,7 @@ class TFLV_WeaponInfo : Object play {
         EventHandler.SendNetworkEvent("vuas_event:upgrade_level_3");
 
       // Elemental synthesis check
-      if (upgrade.GetClass().GetClassName() == "TFLV_Upgrade_ElementalSynthesis")
+      if (upgrade is "TFLV_Upgrade_ElementalSynthesis") // Beam, Blast and Wave
         EventHandler.SendNetworkEvent("vuas_event:elemental_synthesis");
 
       // Arsenal: 5+ upgrades on one weapon
@@ -472,6 +486,8 @@ class TFLV_WeaponInfo : Object play {
 
       // Elemental Master: all 4 elemental trees active on this weapon
       CheckElementalMasterAchievement();
+
+      CheckBilliardsAchievement();
   }
 
   // The rare artifact's free upgrade: installs the choice without touching level, XP, bonus_levels or player XP.

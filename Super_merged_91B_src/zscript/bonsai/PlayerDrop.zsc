@@ -167,6 +167,7 @@ class TFLV_PlayerDrop : Inventory {
     if (TFLV_Settings.levelup_sound() != "") {
       toucher.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO, CHANF_OVERLAP|CHANF_UI|CHANF_NOPAUSE|CHANF_LOCAL);
     }
+    EventHandler.SendNetworkEvent("vuas_event:hidden_gem");
     GoAwayAndDie();
     return true;
   }

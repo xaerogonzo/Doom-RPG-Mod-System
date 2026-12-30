@@ -711,9 +711,12 @@ class TFLV_EventHandler : StaticEventHandler {
       }
       else if (evt.name == "dp_streak")
       {
-        // Relay DoomPoints kill streak milestone to VUAS custom event
-        EventHandler.SendNetworkEvent(
-          string.format("vuas_event:kill_streak_%d", evt.args[0]));
+        // Relay DoomPoints kill streak milestone to VUAS custom event. The achievement IDs are named after the
+        // default thresholds, so pick by milestone number (args[1]), not by the kill count.
+        if (evt.args[1] >= 1 && evt.args[1] <= 3) {
+          static const string IDS[] = { "kill_streak_5", "kill_streak_10", "kill_streak_25" };
+          EventHandler.SendNetworkEvent("vuas_event:" .. IDS[evt.args[1] - 1]);
+        }
         return;
       }
       else if (evt.name.Left(20) == "dp_achievement_bonus" || evt.name.Left(24) == "dp_achievement_bonus_map")

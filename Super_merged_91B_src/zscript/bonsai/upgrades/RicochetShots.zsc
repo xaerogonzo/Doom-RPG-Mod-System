@@ -297,9 +297,6 @@ class TFLV_Upgrade_RicochetShots_Arc : Actor {
         next.angle    = angle;
         next.pitch    = pitch;
         next.chainHits = chainHits + 1;
-        // VUAS achievement: ricochet chain hit 3+ targets
-        if (next.chainHits >= 3)
-          EventHandler.SendNetworkEvent("vuas_event:ricochet_chain");
       }
     }
   }
