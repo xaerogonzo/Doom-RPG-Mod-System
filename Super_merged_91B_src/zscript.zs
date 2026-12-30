@@ -27,6 +27,7 @@ version "2.5"
 // --- Gun Bonsai event handler & player systems ---
 #include "zscript/bonsai/EventHandler.zsc"
 #include "zscript/bonsai/PerPlayerStats.zsc"
+#include "zscript/bonsai/RunQuests.zsc"
 #include "zscript/bonsai/PerPlayerStatsProxy.zsc"
 #include "zscript/bonsai/Service.zsc"
 #include "zscript/bonsai/UpgradeGiver.zsc"

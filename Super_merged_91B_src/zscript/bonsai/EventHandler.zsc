@@ -136,6 +136,7 @@ class TFLV_EventHandler : StaticEventHandler {
   // Score attribution for the damage event being processed (see WorldThingDamaged).
   TFLV_PerPlayerStats creditedSource;
   int creditedScoreBefore;
+  bool pendingClearQuest;       // the map just left had every monster killed
   bool pendingDeathlessCheck;   // set in WorldUnloaded, consumed in WorldLoaded (skipped on save loads)
 
   override void WorldLoaded(WorldEvent evt) {
@@ -152,7 +153,12 @@ class TFLV_EventHandler : StaticEventHandler {
     if (pendingDeathlessCheck && !evt.IsSaveGame) {
       EventHandler.SendNetworkEvent("vuas_event:no_death_map");
     }
+    // Run quests for the map just left. totaltime == 0 is a new game, not a map transition.
+    bool carriedOn = !evt.IsSaveGame && level.totaltime > 0;
+    bool questDeathless = carriedOn && pendingDeathlessCheck;
+    bool questClear = carriedOn && pendingClearQuest;
     pendingDeathlessCheck = false;
+    pendingClearQuest = false;
     // Rebuild Doom Points playerScores first — must happen before InitPlayer
     // so that score tracking is live from the first tic on any map load,
     // including save loads from a cold start.
@@ -184,6 +190,11 @@ class TFLV_EventHandler : StaticEventHandler {
       for (uint i = 0; i < MAXPLAYERS; ++i) {
         if (playeringame[i]) InitPlayer(i, true);
       }
+      for (uint i = 0; i < MAXPLAYERS; ++i) {
+        if (!playeringame[i] || !playerstats[i]) continue;
+        if (questDeathless) TFLV_RunQuests.Advance(playerstats[i], TFLV_RunQuests.Q_DEATHLESS);
+        if (questClear) TFLV_RunQuests.Advance(playerstats[i], TFLV_RunQuests.Q_CLEAR);
+      }
       if (!evt.IsSaveGame && !evt.IsReopen) {
         for (uint i = 0; i < 8; ++i) {
           if (playeringame[i] && playerstats[i])
@@ -205,6 +216,8 @@ class TFLV_EventHandler : StaticEventHandler {
     // Deathless: defer to WorldLoaded so we can skip false positives from save loads.
     // WorldUnloaded also fires when loading a save, so we can't fire here safely.
     pendingDeathlessCheck = (mapWasMeaningfullyPlayed && !playerDiedThisMap && mapWasPlayed);
+    pendingClearQuest = (mapWasMeaningfullyPlayed && mapWasPlayed
+        && level.total_monsters > 0 && level.killed_monsters >= level.total_monsters);
     // Check companion survival achievement
     if (mapWasMeaningfullyPlayed && CompanionsEnabled() && companions != null) {
       if (companions.HasLivingCompanion()) {
@@ -253,6 +266,11 @@ class TFLV_EventHandler : StaticEventHandler {
     chainDepth = 0;
     if (dbgCycleStart > 0) DbgCycleTick();
     ArtifactSecretsTick();
+    if (BonsaiEnabled()) {
+      for (int i = 0; i < MAXPLAYERS; ++i) {
+        if (playeringame[i]) TFLV_RunQuests.Deliver(playerstats[i], players[i].mo);
+      }
+    }
     if (DoomPointsEnabled())
       scoring.WorldTick();
     PublishAPPower();
@@ -335,6 +353,7 @@ class TFLV_EventHandler : StaticEventHandler {
       int fresh = sc - artifact_seen_secrets[i];
       artifact_seen_secrets[i] = sc;
       if (fresh > 0 && !artifact_quiet) {
+        if (BonsaiEnabled()) TFLV_RunQuests.Advance(playerstats[i], TFLV_RunQuests.Q_SECRETS, fresh);
         for (int n = 0; n < min(fresh, 5); ++n) TFLV_PlayerDropRules.Roll(players[i].mo, bonsai_pdrop_secret_chance, bonsai_pdrop_any_secret_chance);
       }
       if (fresh <= 0 || !on || artifact_quiet) continue;
@@ -424,6 +443,12 @@ class TFLV_EventHandler : StaticEventHandler {
       bool elite = TFLV_RareArtifact.IsElite(died);
       TFLV_PlayerDropRules.Roll(died, elite ? bonsai_pdrop_elite_chance : bonsai_pdrop_kill_chance,
           elite ? bonsai_pdrop_any_elite_chance : bonsai_pdrop_any_kill_chance);
+      // Run quests share the roll's guard, so a resurrected monster counts once.
+      for (int i = 0; i < MAXPLAYERS; ++i) {
+        if (!playeringame[i]) continue;
+        TFLV_RunQuests.Advance(playerstats[i], TFLV_RunQuests.Q_KILLS);
+        if (elite) TFLV_RunQuests.Advance(playerstats[i], TFLV_RunQuests.Q_ELITES);
+      }
     }
 
     // Track player deaths so WorldLoaded can distinguish a same-map respawn
@@ -678,6 +703,10 @@ class TFLV_EventHandler : StaticEventHandler {
         if (TFLV_Settings.have_legendoom()) {
           SelectLDEffect(evt.player, evt.args[0]);
         }
+        return;
+      }
+      else if (evt.name == "bonsai-quests") {
+        TFLV_RunQuests.Report(playerstats[evt.player], players[evt.player].mo);
         return;
       }
       else if (evt.name == "dp_streak")

@@ -1048,6 +1048,13 @@ server int bonsai_pdrop_upto_ammoregen = 2;        // level 2 adds the backpack
 server int bonsai_pdrop_upto_savegate = 1;
 server int bonsai_pdrop_upto_hudmap = 3;
 server int bonsai_pdrop_upto_hudspy = 2;
+// Run quests (RunQuests.zsc): each pays one gem per run. The number is the target; 0 = quest off.
+server bool bonsai_quests_enabled = true;
+server int bonsai_quest_kills = 75;
+server int bonsai_quest_elites = 3;
+server int bonsai_quest_secrets = 3;
+server int bonsai_quest_deathless = 2;        // maps left without dying
+server int bonsai_quest_clears = 1;           // maps left with every monster killed
 server bool bonsai_artifact_enabled = true;
 server float bonsai_artifact_item_chance = 1.0;   // % chance beside a big pickup (power-up, big health/armour, or whatever replaces one); 0 = off
 server int bonsai_artifact_secret_odds = 20;       // each secret found: 1 in N chance (higher = rarer), 0 = off

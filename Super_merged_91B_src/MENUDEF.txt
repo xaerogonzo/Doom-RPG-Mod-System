@@ -3163,6 +3163,21 @@ OptionMenu "GunBonsaiPlayerDrops"
   TFLV_Tooltip "0 = no limit."
 
   StaticText ""
+  StaticText "Run quests", GOLD
+  StaticText "Each pays one gem per run, on top of the map limit. 0 = quest off.", DARKGRAY
+  Option "Run quests", "bonsai_quests_enabled", "OnOff"
+  TFLV_Tooltip "Progress is saved with the game. Also off while player upgrade drops are off."
+  Slider "Monster kills", "bonsai_quest_kills", 0, 500, 5, 0
+  Slider "Elite kills", "bonsai_quest_elites", 0, 20, 1, 0
+  TFLV_Tooltip "Bosses and elite monsters (Elite health threshold under Rare finds)."
+  Slider "Secrets found", "bonsai_quest_secrets", 0, 20, 1, 0
+  Slider "Maps without dying", "bonsai_quest_deathless", 0, 10, 1, 0
+  Slider "Maps fully cleared", "bonsai_quest_clears", 0, 10, 1, 0
+  TFLV_Tooltip "Leave a map with every monster killed."
+  Command "Show quest progress", "netevent bonsai-quests"
+  TFLV_Tooltip "Printed at the top of the screen once the menu is closed."
+
+  StaticText ""
   StaticText "Chances while there is an unlock to offer", GOLD
   Slider "Monster kill (%)", "bonsai_pdrop_kill_chance", 0, 20, 0.05, 2
   TFLV_Tooltip "Chance that any killed monster drops one. 0 = never."

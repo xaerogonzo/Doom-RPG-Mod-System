@@ -139,6 +139,16 @@ class TFLV_Debug : Object play {
       // Test helper: send a network event by name (the unattended runner cannot type console commands),
       // e.g. Simple Saving's "SaveButton".
       EventHandler.SendNetworkEvent(argv[2], arg);
+    } else if (argv[1] == "quest-info") {
+      // Test helper: run quest counters, done flags and gems not yet placed.
+      let stats = TFLV_PerPlayerStats.GetStatsFor(players[player].mo);
+      if (stats) console.printf("BONSAI quest count=%d/%d/%d/%d/%d done=%d%d%d%d%d owed=%d",
+        stats.questCount[0], stats.questCount[1], stats.questCount[2], stats.questCount[3], stats.questCount[4],
+        stats.questDone[0], stats.questDone[1], stats.questDone[2], stats.questDone[3], stats.questDone[4],
+        stats.questGemsOwed);
+    } else if (argv[1] == "secret") {
+      // Test helper: count a found secret for the player.
+      ++players[player].secretcount;
     } else if (argv[1] == "profile-apply") {
       // Test helper: apply profile slot 'arg' (what the netevent does).
       TFLV_Profiles.Apply(arg);

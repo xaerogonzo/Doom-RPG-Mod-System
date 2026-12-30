@@ -38,6 +38,10 @@ class TFLV_PerPlayerStats : Object play {
   TFLV_WeaponInfo infoForCurrentWeapon;
   bool xpPenaltyAppliedThisSession; // set true when XP death penalty fires; triggers xp_comeback netevent check
   int prevScore;
+  // Run quests (see RunQuests.zsc)
+  int questCount[5];
+  bool questDone[5];
+  int questGemsOwed;
   TFLV_PerPlayerStatsProxy proxy;
   Actor owner;
 

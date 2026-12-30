@@ -1,0 +1,62 @@
+// Run quests: five goals, each paying one upgrade gem (TFLV_PlayerDrop) once per run.
+//
+// Progress lives in TFLV_PerPlayerStats, so it is saved with the game and reset exactly when the player's
+// upgrades are. Nothing here depends on VUAS: a VUAS unlock happens once per install, not once per run.
+// The gem does not count against the drop's per-map cap. Targets are bonsai_quest_*; 0 switches a quest off.
+// #namespace TFLV;
+
+class TFLV_RunQuests : Object play {
+  enum EQuest { Q_KILLS, Q_ELITES, Q_SECRETS, Q_DEATHLESS, Q_CLEAR, Q_COUNT }
+
+  static bool Active() { return bonsai_quests_enabled && bonsai_pdrop_enabled; }
+
+  static int Target(int q) {
+    if (q == Q_KILLS) return bonsai_quest_kills;
+    if (q == Q_ELITES) return bonsai_quest_elites;
+    if (q == Q_SECRETS) return bonsai_quest_secrets;
+    if (q == Q_DEATHLESS) return bonsai_quest_deathless;
+    if (q == Q_CLEAR) return bonsai_quest_clears;
+    return 0;
+  }
+
+  static string Title(int q) {
+    static const string KEYS[] = { "KILLS", "ELITES", "SECRETS", "DEATHLESS", "CLEAR" };
+    return StringTable.Localize("$TFLV_QUEST_" .. KEYS[q]);
+  }
+
+  static void Advance(TFLV_PerPlayerStats stats, int q, int n = 1) {
+    int target = Target(q);
+    if (!stats || !Active() || target <= 0 || stats.questDone[q]) return;
+    stats.questCount[q] += n;
+    if (stats.questCount[q] < target) return;
+    stats.questDone[q] = true;
+    ++stats.questGemsOwed;
+  }
+
+  // Put one owed gem next to the player. Waits for a living pawn, so a quest finished by leaving a map pays
+  // out on the next one.
+  static void Deliver(TFLV_PerPlayerStats stats, PlayerPawn pawn) {
+    if (!stats || stats.questGemsOwed <= 0 || !Active() || !pawn || pawn.health <= 0 || level.maptime < 35) return;
+    let gem = TFLV_PlayerDrop(Actor.Spawn("TFLV_PlayerDrop", pawn.Vec3Angle(96, pawn.angle + 20, 0)));
+    if (!gem) return;
+    if (!gem.TestMobjLocation()) gem.SetOrigin(pawn.pos, false);
+    gem.notBefore = level.time + 35;
+    --stats.questGemsOwed;
+    pawn.A_Log(StringTable.Localize("$TFLV_MSG_QUEST_DONE"), true);
+  }
+
+  static void Report(TFLV_PerPlayerStats stats, PlayerPawn pawn) {
+    if (!stats || !pawn) return;
+    if (!Active()) {
+      pawn.A_Log(StringTable.Localize("$TFLV_MSG_QUEST_OFF"), true);
+      return;
+    }
+    for (int q = 0; q < Q_COUNT; ++q) {
+      int target = Target(q);
+      if (target <= 0) continue;
+      string progress = stats.questDone[q] ? StringTable.Localize("$TFLV_MSG_QUEST_PAID")
+        : string.format("%d / %d", stats.questCount[q], target);
+      pawn.A_Log(string.format("%s: %s", Title(q), progress), true);
+    }
+  }
+}

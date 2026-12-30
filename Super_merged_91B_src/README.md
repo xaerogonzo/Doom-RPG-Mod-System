@@ -140,7 +140,7 @@ If Legendoom is installed, every N weapon levels (default 3), a qualifying weapo
 
 ## Rare finds
 
-Two gems can drop, set up under Gun Bonsai Options > Rare finds and Player upgrade drops. The gold gem gives your equipped weapon one free upgrade. The blue gem gives one free player upgrade. By default it offers feature unlocks first (set which, and up to what level, on the Player upgrade drops page); afterwards it drops much more rarely and offers any player upgrade.
+Two gems can drop, set up under Gun Bonsai Options > Rare finds and Player upgrade drops. The gold gem gives your equipped weapon one free upgrade. The blue gem gives one free player upgrade. By default it offers feature unlocks first (set which, and up to what level, on the Player upgrade drops page); afterwards it drops much more rarely and offers any player upgrade. Run quests also pay one blue gem each, once per run (kills, elite kills, secrets, maps without dying, maps fully cleared); set the targets or switch them off on the same page.
 
 ## HUD upgrades (needs Target HUD)
 
